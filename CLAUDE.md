@@ -31,8 +31,8 @@ The catalog is **schema edition 1** and stays there until the first release.
 `home` and `prerequisites` are optional tables within that edition, not a later
 schema.
 
-The production catalog in `.chezmoidata/catalog.toml` is **empty by design**.
-`module list` printing nothing and exiting `0` is correct, not a bug.
+The production catalog lives in [`.chezmoidata/`](.chezmoidata/) and includes
+the `shell.minimal` profile. Read it there for the current modules.
 
 ## Commands
 
@@ -66,7 +66,9 @@ directory scan, or a `PATH` lookup to load a module.
 
 ### The catalog pipeline
 
-Chezmoi is used only as a TOML parser here. The CLI never runs `chezmoi apply`.
+Chezmoi is the only renderer and apply engine. The CLI applies configuration
+only after explicit selection and confirmation. The catalog steps below
+describe how Chezmoi parses and renders the data.
 
 1. **`lib/cli/catalog.sh`** validates manifest shape and layout before chezmoi is
    invoked, so a malformed manifest fails without templating.
@@ -154,8 +156,14 @@ rules; read them before restructuring anything.
   supersede it.
 - Documentation, fixtures, and tests ship in the same change as the behavior.
 - Distinguish planned from released behavior.
-- One owner per capability (ADR 0004): Homebrew owns macOS packages, mise owns
-  Debian packages and tools, chezmoi owns home files.
+- Keep the configuration-only boundary in
+  [ADR 0007](docs/adr/0007-define-configuration-only-modules.md). Chezmoi owns
+  managed home files. Software installation stays outside this repository.
+- The author proposes a plan before edits, the reviewer gives feedback, then the
+  author implements it. Run checks on the exact commit and report its SHA. Rerun
+  the checks if the commit changes.
+- Keep context focused: read what the task needs and hand off only the decisions,
+  changed files, check results, and open risks.
 - Never commit hostnames, IP addresses, usernames, Tailscale identity, private
   registry configuration, absolute personal paths, or secrets. Gitleaks runs on
   every push and pull request. Note that `user.email` may be unset locally, in
