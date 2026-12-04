@@ -171,7 +171,7 @@ check_catalog_program_loader() {
     local relative leaf definitions duplicates duplicate paths failed=0
     loader="${repository_root%/}/lib/cli/catalog.sh"
     manifest=$(sed -n 's/^    # catalog-program-manifest: //p' "$loader")
-    manifest_lines=$(printf '%s\n' $manifest)
+    manifest_lines=$(printf '%s\n' "$manifest" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) print $i }')
     actual=$(sed -n \
         -e 's#^[[:space:]]*-f "\$CATALOG_PROGRAM_DIRECTORY/\([^"]*\.awk\)" \\#catalog/\1#p' \
         -e 's#^[[:space:]]*-f "\$CATALOG_PROGRAM"$#catalog.awk#p' "$loader")
@@ -237,7 +237,7 @@ check_maintainability_loader() {
     local source_count definitions duplicates duplicate paths failed=0
     loader="${repository_root%/}/scripts/check-maintainability.sh"
     manifest=$(sed -n 's/^# maintainability-module-manifest: //p' "$loader")
-    manifest_lines=$(printf '%s\n' $manifest)
+    manifest_lines=$(printf '%s\n' "$manifest" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) print $i }')
     actual=$(sed -n 's#^source "\$MAINTAINABILITY_LOADER_DIR/\([^"]*\.sh\)"$#\1#p' "$loader")
     source_count=$(grep -Ec '^source[[:space:]]' "$loader" 2>/dev/null || true)
     if [ -z "$manifest" ] || [ "$actual" != "$manifest_lines" ] || [ "$source_count" -ne 4 ]; then
