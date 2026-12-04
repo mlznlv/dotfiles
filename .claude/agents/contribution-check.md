@@ -58,9 +58,9 @@ be linked from both `docs/adr/README.md` and the accepted list in
 **Planned versus released language.** Documentation must not present unreleased
 behavior as available.
 
-**Provider ownership.** One owner per capability, per ADR 0004: Homebrew owns
-macOS packages, mise owns Debian packages, tools, and runtimes, chezmoi owns
-home files. Report any competing owner.
+**Configuration-only boundary.** Follow [ADR 0007](../../docs/adr/0007-define-configuration-only-modules.md).
+Chezmoi renders, compares, and applies selected home files after explicit
+confirmation. Report competing ownership or changes that install software.
 
 **Read-only guarantees.** Commands documented as read-only must not mutate, use
 the network, request privilege, or invoke a provider, pager, editor, or external
