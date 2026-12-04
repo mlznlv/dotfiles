@@ -154,6 +154,12 @@ rename, or delete command in this decision.
    destination type, ownership, permissions, and bytes, flush the directory,
    and remove the owned lock.
 
+For both file and directory flushes, #47 reuses `dotfiles_config_flush` behavior:
+Darwin runs `sync`; Linux runs `sync -f <path>`. Pre-publication flush failure is
+status 4 and publishes nothing; post-publication failure is uncertain status 4.
+Success means only that the platform command succeeded, with no stronger
+per-file or hardware durability guarantee.
+
 Failure or a handled signal before the commit point publishes nothing and
 removes the owned temporary file and lock. After it, the CLI does not roll back:
 failed cleanup, verification, or directory flush reports uncertain status 4 and
