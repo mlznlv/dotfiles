@@ -83,7 +83,7 @@ main() {
                 show)
                     show_command "$kind" "$@"
                     ;;
-                save|inspect)
+                save|inspect|export|import)
                     [ "$kind" = profile ] || usage_error "unknown ${kind} subcommand $subcommand"
                     "profile_${subcommand}_command" "$@"
                     ;;

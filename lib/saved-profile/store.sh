@@ -166,3 +166,175 @@ dotfiles_saved_profile_load() {
     [ "$#" -eq 2 ] || return 4
     dotfiles_saved_profile_load_core "" "$1" "$2"
 }
+
+# Import diagnostics never name the snapshot or repeat any input.
+dotfiles_saved_profile_input_error() {
+    printf 'error: saved profile input %s\n' "$1" >&2
+}
+
+dotfiles_saved_profile_discard_input() {
+    [ "${DOTFILES_CONFIG_SNAPSHOT_OWNED:-0}" -eq 1 ] || return 0
+    if dotfiles_config_owned_path_matches "$DOTFILES_CONFIG_SNAPSHOT_PATH" "$DOTFILES_CONFIG_SNAPSHOT_IDENTITY"; then
+        rm -f "$DOTFILES_CONFIG_SNAPSHOT_PATH" 2>/dev/null || return 1
+    fi
+    DOTFILES_CONFIG_SNAPSHOT_OWNED=0
+}
+
+# Stops and reaps the input reader only while it is still a running job of this
+# shell, so a finished reader's reused PID is never signaled.
+dotfiles_saved_profile_stop_reader() {
+    local running
+
+    [ -n "${DOTFILES_SAVED_PROFILE_READER_PID:-}" ] || return 0
+    for running in $(jobs -pr); do
+        [ "$running" = "$DOTFILES_SAVED_PROFILE_READER_PID" ] || continue
+        # KILL, because an inherited ignored TERM would leave the reader blocked.
+        # It writes only disposable snapshot bytes, so nothing needs flushing.
+        kill -KILL "$running" 2>/dev/null
+        wait "$running" 2>/dev/null
+    done
+    DOTFILES_SAVED_PROFILE_READER_PID=
+}
+
+# EXIT cleanup. A repeated signal must not interrupt it.
+dotfiles_saved_profile_exit_input() {
+    trap '' HUP INT TERM
+    dotfiles_saved_profile_stop_reader
+    dotfiles_saved_profile_discard_input
+}
+
+# Copies at most 16385 bytes of standard input into the snapshot. A background
+# reader keeps the shell in an interruptible wait, so a signal sent only to the
+# CLI stops a blocked read. Descriptor 3 carries the original standard input,
+# which a background job would otherwise lose. Signals are deferred until the
+# reader's PID is registered for cleanup.
+dotfiles_saved_profile_read_input_bytes() {
+    local status=0
+
+    DOTFILES_CONFIG_COMMIT_CRITICAL=1
+    # Single-byte blocks make the count a byte bound even across short reads.
+    {
+        {
+            dd bs=1 count=16385 2>/dev/null <&3 > "$DOTFILES_CONFIG_SNAPSHOT_PATH" 3<&- &
+            DOTFILES_SAVED_PROFILE_READER_PID=$!
+        } 3<&0
+    } 2>/dev/null
+    DOTFILES_CONFIG_COMMIT_CRITICAL=0
+    [ "$DOTFILES_CONFIG_PENDING_SIGNAL" -eq 0 ] || exit "$DOTFILES_CONFIG_PENDING_SIGNAL"
+    # A failed redirection leaves no reader to wait for.
+    [ -n "$DOTFILES_SAVED_PROFILE_READER_PID" ] || return 4
+    wait "$DOTFILES_SAVED_PROFILE_READER_PID" || status=4
+    DOTFILES_SAVED_PROFILE_READER_PID=
+    return "$status"
+}
+
+# Creates the private snapshot outside the profile store. Signals are deferred
+# until its ownership is recorded, so a handled exit can always remove it.
+dotfiles_saved_profile_create_input_snapshot() {
+    local parent
+    local status=0
+
+    parent=$(CDPATH= cd -- "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P) || return 4
+    case "${parent%/}/" in
+        "${DOTFILES_SAVED_PROFILE_DIRECTORY}/"*) return 4 ;;
+    esac
+
+    DOTFILES_CONFIG_SNAPSHOT_OWNED=0
+    DOTFILES_SAVED_PROFILE_READER_PID=
+    DOTFILES_CONFIG_PENDING_SIGNAL=0
+    DOTFILES_CONFIG_COMMIT_CRITICAL=1
+    trap dotfiles_saved_profile_exit_input EXIT
+    trap 'dotfiles_config_handle_signal 129' HUP
+    trap 'dotfiles_config_handle_signal 130' INT
+    trap 'dotfiles_config_handle_signal 143' TERM
+    dotfiles_config_make_private_file snapshot "${parent%/}/dotfiles-import.XXXXXX" || status=4
+    DOTFILES_CONFIG_COMMIT_CRITICAL=0
+    [ "$DOTFILES_CONFIG_PENDING_SIGNAL" -eq 0 ] || exit "$DOTFILES_CONFIG_PENDING_SIGNAL"
+    return "$status"
+}
+
+# Reads standard input into the snapshot, then validates only those fixed bytes.
+dotfiles_saved_profile_check_input() {
+    local platform=$1
+    local size
+    local raw=
+    local resolved
+    local status
+    local LC_ALL=C
+
+    dotfiles_saved_profile_read_input_bytes || {
+        dotfiles_saved_profile_input_error 'could not be read'
+        return 4
+    }
+    size=$({ wc -c < "$DOTFILES_CONFIG_SNAPSHOT_PATH"; } 2>/dev/null) || size=
+    size=${size//[[:space:]]/}
+    [[ $size =~ ^[0-9]+$ ]] || {
+        dotfiles_saved_profile_input_error 'could not be read'
+        return 4
+    }
+    if [ "$size" -gt 16384 ]; then
+        dotfiles_saved_profile_input_error 'exceeds 16384 bytes'
+        return 3
+    fi
+    # Some Bash releases warn about NUL bytes; the size check rejects them.
+    { raw=$(cat "$DOTFILES_CONFIG_SNAPSHOT_PATH" && printf x); } 2>/dev/null || {
+        dotfiles_saved_profile_input_error 'could not be read'
+        return 4
+    }
+
+    dotfiles_saved_profile_parse_raw "$raw" "$size" 2>/dev/null
+    case $? in
+        0) ;;
+        5)
+            printf 'error: unsupported saved profile schema\n' >&2
+            return 3
+            ;;
+        *)
+            dotfiles_saved_profile_input_error 'is invalid'
+            return 3
+            ;;
+    esac
+
+    resolved=$(run_catalog resolve "$platform" 0 "" "" "$DOTFILES_SAVED_PROFILE_MODULES" "" 2>/dev/null)
+    status=$?
+    if [ "$status" -ne 0 ] || [ -z "$resolved" ]; then
+        dotfiles_saved_profile_input_error "is not a valid composition for ${platform}"
+        [ "$status" -eq 4 ] && return 4
+        return 3
+    fi
+}
+
+# Accepts standard input for the named profile without touching profile state.
+# Sets DOTFILES_SAVED_PROFILE_MODULES and removes the snapshot before returning.
+# Runs in the caller's shell so signal traps apply; publish installs its own.
+dotfiles_saved_profile_accept_input() {
+    local name=$1
+    local platform=$2
+    local status=0
+    local tool
+
+    for tool in cat chmod dd id mktemp rm stat uname wc; do
+        command -v "$tool" >/dev/null 2>&1 || {
+            printf 'error: saved profile import requirements are unavailable\n' >&2
+            return 4
+        }
+    done
+    DOTFILES_CONFIG_OPERATION_MODE=write
+    DOTFILES_CONFIG_PRIVATE_ROOT_ACTIVE=
+    dotfiles_config_derive_root "" || return $?
+    dotfiles_saved_profile_set_paths "$name"
+
+    DOTFILES_SAVED_PROFILE_MODULES=
+    if dotfiles_saved_profile_create_input_snapshot; then
+        dotfiles_saved_profile_check_input "$platform" || status=$?
+    else
+        dotfiles_saved_profile_input_error 'could not be held privately'
+        status=4
+    fi
+    if ! dotfiles_saved_profile_discard_input; then
+        dotfiles_saved_profile_input_error 'snapshot could not be removed'
+        status=4
+    fi
+    trap - EXIT HUP INT TERM
+    return "$status"
+}

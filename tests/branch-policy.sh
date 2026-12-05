@@ -272,6 +272,7 @@ fi
 for mutating in \
     './bin/dotfiles apply' \
     './bin/dotfiles profile save' \
+    './bin/dotfiles profile import' \
     './bin/dotfiles config set' \
     './bin/dotfiles config interactive'; do
     if printf '%s\n' "$allowed" | grep -Fq -- "$mutating"; then

@@ -100,9 +100,10 @@ The architecture foundation and minimal schema-1 shell vertical slice are
 complete: explicit composition, prerequisites, isolated rendering,
 deterministic planning, safe idempotent selected apply, and flag-based and
 terminal-only interactive local selection, saved-selection consumption,
-inspection, and diagnosis are established. Phase 4 is complete. Application
-checks, portable saved/shared profiles, broader modules, and a stable release
-remain later [roadmap](docs/roadmap.md) increments.
+inspection, and diagnosis are established. Phase 4 is complete. Local saved
+profiles can be exported and imported. Application checks, repository-shared
+profiles, broader modules, and a stable release remain later
+[roadmap](docs/roadmap.md) increments.
 
 Development integrates directly into `master`, the active, stable, and only
 integration branch. See [Contributing](CONTRIBUTING.md) for the branch
