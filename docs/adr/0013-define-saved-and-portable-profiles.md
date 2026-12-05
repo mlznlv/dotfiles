@@ -1,6 +1,6 @@
 # ADR 0013: Define saved and portable profiles
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
 - Supersedes: None
 - Superseded by: None
