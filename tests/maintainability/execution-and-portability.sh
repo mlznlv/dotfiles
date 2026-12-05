@@ -52,8 +52,11 @@ expected_help='Usage:
   dotfiles module show <module-id>
   dotfiles profile list [--platform macos|debian | --all]
   dotfiles profile show <profile-id>
+  dotfiles profile save <name> [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
+  dotfiles profile inspect <name> [--platform macos|debian]
   dotfiles resolve [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles config set (--profile <profile-id> | --modules <id,id>) [--add <id,id>] [--platform macos|debian]
+  dotfiles config set --saved <name> [--platform macos|debian]
   dotfiles config interactive [--platform macos|debian]
   dotfiles config inspect [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles config doctor [--platform macos|debian]

@@ -13,14 +13,29 @@ validation.
 ~~~text
 dotfiles config set (--profile <profile-id> | --modules <id,id>)
                     [--add <id,id>] [--platform macos|debian]
+dotfiles config set --saved <name> [--platform macos|debian]
 ~~~
 
-Exactly one of `--profile` and `--modules` is required. `--add` preserves its
-requested order. Without `--platform`, the command detects macOS or a supported
+Exactly one of `--profile`, `--modules`, and `--saved` is required. `--add`
+preserves its requested order and cannot accompany `--saved`. Without `--platform`, the command detects macOS or a supported
 Debian-family Linux system.
 
 There is no prompt, approval flag, destination override, repair, reset, or
 apply option.
+
+## Select a saved profile
+
+`--saved` validates a [saved profile](../profile/save.md), then copies its
+module list into the active selection as `modules` with no additions:
+
+~~~console
+./bin/dotfiles config set --saved daily
+~~~
+
+The selection keeps no reference to the saved profile, so later changes to
+either do not affect the other. A missing, unsafe, or invalid saved profile
+exits `3` and leaves the selection unchanged. The summary, locking,
+replacement, and recovery behavior below applies.
 
 ## Examples
 

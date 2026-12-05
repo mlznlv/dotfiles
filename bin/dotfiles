@@ -17,6 +17,7 @@ RENDER_PROGRAM="${PROJECT_ROOT}/lib/render.sh"
 PLAN_PROGRAM="${PROJECT_ROOT}/lib/plan.sh"
 APPLY_PROGRAM="${PROJECT_ROOT}/lib/apply.sh"
 CONFIG_STATE_PROGRAM="${PROJECT_ROOT}/lib/config-state.sh"
+SAVED_PROFILE_PROGRAM="${PROJECT_ROOT}/lib/saved-profile.sh"
 CLI_PROGRAM="${PROJECT_ROOT}/lib/cli.sh"
 
 if [ ! -r "$CLI_PROGRAM" ]; then
@@ -81,6 +82,10 @@ main() {
                     ;;
                 show)
                     show_command "$kind" "$@"
+                    ;;
+                save|inspect)
+                    [ "$kind" = profile ] || usage_error "unknown ${kind} subcommand $subcommand"
+                    "profile_${subcommand}_command" "$@"
                     ;;
                 *)
                     usage_error "unknown ${kind} subcommand $subcommand"

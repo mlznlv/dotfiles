@@ -154,7 +154,9 @@ fixed list in this dependency order, with no glob or runtime discovery:
    precedence, and inspection presentation.
 4. `lib/cli/config-commands.sh` — set, interactive, inspect, doctor, proposal,
    inventory, and local-state command adapters.
-5. `lib/cli/execution-commands.sh` — resolve, prerequisite, plan, and apply
+5. `lib/cli/profile-commands.sh` — saved-profile composition, save, and inspect
+   command adapters.
+6. `lib/cli/execution-commands.sh` — resolve, prerequisite, plan, and apply
    command adapters.
 
 `lib/config-state.sh` remains the stable cross-library import path. It is a
@@ -171,7 +173,16 @@ compatibility facade that sources one fixed list in this dependency order:
 5. `lib/config-state/writer.sh` — private files and snapshots, comparison,
    atomic publication, result reporting, and public writer wrappers.
 
-Leaves never source their facade or siblings. Both facades resolve their own
+`lib/saved-profile.sh` is the saved-profile facade, loaded after the state
+facade, whose storage, descriptor, lock, and flush helpers it reuses:
+
+1. `lib/saved-profile/format.sh` — names, canonical serialization, bounds, and
+   parsing.
+2. `lib/saved-profile/store.sh` — profile paths, safety, verified reads, and
+   strict loading.
+3. `lib/saved-profile/publish.sh` — create-only publication by exact-path link.
+
+Leaves never source their facade or siblings. Each facade resolves its own
 physical location, quote every fixed source path, and work independently of
 the caller's current directory. Existing callers continue to source
 `bin/dotfiles` or `lib/config-state.sh`; the decomposition changes no public
@@ -216,6 +227,9 @@ resolves its physical path, declares its complete ordered suite manifest,
 loads suite-local support, allocates its private root, immediately installs
 cleanup, explicitly initializes the remaining fixtures, owns the final summary,
 and sources four cohesive cases in the documented order.
+
+`tests/saved-profile.sh` is a single self-contained suite, within the 500-line
+limit, covering saved-profile format, publication, inspection, and selection.
 
 - `config-state/` covers CLI persistence, state/path safety, writer drift, and
   concurrency, signals, and privacy.

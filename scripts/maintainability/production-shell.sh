@@ -42,10 +42,11 @@ check_fixed_loaders() {
 cli/catalog.sh
 cli/selection.sh
 cli/config-commands.sh
+cli/profile-commands.sh
 cli/execution-commands.sh'
     actual=$(sed -n 's#^source "\$DOTFILES_CLI_LOADER_DIR/\([^"]*\.sh\)" || {$#\1#p' "$cli_loader")
     source_count=$(grep -Ec '^[[:space:]]*source[[:space:]]' "$cli_loader" 2>/dev/null || true)
-    if [ "$actual" != "$expected" ] || [ "$source_count" -ne 5 ]; then
+    if [ "$actual" != "$expected" ] || [ "$source_count" -ne 6 ]; then
         printf 'error: fixed CLI loader order or membership is invalid: lib/cli.sh\n' >&2
         failed=1
     fi
@@ -57,6 +58,7 @@ cli/execution-commands.sh'
 cli/common.sh
 cli/config-commands.sh
 cli/execution-commands.sh
+cli/profile-commands.sh
 cli/selection.sh'
     actual_leaf_set=$(
         if [ -d "${repository_root%/}/lib/cli" ]; then
@@ -120,6 +122,44 @@ config-state/writer.sh'
         fi
         if grep -Eq '^[[:space:]]*(source|\.)[[:space:]].*(DOTFILES_CONFIG_STATE_LOADER_DIR|/config-state/|/config-state\.sh)' "$leaf"; then
             printf 'error: config-state loader leaf contains a facade or sibling source edge: lib/%s\n' "$relative" >&2
+            failed=1
+        fi
+    done <<< "$expected"
+    check_saved_profile_loader "$repository_root" || failed=1
+    [ "$failed" -eq 0 ]
+}
+
+check_saved_profile_loader() {
+    local repository_root=$1 loader actual actual_leaf_set expected expected_leaf_set
+    local source_count relative leaf failed=0
+
+    loader="${repository_root%/}/lib/saved-profile.sh"
+    expected='saved-profile/format.sh
+saved-profile/store.sh
+saved-profile/publish.sh'
+    actual=$(sed -n 's#^source "\$DOTFILES_SAVED_PROFILE_LOADER_DIR/\([^"]*\.sh\)" || {$#\1#p' "$loader")
+    source_count=$(grep -Ec '^[[:space:]]*source[[:space:]]' "$loader" 2>/dev/null || true)
+    if [ "$actual" != "$expected" ] || [ "$source_count" -ne 3 ] ||
+        grep -Eq '^[[:space:]]*(eval|\.)[[:space:]]' "$loader"; then
+        printf 'error: fixed saved-profile loader order or membership is invalid: lib/saved-profile.sh\n' >&2
+        failed=1
+    fi
+    expected_leaf_set=$(printf '%s\n' "$expected" | LC_ALL=C sort)
+    actual_leaf_set=$(
+        if [ -d "${repository_root%/}/lib/saved-profile" ]; then
+            while IFS= read -r leaf; do printf '%s\n' "${leaf#"${repository_root%/}/lib/"}"; done \
+                < <(find "${repository_root%/}/lib/saved-profile" -type f -name '*.sh' -print | LC_ALL=C sort)
+        fi
+    )
+    if [ "$actual_leaf_set" != "$expected_leaf_set" ]; then
+        printf 'error: fixed saved-profile loader leaf set is invalid: lib/saved-profile\n' >&2
+        failed=1
+    fi
+    while IFS= read -r relative; do
+        leaf="${repository_root%/}/lib/$relative"
+        [ -f "$leaf" ] || continue
+        if grep -Eq '^[[:space:]]*(source|\.)[[:space:]].*(DOTFILES_SAVED_PROFILE_LOADER_DIR|/saved-profile/|/saved-profile\.sh)' "$leaf"; then
+            printf 'error: saved-profile loader leaf contains a facade or sibling source edge: lib/%s\n' "$relative" >&2
             failed=1
         fi
     done <<< "$expected"
