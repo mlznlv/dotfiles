@@ -37,7 +37,7 @@ discard whatever was written.
 - `0` — the profile was exported.
 - `2` — the syntax or name is invalid.
 - `3` — the profile is missing, unsafe, invalid, changed while being read, or
-  not a valid composition for the platform.
+  not a valid composition for the platform, or the platform is unsupported.
 - `4` — a required component or safe read operation is unavailable, or standard
   output could not be written.
 

@@ -366,6 +366,27 @@ check_equal 'incompatible export writes no stdout' "$(wc -c < "${TEST_ROOT}/stdo
 unset DOTFILES_SOURCE_DIR
 check_no_snapshot 'drift'
 
+# A missing Chezmoi is reported as unavailable, not as an invalid composition.
+UNAVAILABLE='error: saved profile composition could not be checked because Chezmoi or the catalog is unavailable'
+ROOT=$(new_root no-chezmoi)
+export DOTFILES_CHEZMOI_BIN="${TEST_ROOT}/private.sentinel-chezmoi"
+export_split "$SOURCE" daily --platform debian
+check_status 'export without Chezmoi' 4
+check_equal 'export without Chezmoi writes no stdout' "$(wc -c < "${TEST_ROOT}/stdout" | tr -d ' ')" 0
+check_equal 'export without Chezmoi diagnostic' "$OUTPUT" "$UNAVAILABLE"
+check_private 'export without Chezmoi'
+XDG_CONFIG_HOME="$ROOT" "$CLI" profile import daily --platform debian \
+    < "$EXPECTED" > "${TEST_ROOT}/stdout" 2> "${TEST_ROOT}/stderr"
+STATUS=$?
+OUTPUT=$(cat "${TEST_ROOT}/stderr")
+check_status 'import without Chezmoi' 4
+check_equal 'import without Chezmoi writes no stdout' "$(wc -c < "${TEST_ROOT}/stdout" | tr -d ' ')" 0
+check_equal 'import without Chezmoi diagnostic' "$OUTPUT" "$UNAVAILABLE"
+check_private 'import without Chezmoi'
+check_absent 'import without Chezmoi publishes nothing' "$ROOT/dotfiles"
+check_no_snapshot 'import without Chezmoi'
+export DOTFILES_CHEZMOI_BIN=$CHEZMOI_PROBE
+
 OUTPUT=$(cat "$PROBE_LOG")
 check_equal 'no provider, network, editor, or apply call occurs' "$OUTPUT" ''
 check_equal 'managed HOME stays untouched' "$(find "$HOME_ROOT" -mindepth 1)" ''

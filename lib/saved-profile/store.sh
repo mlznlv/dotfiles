@@ -127,6 +127,23 @@ dotfiles_saved_profile_initialize_read() {
     dotfiles_saved_profile_set_paths "$name"
 }
 
+# Freshly resolves requested modules into DOTFILES_SAVED_PROFILE_RESOLVED. Raw
+# catalog output is never relayed. Returns 4, already reported, when resolution
+# is unavailable, and 3, for the caller to report, when composition is invalid.
+dotfiles_saved_profile_resolve() {
+    local platform=$1
+    local modules=$2
+    local status
+
+    DOTFILES_SAVED_PROFILE_RESOLVED=$(run_catalog resolve "$platform" 0 "" "" "$modules" "" 2>/dev/null)
+    status=$?
+    if [ "$status" -eq 4 ]; then
+        printf 'error: saved profile composition could not be checked because Chezmoi or the catalog is unavailable\n' >&2
+        return 4
+    fi
+    [ "$status" -eq 0 ] && [ -n "$DOTFILES_SAVED_PROFILE_RESOLVED" ] || return 3
+}
+
 # Strict non-mutating load: safe storage, canonical bytes, fresh composition.
 # Sets DOTFILES_SAVED_PROFILE_MODULES and DOTFILES_SAVED_PROFILE_RESOLVED.
 dotfiles_saved_profile_load_core() {
@@ -152,14 +169,10 @@ dotfiles_saved_profile_load_core() {
     fi
     dotfiles_saved_profile_read_file || return $?
 
-    DOTFILES_SAVED_PROFILE_RESOLVED=$(run_catalog resolve "$platform" 0 "" "" \
-        "$DOTFILES_SAVED_PROFILE_MODULES" "" 2>/dev/null)
+    dotfiles_saved_profile_resolve "$platform" "$DOTFILES_SAVED_PROFILE_MODULES"
     status=$?
-    if [ "$status" -ne 0 ] || [ -z "$DOTFILES_SAVED_PROFILE_RESOLVED" ]; then
-        dotfiles_saved_profile_error "is not a valid composition for ${platform}"
-        [ "$status" -eq 4 ] && return 4
-        return 3
-    fi
+    [ "$status" -ne 3 ] || dotfiles_saved_profile_error "is not a valid composition for ${platform}"
+    return "$status"
 }
 
 dotfiles_saved_profile_load() {
@@ -258,7 +271,6 @@ dotfiles_saved_profile_check_input() {
     local platform=$1
     local size
     local raw=
-    local resolved
     local status
     local LC_ALL=C
 
@@ -295,13 +307,10 @@ dotfiles_saved_profile_check_input() {
             ;;
     esac
 
-    resolved=$(run_catalog resolve "$platform" 0 "" "" "$DOTFILES_SAVED_PROFILE_MODULES" "" 2>/dev/null)
+    dotfiles_saved_profile_resolve "$platform" "$DOTFILES_SAVED_PROFILE_MODULES"
     status=$?
-    if [ "$status" -ne 0 ] || [ -z "$resolved" ]; then
-        dotfiles_saved_profile_input_error "is not a valid composition for ${platform}"
-        [ "$status" -eq 4 ] && return 4
-        return 3
-    fi
+    [ "$status" -ne 3 ] || dotfiles_saved_profile_input_error "is not a valid composition for ${platform}"
+    return "$status"
 }
 
 # Accepts standard input for the named profile without touching profile state.
