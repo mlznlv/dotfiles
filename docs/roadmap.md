@@ -245,8 +245,7 @@ library, script, and test roots, with the existing 250-line CLI entrypoint and
 
 This final maintenance gate changes no product behavior, command, output,
 status, schema, catalog data, state, managed target, ownership boundary, or
-accepted ADR. Phase 5 remains planned and unstarted and must not begin until
-this gate has merged.
+accepted ADR. This gate was required before Phase 5 could begin.
 
 ## Phase 5: Saved and shared profiles
 
