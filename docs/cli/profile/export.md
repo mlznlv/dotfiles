@@ -16,8 +16,8 @@ The command verifies the [saved profile](save.md) against the current catalog
 and platform, then writes its canonical bytes to standard output. Your shell
 controls the destination.
 
-~~~console
-$ ./bin/dotfiles profile export daily > "$HOME/daily.toml"
+~~~bash
+./bin/dotfiles profile export daily > "$HOME/daily.toml"
 ~~~
 
 The output holds a schema number and requested module identifiers. It holds no
