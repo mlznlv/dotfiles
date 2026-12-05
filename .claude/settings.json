@@ -5,7 +5,9 @@
       "Bash(./bin/dotfiles version *)",
       "Bash(./bin/dotfiles catalog *)",
       "Bash(./bin/dotfiles module *)",
-      "Bash(./bin/dotfiles profile *)",
+      "Bash(./bin/dotfiles profile list *)",
+      "Bash(./bin/dotfiles profile show *)",
+      "Bash(./bin/dotfiles profile inspect *)",
       "Bash(./bin/dotfiles resolve *)",
       "Bash(./bin/dotfiles prerequisite *)",
       "Bash(./bin/dotfiles plan *)",
@@ -21,6 +23,7 @@
     ],
     "deny": [
       "Bash(./bin/dotfiles apply *)",
+      "Bash(./bin/dotfiles profile save *)",
       "Bash(./bin/dotfiles config set *)",
       "Bash(./bin/dotfiles config interactive *)",
       "Bash(chezmoi *)",

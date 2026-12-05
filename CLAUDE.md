@@ -44,7 +44,7 @@ bash tests/branch-policy.sh            # branch policy and Claude allowlist
 ./bin/dotfiles help                    # command surface
 ~~~
 
-The full gate runs syntax checks, both guards, a CLI smoke test, then ten
+The full gate runs syntax checks, both guards, a CLI smoke test, then eleven
 suites. Run a single suite directly while iterating — `bash tests/run.sh` is
 about 8 seconds, `bash tests/maintainability.sh` about 140. Reach for
 `scripts/check.sh` before proposing a change as finished, not after every edit.
@@ -54,11 +54,12 @@ Catalog commands need `chezmoi` on `PATH`; `help` and `version` do not.
 
 ## Architecture
 
-`bin/dotfiles` is a 128-line bootstrap that resolves the repository root and
+`bin/dotfiles` is a 133-line bootstrap that resolves the repository root and
 loads `lib/cli.sh`, which is a facade over `lib/cli/`. Execution concerns live
 in `lib/plan.sh`, `lib/render.sh`, `lib/apply.sh`, and
 `lib/prerequisite-check.sh`; local selection state lives behind
-`lib/config-state.sh` and `lib/config-state/`.
+`lib/config-state.sh` and `lib/config-state/`, and saved profiles behind
+`lib/saved-profile.sh` and `lib/saved-profile/`.
 
 Facades use **documented, explicit, fixed source lists** in one-way dependency
 order, with a manifest comment naming each component. Never introduce a glob, a
@@ -182,11 +183,7 @@ the governed roots, reporting without blocking. It deliberately does not run the
 full gate, which is far too slow for an edit-time check. It does not see a file
 rewritten through Bash.
 
-Permissions allow only the read-only command surface. `apply`, `config set`, and
-`config interactive` are denied, as are direct `chezmoi`, `brew`, and `mise`
-calls — the CLI still reaches chezmoi, because it runs as a subprocess and
-permission rules apply only to the command Claude invokes. Denying `chezmoi`
-wholesale is necessary rather than tidy: `chezmoi execute-template` evaluates the
-`output` template function and therefore runs arbitrary commands. To apply real
-home configuration deliberately, opt in through `.claude/settings.local.json`,
-which is not committed.
+The [repository permission rules](CONTRIBUTING.md#repository-automation) allow
+read-only commands and deny `profile save` and the other mutating commands.
+To apply real home configuration deliberately, opt in through the untracked
+`.claude/settings.local.json`.

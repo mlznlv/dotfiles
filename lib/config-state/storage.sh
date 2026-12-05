@@ -150,11 +150,20 @@ dotfiles_config_read_handle_error() {
 }
 
 dotfiles_config_lock_error() {
-    printf 'error: local selection writer lock exists at %s/dotfiles/active-selection.lock\n' "$DOTFILES_CONFIG_ROOT_LABEL" >&2
+    if [ "${DOTFILES_CONFIG_LOCK_KIND:-selection}" = profile ]; then
+        printf 'error: saved profile writer lock exists at %s/dotfiles/profiles.lock\n' "$DOTFILES_CONFIG_ROOT_LABEL" >&2
+    else
+        printf 'error: local selection writer lock exists at %s/dotfiles/active-selection.lock\n' "$DOTFILES_CONFIG_ROOT_LABEL" >&2
+    fi
     printf 'Confirm that no writer is active before removing the lock manually.\n' >&2
 }
 
 dotfiles_config_uncertain_error() {
+    if [ "${DOTFILES_CONFIG_LOCK_KIND:-selection}" = profile ]; then
+        printf 'error: the saved profile operation could not be confirmed\n' >&2
+        printf 'Run dotfiles profile inspect before relying on the saved profile.\n' >&2
+        return
+    fi
     printf 'error: the local selection update could not be confirmed\n' >&2
     printf 'Run dotfiles config doctor before relying on the saved selection.\n' >&2
 }

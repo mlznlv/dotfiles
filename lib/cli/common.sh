@@ -10,8 +10,11 @@ Usage:
   dotfiles module show <module-id>
   dotfiles profile list [--platform macos|debian | --all]
   dotfiles profile show <profile-id>
+  dotfiles profile save <name> [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
+  dotfiles profile inspect <name> [--platform macos|debian]
   dotfiles resolve [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles config set (--profile <profile-id> | --modules <id,id>) [--add <id,id>] [--platform macos|debian]
+  dotfiles config set --saved <name> [--platform macos|debian]
   dotfiles config interactive [--platform macos|debian]
   dotfiles config inspect [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles config doctor [--platform macos|debian]
@@ -75,4 +78,22 @@ config_require_state_program() {
 
     # shellcheck source=../lib/config-state.sh
     source "$CONFIG_STATE_PROGRAM"
+}
+
+config_require_saved_profile_program() {
+    config_require_state_program || return $?
+    if [ ! -f "$SAVED_PROFILE_PROGRAM" ]; then
+        printf 'error: saved profile implementation is missing\n' >&2
+        return 4
+    fi
+
+    # shellcheck source=../lib/saved-profile.sh
+    source "$SAVED_PROFILE_PROGRAM"
+}
+
+# Loads the saved-profile components and rejects an invalid name as syntax,
+# before any state, storage, or catalog access.
+config_require_saved_profile_name() {
+    config_require_saved_profile_program || return $?
+    dotfiles_saved_profile_name_is_valid "$1" || usage_error "invalid saved profile name"
 }

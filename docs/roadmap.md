@@ -250,7 +250,8 @@ this gate has merged.
 
 ## Phase 5: Saved and shared profiles
 
-**Status:** Planned.
+**Status:** In progress. Local save, inspect, and selection are implemented.
+Export and import remain planned.
 
 **Objective:** let users preserve and share custom compositions safely.
 

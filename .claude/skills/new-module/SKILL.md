@@ -2,7 +2,7 @@
 name: new-module
 description: Scaffold a catalog module or profile with its manifest, mirrored documentation page, and fixture coverage.
 argument-hint: "[module-id, e.g. shell.zsh]"
-allowed-tools: Read Write Edit Grep Glob Bash(./bin/dotfiles catalog *) Bash(./bin/dotfiles module *) Bash(./bin/dotfiles profile *) Bash(./bin/dotfiles resolve *) Bash(bash scripts/check.sh *)
+allowed-tools: Read Write Edit Grep Glob Bash(./bin/dotfiles catalog *) Bash(./bin/dotfiles module *) Bash(./bin/dotfiles profile list *) Bash(./bin/dotfiles profile show *) Bash(./bin/dotfiles resolve *) Bash(bash scripts/check.sh *)
 ---
 
 # Add a module or profile

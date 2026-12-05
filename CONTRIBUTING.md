@@ -154,13 +154,12 @@ test shell recursively but executes only stable top-level runners.
 
 ## Repository automation
 
-The repository ships Claude Code configuration in `.claude/`. Its permissions
-allow only the read-only command surface; `apply`, `config set`, and `config
-interactive` are denied, as are direct `chezmoi`, `brew`, and `mise` calls. The
-CLI is unaffected, because it invokes chezmoi as a subprocess and permission
-rules apply only to the command the agent itself runs. Denying `chezmoi`
-wholesale is necessary rather than tidy: `chezmoi execute-template` evaluates the
-`output` template function and so runs arbitrary commands.
+The repository ships Claude Code configuration in `.claude/`. It allows
+read-only CLI commands and denies `apply`, `profile save`, `config set`,
+`config interactive`, and direct calls to `chezmoi`, `brew`, or `mise`.
+The CLI invokes chezmoi as a subprocess. The permission rules apply to commands
+Claude calls directly. A direct `chezmoi execute-template` call can run
+arbitrary commands through the `output` template function.
 
 To apply real home configuration deliberately, opt in through
 `.claude/settings.local.json`, which is not committed. Mutation stays a local

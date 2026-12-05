@@ -167,6 +167,7 @@ config-state.sh
 config-interactive.sh
 config-consumption.sh
 config-inspection.sh
+saved-profile.sh
 maintainability.sh
 render.sh
 plan.sh

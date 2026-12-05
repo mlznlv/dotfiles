@@ -1,5 +1,5 @@
 # Fixed source-only CLI facade. Dependency order is common, catalog,
-# selection, config commands, then execution commands.
+# selection, config commands, profile commands, then execution commands.
 
 DOTFILES_CLI_LOADER_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || {
     printf 'error: CLI component root is unavailable\n' >&2
@@ -50,6 +50,18 @@ fi
 # shellcheck source=cli/config-commands.sh
 source "$DOTFILES_CLI_LOADER_DIR/cli/config-commands.sh" || {
     printf 'error: required CLI component config-commands failed to load\n' >&2
+    unset DOTFILES_CLI_LOADER_DIR
+    return 4
+}
+
+if [ ! -r "$DOTFILES_CLI_LOADER_DIR/cli/profile-commands.sh" ]; then
+    printf 'error: required CLI component profile-commands is unavailable\n' >&2
+    unset DOTFILES_CLI_LOADER_DIR
+    return 4
+fi
+# shellcheck source=cli/profile-commands.sh
+source "$DOTFILES_CLI_LOADER_DIR/cli/profile-commands.sh" || {
+    printf 'error: required CLI component profile-commands failed to load\n' >&2
     unset DOTFILES_CLI_LOADER_DIR
     return 4
 }

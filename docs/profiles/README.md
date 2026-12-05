@@ -50,8 +50,8 @@ See the [catalog contract](../catalog.md) for the strict TOML schema and path ru
 
 A profile records requested module identifiers. The resolver expands
 dependencies, validates compatibility and conflicts, and shows the ordered
-resolved set. Saving can record both the requested set and resolver metadata,
-but requested identifiers remain the portable source of intent.
+resolved set. Saving records only the requested set, which remains the portable
+source of intent.
 
 Unknown, unavailable, or incompatible modules must produce an actionable error.
 Importing or selecting a profile never applies system changes.
@@ -63,12 +63,20 @@ future Ghostty or VS Code module appears only when listed explicitly.
 
 ## Save and share
 
-The planned CLI will support local and repository scopes:
+Local saved profiles are available and follow
+[ADR 0013](../adr/0013-define-saved-and-portable-profiles.md). They are private
+to the machine, live outside version control, and store only requested module
+identifiers:
 
-- Local profiles are private to the machine and live outside version control.
-- Repository profiles are intentionally reviewed, documented, and shareable.
-- Export produces a portable, versioned data file.
-- Import validates data and stores it without executing or applying it.
+- [`profile save`](../cli/profile/save.md) creates one without replacing any.
+- [`profile inspect`](../cli/profile/inspect.md) validates and resolves it.
+- [`config set --saved`](../cli/config/set.md#select-a-saved-profile) copies it
+  into the active selection.
+
+Transfer is planned and not yet available:
+
+- Export will produce a portable, versioned data file.
+- Import will validate data and store it without executing or applying it.
 
 Exports must exclude usernames, hostnames, private addresses, local absolute
 paths, secrets, tokens, prerequisite overrides, and provider credentials.

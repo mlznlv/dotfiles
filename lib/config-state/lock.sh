@@ -124,6 +124,8 @@ dotfiles_config_release_lock() {
     dotfiles_config_close_lock_handle
 }
 
+# Acquires DOTFILES_CONFIG_LOCK_PATH, a direct child of the dedicated directory.
+# DOTFILES_CONFIG_LOCK_KIND selects only the diagnostics.
 dotfiles_config_acquire_lock() {
     if [ -e "$DOTFILES_CONFIG_LOCK_PATH" ] || [ -L "$DOTFILES_CONFIG_LOCK_PATH" ]; then
         dotfiles_config_lock_error

@@ -131,12 +131,14 @@ config_set_command() {
     local modules_seen=0
     local additional_seen=0
     local platform_seen=0
+    local saved=
+    local saved_seen=0
     local option
 
     while [ "$#" -gt 0 ]; do
         option=$1
         case "$option" in
-            --profile|--modules|--add|--platform)
+            --profile|--modules|--add|--platform|--saved)
                 shift
                 [ "$#" -gt 0 ] || usage_error "${option} requires a value"
                 case "$1" in ""|--*) usage_error "${option} requires a value" ;; esac
@@ -161,6 +163,11 @@ config_set_command() {
                         platform_seen=1
                         platform=$1
                         ;;
+                    --saved)
+                        [ "$saved_seen" -eq 0 ] || usage_error "--saved may be specified only once"
+                        saved_seen=1
+                        saved=$1
+                        ;;
                 esac
                 ;;
             -h|--help)
@@ -172,10 +179,13 @@ config_set_command() {
         shift
     done
 
-    if [ -n "$profile" ] && [ -n "$modules" ]; then
+    if [ "$saved_seen" -eq 1 ]; then
+        [ -z "${profile}${modules}${additional}" ] ||
+            usage_error "--saved cannot be combined with --profile, --modules, or --add"
+        config_require_saved_profile_name "$saved" || return $?
+    elif [ -n "$profile" ] && [ -n "$modules" ]; then
         usage_error "--profile and --modules are mutually exclusive"
-    fi
-    if [ -z "$profile" ] && [ -z "$modules" ]; then
+    elif [ -z "$profile" ] && [ -z "$modules" ]; then
         usage_error "config set requires --profile or --modules"
     fi
     if [ -z "$platform" ]; then
@@ -183,6 +193,11 @@ config_set_command() {
     fi
     validate_platform "$platform" || return $?
     config_require_state_program || return $?
+    if [ "$saved_seen" -eq 1 ]; then
+        # Copy the validated module list; the selection keeps no reference.
+        dotfiles_saved_profile_load "$saved" "$platform" || return $?
+        modules=$DOTFILES_SAVED_PROFILE_MODULES
+    fi
     config_resolve_selection "$profile" "$modules" "$additional" "$platform" || return $?
     config_print_proposal "$profile" "$modules" "$additional" "$platform" "$DOTFILES_CONFIG_RESOLVED_MODULES"
 
