@@ -45,6 +45,18 @@ bash scripts/check.sh
 
 Use conventional commit prefixes where practical, such as docs, feat, fix, test, and chore.
 
+## Verification checkpoint
+
+Record the exact PR revision, command and observed result for each applicable check. Run
+the relevant linters, tests and end-to-end CLI fixtures. CI runs `actionlint` with
+ShellCheck, `zizmor --offline .github/workflows`, and the history leak scan. Explain any
+blocked or skipped check. Agent feedback complements this evidence.
+
+For changed dependencies, tooling, workflows or runner images, verify the publisher,
+latest compatible stable release, immutable version or checksum, and matching pins or
+locks. Use the actual tool output for advisory, lint and regression evidence. Keep
+installer and runtime ownership within the existing configuration-only contract.
+
 ## Architecture changes
 
 A durable or cross-cutting decision requires an ADR. Copy the [ADR template](docs/adr/0000-template.md), choose the next number, and explain the context, decision, consequences, and alternatives.

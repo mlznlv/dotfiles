@@ -162,6 +162,7 @@ rules; read them before restructuring anything.
 - The author proposes a plan before edits, the reviewer gives feedback, then the
   author implements it. Run checks on the exact commit and report its SHA. Rerun
   the checks if the commit changes.
+- Follow the [verification checkpoint](CONTRIBUTING.md#verification-checkpoint) before requesting review.
 - Keep context focused: read what the task needs and hand off only the decisions,
   changed files, check results, and open risks.
 - Never commit hostnames, IP addresses, usernames, Tailscale identity, private
