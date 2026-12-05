@@ -183,11 +183,7 @@ the governed roots, reporting without blocking. It deliberately does not run the
 full gate, which is far too slow for an edit-time check. It does not see a file
 rewritten through Bash.
 
-Permissions allow only the read-only command surface. `apply`, `config set`, and
-`config interactive` are denied, as are direct `chezmoi`, `brew`, and `mise`
-calls — the CLI still reaches chezmoi, because it runs as a subprocess and
-permission rules apply only to the command Claude invokes. Denying `chezmoi`
-wholesale is necessary rather than tidy: `chezmoi execute-template` evaluates the
-`output` template function and therefore runs arbitrary commands. To apply real
-home configuration deliberately, opt in through `.claude/settings.local.json`,
-which is not committed.
+The [repository permission rules](CONTRIBUTING.md#repository-automation) allow
+read-only commands and deny `profile save` and the other mutating commands.
+To apply real home configuration deliberately, opt in through the untracked
+`.claude/settings.local.json`.

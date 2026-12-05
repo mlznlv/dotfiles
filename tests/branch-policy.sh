@@ -235,7 +235,7 @@ else
 fi
 
 # Every allowed dotfiles rule must name a known read-only subcommand.
-READ_ONLY_SUBCOMMANDS='help version catalog module profile resolve prerequisite plan'
+READ_ONLY_SUBCOMMANDS='help version catalog module resolve prerequisite plan'
 unexpected=''
 while IFS= read -r rule; do
     case "$rule" in
@@ -246,18 +246,14 @@ while IFS= read -r rule; do
             case " ${READ_ONLY_SUBCOMMANDS} " in
                 *" ${subcommand} "*) ;;
                 *)
-                    if [ "$subcommand" = "config" ]; then
-                        second=${remainder#config }
-                        second=${second%% *}
-                        case "$second" in
-                            inspect|doctor) ;;
-                            *) unexpected="${unexpected}${rule}
+                    second=${remainder#"${subcommand} "}
+                    second=${second%% *}
+                    case "${subcommand} ${second}" in
+                        'config inspect'|'config doctor') ;;
+                        'profile list'|'profile show'|'profile inspect') ;;
+                        *) unexpected="${unexpected}${rule}
 " ;;
-                        esac
-                    else
-                        unexpected="${unexpected}${rule}
-"
-                    fi
+                    esac
                     ;;
             esac
             ;;
@@ -275,6 +271,7 @@ fi
 
 for mutating in \
     './bin/dotfiles apply' \
+    './bin/dotfiles profile save' \
     './bin/dotfiles config set' \
     './bin/dotfiles config interactive'; do
     if printf '%s\n' "$allowed" | grep -Fq -- "$mutating"; then
@@ -282,7 +279,7 @@ for mutating in \
     else
         pass "mutating command is not allowed: ${mutating}"
     fi
-    if printf '%s\n' "$denied" | grep -Fq -- "$mutating"; then
+    if printf '%s\n' "$denied" | grep -Fqx -- "Bash(${mutating} *)"; then
         pass "mutating command is explicitly denied: ${mutating}"
     else
         fail "mutating command is explicitly denied: ${mutating}"
