@@ -79,7 +79,9 @@ Transfer moves the same canonical, versioned data between machines:
 - [`profile import`](../cli/profile/import.md) validates standard input and
   stores it without executing or applying it.
 
-Repository-scoped shared profiles are planned and not yet available.
+A repository can carry an exported profile as ordinary data. Import it to use
+it in the local profile store. Repository-scoped storage is a separate design
+question.
 
 Exports must exclude usernames, hostnames, private addresses, local absolute
 paths, secrets, tokens, prerequisite overrides, and provider credentials.

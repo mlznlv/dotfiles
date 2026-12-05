@@ -128,7 +128,9 @@ export_rejected incompatible unknown
 export_rejected noncanonical short
 
 # A separate child with closed stdout: the write fails and emits nothing.
-{ XDG_CONFIG_HOME="$SOURCE" "$CLI" profile export daily --platform debian >&- 2> "${TEST_ROOT}/stderr"; } \
+# Truly closed descriptors need Bash invoked directly: some env launchers (uutils)
+# reopen closed fds 0 and 1 before the shebang's Bash starts.
+{ XDG_CONFIG_HOME="$SOURCE" "$BASH" "$CLI" profile export daily --platform debian >&- 2> "${TEST_ROOT}/stderr"; } \
     > "${TEST_ROOT}/stdout"
 STATUS=$?
 OUTPUT=$(cat "${TEST_ROOT}/stderr")
@@ -136,6 +138,19 @@ check_status 'closed stdout fails export' 4
 check_equal 'closed stdout receives zero bytes' "$(wc -c < "${TEST_ROOT}/stdout" | tr -d ' ')" 0
 check_contains 'closed stdout is reported' 'export could not be written'
 check_lacks 'closed stdout hides source paths' "$PROJECT_ROOT"
+
+# Through the real entry point: launchers leave a read-only stdout as it is.
+: > "${TEST_ROOT}/read-only.output"
+BEFORE=$(tree_listing "$SOURCE")
+XDG_CONFIG_HOME="$SOURCE" "$CLI" profile export daily --platform debian \
+    1< "${TEST_ROOT}/read-only.output" 2> "${TEST_ROOT}/stderr"
+STATUS=$?
+OUTPUT=$(cat "${TEST_ROOT}/stderr")
+check_status 'read-only stdout fails export' 4
+check_equal 'read-only stdout receives zero bytes' "$(wc -c < "${TEST_ROOT}/read-only.output" | tr -d ' ')" 0
+check_contains 'read-only stdout is reported' 'export could not be written'
+check_lacks 'read-only stdout hides source paths' "$PROJECT_ROOT"
+check_equal 'read-only stdout changes no profile' "$(tree_listing "$SOURCE")" "$BEFORE"
 
 # Redirect, pipe, and fragmented pipe all keep the exact bytes.
 TARGET=$(new_root target)
@@ -289,7 +304,7 @@ done
 
 # A closed stdin cannot start the reader.
 ROOT=$(new_root closed-stdin)
-OUTPUT=$(XDG_CONFIG_HOME="$ROOT" "$CLI" profile import daily <&- 2>&1)
+OUTPUT=$(XDG_CONFIG_HOME="$ROOT" "$BASH" "$CLI" profile import daily <&- 2>&1)
 STATUS=$?
 check_status 'closed stdin' 4
 check_equal 'closed stdin diagnostic' "$OUTPUT" 'error: saved profile input could not be read'

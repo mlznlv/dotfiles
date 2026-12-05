@@ -250,17 +250,19 @@ this gate has merged.
 
 ## Phase 5: Saved and shared profiles
 
-**Status:** In progress. Local save, inspect, selection, export, and import are
-implemented. Repository profile scope remains planned.
+**Status:** Complete under [ADR 0013](adr/0013-define-saved-and-portable-profiles.md).
+Issues #47 and #48 delivered local profile storage and portable transfer.
 
 **Objective:** let users preserve and share custom compositions safely.
 
 **Deliverables:**
 
-- Save, export, import, and inspect profile commands.
-- Local and repository profile scopes.
-- Portable serialization with schema versioning.
-- Validation that imported profiles contain data, not executable code.
+- Local profile save, inspect, and explicit selection.
+- Portable profile export and import with a versioned schema.
+- Strict validation of imported profile data before publication.
+
+Repository-scoped storage remains a future design question. It would need its
+own ownership and precedence rules.
 
 **Acceptance criteria:**
 
