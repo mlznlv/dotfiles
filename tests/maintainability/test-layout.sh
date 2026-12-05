@@ -12,6 +12,21 @@ rm -f "$test_layout_fixture/tests/config-state.sh.bak"
 check_layout_rejection 'duplicate test loader membership is rejected' "$test_layout_fixture" \
     'error: duplicate fixed test loader membership: tests/config-state.sh'
 
+test_layout_fixture="${TEST_ROOT}/literal manifest token fixture"
+make_test_layout_fixture "$test_layout_fixture"
+sed -i.bak 's/^\(# test-suite-manifest: \)support\.sh /\1suppor[t].sh /' \
+    "$test_layout_fixture/tests/config-state.sh"
+rm -f "$test_layout_fixture/tests/config-state.sh.bak"
+mkdir "${TEST_ROOT}/empty manifest cwd" "${TEST_ROOT}/matching manifest cwd"
+: > "${TEST_ROOT}/matching manifest cwd/support.sh"
+previous_directory=$PWD
+for manifest_cwd in empty matching; do
+    CDPATH= cd -- "${TEST_ROOT}/${manifest_cwd} manifest cwd" || exit 1
+    check_layout_rejection "glob manifest token is rejected from ${manifest_cwd} directory" \
+        "$test_layout_fixture" 'error: fixed test loader order or membership is invalid: tests/config-state.sh'
+    CDPATH= cd -- "$previous_directory" || exit 1
+done
+
 test_layout_fixture="${TEST_ROOT}/unlisted test leaf fixture"
 make_test_layout_fixture "$test_layout_fixture"
 printf '%s\n' '# unlisted fixture' > "$test_layout_fixture/tests/config-state/unlisted.sh"

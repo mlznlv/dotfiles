@@ -41,7 +41,7 @@ check_test_suite_layouts() {
         runner="${repository_root%/}/tests/${suite}.sh"
         suite_directory="${repository_root%/}/tests/${suite}"
         manifest=$(sed -n 's/^# test-suite-manifest: //p' "$runner")
-        manifest_lines=$(printf '%s\n' $manifest)
+        manifest_lines=$(printf '%s\n' "$manifest" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) print $i }')
         actual=$(sed -n 's#^source "\$DOTFILES_TEST_SUITE_DIR/\([^"/]*\.sh\)"$#\1#p' "$runner")
         source_count=$(grep -Ec '^[[:space:]]*(source|\.)[[:space:]]' "$runner" 2>/dev/null || true)
         if [ -z "$manifest" ] || [ "${manifest_lines%%$'\n'*}" != support.sh ] ||
