@@ -29,6 +29,7 @@ supersedes an earlier one instead of rewriting history.
 | [0012](0012-consolidate-development-on-master.md) | Accepted | Consolidate development on master |
 | [0013](0013-define-saved-and-portable-profiles.md) | Accepted | Define saved and portable profiles |
 | [0014](0014-allow-standalone-optional-tool-modules.md) | Proposed | Allow standalone optional tool modules |
+| [0015](0015-define-macos-workstation-profiles.md) | Proposed | Define macOS workstation profiles |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.
@@ -47,9 +48,8 @@ ADR 0011 defines a CLI-owned active-selection file and the Phase 4 command,
 precedence, safety, inspection, and cache boundaries. Its acceptance introduces
 no released behavior; focused implementation increments must still ship.
 
-ADR 0013 defines saved and portable profile data and commands. Its acceptance
-defines future work but does not ship these commands; focused implementation
-increments must still deliver them.
+ADR 0013 defines saved and portable profile data and commands.
+Issues #47 and #48 delivered the local profile library and portable transfer.
 
 Copy [the template](0000-template.md) when proposing a new decision. Use the next
 four-digit sequence number and a lowercase kebab-case filename.
