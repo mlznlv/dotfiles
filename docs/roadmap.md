@@ -245,22 +245,23 @@ library, script, and test roots, with the existing 250-line CLI entrypoint and
 
 This final maintenance gate changes no product behavior, command, output,
 status, schema, catalog data, state, managed target, ownership boundary, or
-accepted ADR. Phase 5 remains planned and unstarted and must not begin until
-this gate has merged.
+accepted ADR. This gate was required before Phase 5 could begin.
 
 ## Phase 5: Saved and shared profiles
 
-**Status:** In progress. Local save, inspect, and selection are implemented.
-Export and import remain planned.
+**Status:** Complete under [ADR 0013](adr/0013-define-saved-and-portable-profiles.md).
+Issues #47 and #48 delivered local profile storage and portable transfer.
 
 **Objective:** let users preserve and share custom compositions safely.
 
 **Deliverables:**
 
-- Save, export, import, and inspect profile commands.
-- Local and repository profile scopes.
-- Portable serialization with schema versioning.
-- Validation that imported profiles contain data, not executable code.
+- Local profile save, inspect, and explicit selection.
+- Portable profile export and import with a versioned schema.
+- Strict validation of imported profile data before publication.
+
+Repository-scoped storage remains a future design question. It would need its
+own ownership and precedence rules.
 
 **Acceptance criteria:**
 

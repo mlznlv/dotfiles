@@ -73,10 +73,15 @@ identifiers:
 - [`config set --saved`](../cli/config/set.md#select-a-saved-profile) copies it
   into the active selection.
 
-Transfer is planned and not yet available:
+Transfer moves the same canonical, versioned data between machines:
 
-- Export will produce a portable, versioned data file.
-- Import will validate data and store it without executing or applying it.
+- [`profile export`](../cli/profile/export.md) writes it to standard output.
+- [`profile import`](../cli/profile/import.md) validates standard input and
+  stores it without executing or applying it.
+
+A repository can carry an exported profile as ordinary data. Import it to use
+it in the local profile store. Repository-scoped storage is a separate design
+question.
 
 Exports must exclude usernames, hostnames, private addresses, local absolute
 paths, secrets, tokens, prerequisite overrides, and provider credentials.

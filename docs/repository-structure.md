@@ -154,8 +154,8 @@ fixed list in this dependency order, with no glob or runtime discovery:
    precedence, and inspection presentation.
 4. `lib/cli/config-commands.sh` — set, interactive, inspect, doctor, proposal,
    inventory, and local-state command adapters.
-5. `lib/cli/profile-commands.sh` — saved-profile composition, save, and inspect
-   command adapters.
+5. `lib/cli/profile-commands.sh` — saved-profile composition, save, inspect,
+   export, and import command adapters.
 6. `lib/cli/execution-commands.sh` — resolve, prerequisite, plan, and apply
    command adapters.
 
@@ -178,8 +178,8 @@ facade, whose storage, descriptor, lock, and flush helpers it reuses:
 
 1. `lib/saved-profile/format.sh` — names, canonical serialization, bounds, and
    parsing.
-2. `lib/saved-profile/store.sh` — profile paths, safety, verified reads, and
-   strict loading.
+2. `lib/saved-profile/store.sh` — profile paths, safety, verified reads,
+   strict loading, and private import snapshots.
 3. `lib/saved-profile/publish.sh` — create-only publication by exact-path link.
 
 Leaves never source their facade or siblings. Each facade resolves its own
@@ -230,6 +230,8 @@ and sources four cohesive cases in the documented order.
 
 `tests/saved-profile.sh` is a single self-contained suite, within the 500-line
 limit, covering saved-profile format, publication, inspection, and selection.
+`tests/saved-profile-transfer.sh` is its self-contained companion for export and
+import.
 
 - `config-state/` covers CLI persistence, state/path safety, writer drift, and
   concurrency, signals, and privacy.

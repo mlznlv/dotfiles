@@ -4,8 +4,8 @@ Use the CLI to inspect and validate the catalog, preview a module composition,
 save or inspect local selection intent, diagnose its narrow health, or
 explicitly apply selected home configuration. Only `apply` mutates managed
 home targets; `config set` and `config interactive` change only the CLI-owned
-local selection file, and `profile save` adds only CLI-owned saved profiles. No
-command installs software.
+local selection file, and `profile save` and `profile import` add only CLI-owned
+saved profiles. No command installs software.
 
 Run commands from the repository root with `./bin/dotfiles`.
 
@@ -44,6 +44,8 @@ Catalog-backed commands, including planning, require
 | Inspect one profile | `dotfiles profile show <profile-id>` | [profile show](profile/show.md) |
 | Save a custom profile | `dotfiles profile save <name> ...` | [profile save](profile/save.md) |
 | Inspect a saved profile | `dotfiles profile inspect <name>` | [profile inspect](profile/inspect.md) |
+| Export a saved profile | `dotfiles profile export <name>` | [profile export](profile/export.md) |
+| Import a saved profile | `dotfiles profile import <name>` | [profile import](profile/import.md) |
 | Select a saved profile | `dotfiles config set --saved <name>` | [config set](config/set.md#select-a-saved-profile) |
 | Preview a composition | `dotfiles resolve ...` | [resolve](resolve.md) |
 | Save local selection intent | `dotfiles config set ...` | [config set](config/set.md) |

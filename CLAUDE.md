@@ -44,7 +44,7 @@ bash tests/branch-policy.sh            # branch policy and Claude allowlist
 ./bin/dotfiles help                    # command surface
 ~~~
 
-The full gate runs syntax checks, both guards, a CLI smoke test, then eleven
+The full gate runs syntax checks, both guards, a CLI smoke test, then twelve
 suites. Run a single suite directly while iterating — `bash tests/run.sh` is
 about 8 seconds, `bash tests/maintainability.sh` about 140. Reach for
 `scripts/check.sh` before proposing a change as finished, not after every edit.
@@ -184,6 +184,7 @@ full gate, which is far too slow for an edit-time check. It does not see a file
 rewritten through Bash.
 
 The [repository permission rules](CONTRIBUTING.md#repository-automation) allow
-read-only commands and deny `profile save` and the other mutating commands.
+read-only commands and deny `profile save`, `profile import`, and the other
+mutating commands. `profile export` asks for approval.
 To apply real home configuration deliberately, opt in through the untracked
 `.claude/settings.local.json`.

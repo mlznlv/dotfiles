@@ -137,7 +137,8 @@ named consumer and a bounded entry allowlist. See
 [ADR 0011](adr/0011-define-local-configuration-workflow.md) and the
 [Phase 4 roadmap](roadmap.md#phase-4-configuration-workflow). Flag-based and
 interactive saving, saved-selection consumption, inspection, and diagnosis
-complete Phase 4. Phase 5 portable profiles remain planned.
+complete Phase 4. Phase 5 local saved profiles and their transfer follow
+[ADR 0013](adr/0013-define-saved-and-portable-profiles.md).
 
 ## Neutral core
 

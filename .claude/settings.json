@@ -24,6 +24,7 @@
     "deny": [
       "Bash(./bin/dotfiles apply *)",
       "Bash(./bin/dotfiles profile save *)",
+      "Bash(./bin/dotfiles profile import *)",
       "Bash(./bin/dotfiles config set *)",
       "Bash(./bin/dotfiles config interactive *)",
       "Bash(chezmoi *)",
