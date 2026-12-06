@@ -29,11 +29,17 @@ Do not combine `--platform` and `--all`.
 ./bin/dotfiles profile list --all
 ~~~
 
-The production catalog prints the released profile as a tab-separated row:
+The production catalog prints the released profiles as tab-separated rows in
+identifier order. `--platform macos` and `--all` print all three:
 
 ~~~text
-shell.minimal    Minimal shell    Zsh, autosuggestions, and Starship
+development.workstation    Development workstation    The shared shell and a Git baseline
+personal.workstation       Personal workstation       Interactive Zsh with command suggestions
+shell.minimal              Minimal shell              Zsh, autosuggestions, and Starship
 ~~~
+
+The workstation profiles support only macOS, so `--platform debian` prints only
+`shell.minimal`.
 
 ## Exit codes
 

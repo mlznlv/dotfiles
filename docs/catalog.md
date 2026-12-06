@@ -48,9 +48,15 @@ data namespace.
 │   │   └── zsh/
 │   │       ├── zsh.toml
 │   │       └── autosuggestions.toml
-│   └── prompt/
-│       └── starship.toml
+│   ├── prompt/
+│   │   └── starship.toml
+│   └── vcs/
+│       └── git.toml
 └── profiles/
+    ├── development/
+    │   └── workstation.toml
+    ├── personal/
+    │   └── workstation.toml
     └── shell/
         └── minimal.toml
 ~~~
@@ -62,7 +68,11 @@ The identifier determines the only valid path. For example:
   .chezmoidata/modules/shell/zsh/autosuggestions.toml.
 - The same identifiers map to docs/modules/shell/zsh/zsh.md and
   docs/modules/shell/zsh/autosuggestions.md.
+- vcs.git maps to .chezmoidata/modules/vcs/git.toml and docs/modules/vcs/git.md.
 - shell.minimal maps to .chezmoidata/profiles/shell/minimal.toml.
+- personal.workstation maps to .chezmoidata/profiles/personal/workstation.toml
+  and docs/profiles/personal/workstation.md, and development.workstation maps
+  to the matching paths below development.
 
 The `shell.zsh` namespace mapping is intrinsic to its identifier and applies
 even when no descendant module is present. Adding or removing another catalog

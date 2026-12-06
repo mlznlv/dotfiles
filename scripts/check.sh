@@ -39,6 +39,8 @@ bash "${PROJECT_ROOT}/scripts/check-maintainability.sh"
 "${PROJECT_ROOT}/bin/dotfiles" help >/dev/null
 "${PROJECT_ROOT}/bin/dotfiles" version >/dev/null
 "${PROJECT_ROOT}/bin/dotfiles" catalog validate >/dev/null
+git --version
+chezmoi --version
 
 bash "${PROJECT_ROOT}/tests/branch-policy.sh"
 bash "${PROJECT_ROOT}/tests/run.sh"

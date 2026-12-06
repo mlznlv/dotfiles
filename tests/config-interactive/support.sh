@@ -82,11 +82,14 @@ Available modules for debian:
   shell.zsh.autosuggestions'
 
 MACOS_INVENTORY='Available profiles for macos:
+  development.workstation
+  personal.workstation
   shell.minimal
 Available modules for macos:
   prompt.starship
   shell.zsh
-  shell.zsh.autosuggestions'
+  shell.zsh.autosuggestions
+  vcs.git'
 }
 
 cleanup() {

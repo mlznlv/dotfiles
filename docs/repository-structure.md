@@ -4,8 +4,8 @@
 
 The repository contains a schema-1 catalog, resolver, shell prerequisite
 checker, isolated selected-source renderer, deterministic configuration
-planner, and safe selected-target apply path with three production modules and
-one profile. It also contains flag-based and terminal-only interactive local
+planner, and safe selected-target apply path with four production modules and
+three profiles. It also contains flag-based and terminal-only interactive local
 selection plus strict saved-selection consumption over one shared state
 library, effective-selection inspection, and narrow local-selection diagnosis.
 It contains no software-provider adapters; the saved state itself lives
@@ -15,8 +15,8 @@ outside the repository and managed home sources.
 .
 ├── .chezmoidata/
 │   ├── catalog.toml
-│   ├── modules/{shell,prompt}/
-│   └── profiles/shell/
+│   ├── modules/{shell,prompt,vcs}/
+│   └── profiles/{shell,personal,development}/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── workflows/
@@ -31,7 +31,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
-│   ├── modules/{shell/zsh,prompt}/
+│   ├── modules/{shell/zsh,prompt,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
 │   ├── architecture.md
@@ -41,7 +41,7 @@ outside the repository and managed home sources.
 ├── home/
 │   ├── .chezmoitemplates/
 │   │   └── zsh-quote-literal
-│   ├── dot_config/{starship.toml,zsh/autosuggestions.zsh}
+│   ├── dot_config/{git/dotfiles-baseline.inc,starship.toml,zsh/autosuggestions.zsh}
 │   └── dot_zshrc.tmpl
 ├── lib/
 │   ├── catalog-records.tmpl

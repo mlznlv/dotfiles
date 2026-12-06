@@ -1,0 +1,8 @@
+[dotfiles.profiles."development.workstation"]
+schema = 1
+id = "development.workstation"
+name = "Development workstation"
+summary = "The shared shell and a Git baseline"
+docs = "docs/profiles/development/workstation.md"
+platforms = ["macos"]
+modules = ["shell.zsh", "shell.zsh.autosuggestions", "vcs.git"]

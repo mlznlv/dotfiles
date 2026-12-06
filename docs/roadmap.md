@@ -193,10 +193,9 @@ applications, remote access, or broad configuration sets.
 
 **Depends on:** phase 3.
 
-Portable saved/shared profiles are the next planned Phase 5 work. Broader
-workstation modules and profiles remain Phase 6 work. Generated-cache reset
-remains deferred indefinitely unless a named persistent consumer and bounded
-allowlist are accepted and implemented.
+Phase 5 delivered portable import and export for saved profiles. Phase 6
+continues the workstation work. Generated-cache reset requires an accepted
+persistent consumer and a bounded allowlist.
 
 ## Cross-phase maintenance gate: Production shell decomposition
 
@@ -274,10 +273,26 @@ own ownership and precedence rules.
 
 ## Phase 6: Personal and developer workstations
 
-**Status:** Planned.
+**Status:** In progress. [ADR 0015](adr/0015-define-macos-workstation-profiles.md)
+defines the first slice, and issue #50 delivered it: the macOS profiles
+`personal.workstation` and `development.workstation` and the standalone macOS
+module `vcs.git`. The rest of this phase remains planned.
 
 **Objective:** support the personal MacBook Air and developer Mac Pro roles
 through explicit profiles.
+
+**Delivered initial slice:**
+
+- `personal.workstation` requests `shell.zsh` and `shell.zsh.autosuggestions`.
+- `development.workstation` requests the same modules plus `vcs.git`.
+- `vcs.git` manages one fragment, `~/.config/git/dotfiles-baseline.inc`, that
+  sets the default branch for new repositories. The user or provisioning adds
+  the Git include; Dotfiles changes no global Git file.
+
+**Remaining planned scope:** curated configuration for CLI utilities, editors,
+terminals such as Ghostty and tmux, and runtimes; any shared setting needs its
+own use case and fixture. Broader role-specific documentation and platform
+tests follow the same rule.
 
 **Deliverables:**
 

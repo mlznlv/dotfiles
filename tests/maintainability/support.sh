@@ -212,6 +212,6 @@ expected_suite_hash() {
         config-interactive) printf '%s\n' 8cb78b7d7753b6996723ed8a71516b2772902345d8fe8703626c4d194ea56304 ;;
         config-consumption) printf '%s\n' 6c257b324b5da0e689b8ad28abe193e718305869b61d539d09acbb756e501445 ;;
         config-inspection) printf '%s\n' b39c32153a7e90ac10224dff3de87caa630ba2a71b04baceff3836efc4982ac8 ;;
-        apply) printf '%s\n' b57c9fb81fc2b06fef2c42fe734dbddeaa275e9478f7a2b3a7d9a6b8ab2d9254 ;;
+        apply) printf '%s\n' a4195e7773192004a2d68f55645c0839786bf2fd3a12cce2210c91b46fb0bfa5 ;;
     esac
 }

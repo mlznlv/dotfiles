@@ -33,9 +33,11 @@ prompt.starship
 ## Optional additions and conflicts
 
 Users may add any released platform-compatible module that does not conflict or
-share `shell.primary` or `prompt.primary`. No optional production modules are
-released yet. Workstation, remote-access, and security capabilities are outside
-this profile.
+share `shell.primary` or `prompt.primary`. The only released optional module is
+the macOS-only `vcs.git`. The macOS workstation profiles are separate; moving
+from this profile to one of them is described in the
+[personal workstation](../personal/workstation.md) page. Remote-access and
+security capabilities are outside this profile.
 
 ## Selection and planning
 
