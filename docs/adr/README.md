@@ -29,7 +29,7 @@ supersedes an earlier one instead of rewriting history.
 | [0012](0012-consolidate-development-on-master.md) | Accepted | Consolidate development on master |
 | [0013](0013-define-saved-and-portable-profiles.md) | Accepted | Define saved and portable profiles |
 | [0014](0014-allow-standalone-optional-tool-modules.md) | Proposed | Allow standalone optional tool modules |
-| [0015](0015-define-macos-workstation-profiles.md) | Proposed | Define macOS workstation profiles |
+| [0015](0015-define-macos-workstation-profiles.md) | Accepted | Define macOS workstation profiles |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.

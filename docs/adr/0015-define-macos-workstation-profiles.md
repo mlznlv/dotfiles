@@ -1,6 +1,6 @@
 # ADR 0015: Define macOS workstation profiles
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Supersedes: None
 - Superseded by: None
@@ -14,9 +14,8 @@ baseline. The reference workstation has Git and Ghostty. Git offers a
 reusable setting for new repositories. Ghostty supplies usable defaults
 and already has a local configuration mechanism.
 
-This proposal follows the existing [configuration-only contract](0007-define-configuration-only-modules.md)
-and the [profile contract](../profiles/README.md). Its implementation depends
-on acceptance of this ADR.
+This decision follows the existing [configuration-only contract](0007-define-configuration-only-modules.md)
+and the [profile contract](../profiles/README.md).
 
 ## Decision
 
@@ -69,7 +68,7 @@ specific to a machine stay under user or provisioning ownership. [Git configurat
 
 ### Implementation and evidence
 
-Issue #50 implements this slice after this ADR is accepted. It adds
+Issue #50 implements this slice. It adds
 `vcs/git.toml` to the module catalog, the owned source, the two curated
 profiles, matching pages, and focused fixtures. Existing resolver, planner,
 and apply entrypoints provide the workflow.
