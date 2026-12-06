@@ -231,15 +231,11 @@ if [ -n "$REAL_GIT" ] && [ -x "$REAL_GIT" ]; then
         "PATH=$(dirname -- "$REAL_GIT"):/usr/bin:/bin" "$REAL_GIT" -C "${TEST_ROOT}/git-repos")
 
     git_version=$("${git_run[@]}" --version)
-    chezmoi_version=$("$REAL_CHEZMOI" --version | head -n 1)
     git_number=${git_version#git version }
     IFS=. read -r git_major git_minor git_rest <<< "$git_number"
     git_supported=no
     if [ "$git_major" -gt 2 ] || { [ "$git_major" -eq 2 ] && [ "$git_minor" -ge 28 ]; }; then git_supported=yes; fi
     check_equal 'exercised Git supports init.defaultBranch' "$git_supported" yes
-    STATUS=0
-    OUTPUT=
-    pass "recorded exercised versions: ${git_version}; ${chezmoi_version}"
 
     OUTPUT=$("${git_run[@]}" config --includes --show-origin --get init.defaultBranch 2>&1)
     STATUS=$?
