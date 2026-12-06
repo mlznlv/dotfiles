@@ -1,0 +1,8 @@
+[dotfiles.profiles."personal.workstation"]
+schema = 1
+id = "personal.workstation"
+name = "Personal workstation"
+summary = "Interactive Zsh with command suggestions"
+docs = "docs/profiles/personal/workstation.md"
+platforms = ["macos"]
+modules = ["shell.zsh", "shell.zsh.autosuggestions"]

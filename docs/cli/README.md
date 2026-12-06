@@ -10,8 +10,10 @@ saved profiles. No command installs software.
 Run commands from the repository root with `./bin/dotfiles`.
 
 > [!NOTE]
-> The production catalog contains three shell modules and the `shell.minimal`
-> profile. Command and artifact prerequisite checks are available; application
+> The production catalog contains four modules (three shell modules and
+> `vcs.git`) and three profiles: `shell.minimal` on macOS and Debian-family
+> Linux, plus the macOS-only `personal.workstation` and
+> `development.workstation`. Command and artifact prerequisite checks are available; application
 > checks remain deferred. Configuration planning and selected apply are
 > available. Flag-based and terminal-only interactive local selection are
 > available, and the four Phase 3 consumers use saved intent only when an
@@ -25,7 +27,7 @@ $ ./bin/dotfiles help
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 3 modules, 1 profile
+catalog valid: 4 modules, 3 profiles
 ~~~
 
 Catalog-backed commands, including planning, require

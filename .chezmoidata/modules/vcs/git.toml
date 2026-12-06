@@ -1,0 +1,12 @@
+[dotfiles.modules."vcs.git"]
+schema = 1
+id = "vcs.git"
+name = "Git"
+summary = "Git baseline for new repositories"
+docs = "docs/modules/vcs/git.md"
+platforms = ["macos"]
+depends = []
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["git"]
+home.chezmoi.sources = ["home/dot_config/git/dotfiles-baseline.inc"]

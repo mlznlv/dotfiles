@@ -13,6 +13,8 @@ apply_initialize() {
     source "${PROJECT_ROOT}/lib/render.sh"
 
     REAL_CHEZMOI=$(command -v chezmoi)
+    # Capture genuine Git before PATH is replaced with the instrumented probes.
+    REAL_GIT=$(command -v git 2>/dev/null || true)
     RENDER_PROBE="${PROJECT_ROOT}/tests/helpers/chezmoi-render-probe.sh"
     PLAN_PROBE="${PROJECT_ROOT}/tests/helpers/chezmoi-plan-probe.sh"
     APPLY_PROBE="${PROJECT_ROOT}/tests/helpers/chezmoi-apply-probe.sh"
@@ -100,6 +102,8 @@ apply_initialize() {
     starship_targets=.config/starship.toml
     autosuggestions_targets=$(printf '%s\n' '.config/zsh/autosuggestions.zsh' '.zshrc')
     profile_targets=$(printf '%s\n' '.config/starship.toml' '.config/zsh/autosuggestions.zsh' '.zshrc')
+    git_targets=.config/git/dotfiles-baseline.inc
+    development_targets=$(printf '%s\n' '.config/git/dotfiles-baseline.inc' '.config/zsh/autosuggestions.zsh' '.zshrc')
 }
 
 cleanup() {

@@ -1,8 +1,9 @@
 # Modules
 
 Modules are the smallest documented, selectable units of capability. This page
-defines their contract. The production catalog releases three shell modules.
-Catalog entries below tests/fixtures are test data, not product modules.
+defines their contract. The production catalog releases three shell modules and
+the macOS-only `vcs.git` module. Catalog entries below tests/fixtures are test
+data, not product modules.
 
 Under the configuration-only contract accepted in ADR 0007, a module is one
 optional, tool-specific configuration capability. The core selects none by
@@ -42,8 +43,10 @@ Manifests are grouped by category.
 │   └── zsh/
 │       ├── zsh.toml
 │       └── autosuggestions.toml
-└── prompt/
-    └── starship.toml
+├── prompt/
+│   └── starship.toml
+└── vcs/
+    └── git.toml
 ~~~
 
 Module pages mirror that identifier hierarchy.
@@ -54,8 +57,10 @@ docs/modules/
 │   └── zsh/
 │       ├── zsh.md
 │       └── autosuggestions.md
-└── prompt/
-    └── starship.md
+├── prompt/
+│   └── starship.md
+└── vcs/
+    └── git.md
 ~~~
 
 The available pre-release modules are:
@@ -63,6 +68,7 @@ The available pre-release modules are:
 - shell.zsh
 - shell.zsh.autosuggestions, depending on shell.zsh
 - prompt.starship
+- vcs.git, standalone and macOS-only
 
 Their metadata and dependencies are available for discovery and resolution.
 Their selected sources are available to the internal isolated renderer and the

@@ -35,8 +35,8 @@ jobs:
       - name: Install pinned chezmoi test dependency
         shell: bash
         env:
-          CHEZMOI_INSTALLER_URL: https://raw.githubusercontent.com/twpayne/chezmoi/f81cb321789aa3df62871248f5e4d361a59e7cc1/assets/scripts/install.sh
-          CHEZMOI_VERSION: v2.69.2
+          CHEZMOI_INSTALLER_URL: https://raw.githubusercontent.com/twpayne/chezmoi/5ce0079b6764d60ebd33da086be76570f0aee29f/assets/scripts/install.sh
+          CHEZMOI_VERSION: v2.74.2
         run: |
           install_dir="${RUNNER_TEMP}/chezmoi-bin"
           installer="${RUNNER_TEMP}/install-chezmoi.sh"

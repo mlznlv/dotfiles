@@ -29,14 +29,18 @@ Do not combine `--platform` and `--all`.
 ./bin/dotfiles module list --all
 ~~~
 
-The production catalog prints the three released shell modules as tab-separated
-rows in identifier order:
+The production catalog prints the released modules as tab-separated rows in
+identifier order. `--platform macos` and `--all` print all four:
 
 ~~~text
 prompt.starship    Starship    Cross-shell prompt renderer
 shell.zsh          Zsh         Interactive Zsh shell experience
 shell.zsh.autosuggestions    Zsh autosuggestions    Interactive command suggestions for Zsh
+vcs.git            Git         Git baseline for new repositories
 ~~~
+
+`vcs.git` supports only macOS, so `--platform debian` prints the first three
+rows.
 
 ## Exit codes
 

@@ -176,6 +176,7 @@ configuration coupling, never a convenient software bundle.
 | `shell.zsh` | Manage selected Zsh configuration after verifying Zsh | Starship, a terminal, an editor, or Zsh installation |
 | `shell.zsh.autosuggestions` | Manage the extension configuration; explicitly depends on `shell.zsh` | A package provider or unrelated shell tools |
 | `prompt.starship` | Manage Starship configuration after verifying Starship | Zsh or any other shell |
+| `vcs.git` | Manage one Git baseline fragment after verifying Git on macOS | Git installation, identity, signing, or any global Git file |
 | `terminal.ghostty` (future) | Manage selected Ghostty configuration after verifying Ghostty | Zsh, Starship, tmux, or VS Code |
 | `editor.vscode` (future) | Manage selected VS Code configuration after verifying VS Code | A terminal, shell, prompt, or extensions not explicitly modeled |
 | `multiplexer.tmux` (future) | Manage selected tmux configuration after verifying tmux | A terminal, shell, or remote-access client |
@@ -249,6 +250,7 @@ The accepted ownership boundary is exact:
 | `shell.zsh` | `.zshrc` | All Zsh startup and optional integration activation |
 | `shell.zsh.autosuggestions` | `.config/zsh/autosuggestions.zsh` | Autosuggestions tool configuration only |
 | `prompt.starship` | `.config/starship.toml` | Shell-independent Starship configuration only |
+| `vcs.git` | `.config/git/dotfiles-baseline.inc` | One new-repository setting; the user adds the Git include |
 
 The Zsh-owned template compares only known validated module identifiers and
 never globs integration files. Autosuggestions uses only the current, fully

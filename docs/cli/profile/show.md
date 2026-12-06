@@ -21,8 +21,7 @@ stable dotted name such as `shell.minimal`.
 ./bin/dotfiles profile show shell.minimal
 ~~~
 
-The example identifier is planned and currently returns `unknown profile`. Once
-released, output follows this format:
+The example identifier is released. Output follows this format:
 
 ~~~text
 id: shell.minimal
@@ -32,6 +31,10 @@ platforms: macos,debian
 modules: shell.zsh,shell.zsh.autosuggestions,prompt.starship
 docs: docs/profiles/shell/minimal.md
 ~~~
+
+The macOS-only `personal.workstation` and `development.workstation` profiles
+use the same format. For example, `development.workstation` prints
+`platforms: macos` and `modules: shell.zsh,shell.zsh.autosuggestions,vcs.git`.
 
 This command shows only the modules requested by the profile. Use
 [`resolve`](../resolve.md) to expand dependencies and check platform support.

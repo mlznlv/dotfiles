@@ -133,7 +133,7 @@ expected_with_terminal=$(printf '%s\n' \
 
 expect_exact "version is stable" 0 "dotfiles 0.1.0-dev" "$CLI" version
 expect_contains "help is available" 0 "Config set changes only private local selection state." "$CLI" help
-expect_exact "production catalog validates" 0 "catalog valid: 3 modules, 1 profile" "$CLI" catalog validate
+expect_exact "production catalog validates" 0 "catalog valid: 4 modules, 3 profiles" "$CLI" catalog validate
 expect_contains "production module list exposes Zsh" 0 "shell.zsh" "$CLI" module list --platform macos
 expect_contains "production module list exposes Starship" 0 "prompt.starship" "$CLI" module list --platform debian
 expect_contains "production profile list exposes minimal shell" 0 "shell.minimal" "$CLI" profile list --platform debian
@@ -143,6 +143,38 @@ expect_exact "production profile resolves on macOS" 0 "$expected_profile" "$CLI"
 expect_exact "production profile resolves on Debian" 0 "$expected_profile" "$CLI" resolve --profile shell.minimal --platform debian
 expect_exact "production explicit modules resolve deterministically" 0 "$expected_profile" "$CLI" resolve --modules shell.zsh.autosuggestions,prompt.starship --platform debian
 expect_exact "Starship resolves independently" 0 "prompt.starship" "$CLI" resolve --modules prompt.starship --platform debian
+expected_personal=$(printf '%s\n' shell.zsh shell.zsh.autosuggestions)
+expected_development=$(printf '%s\n' shell.zsh shell.zsh.autosuggestions vcs.git)
+expect_exact "personal workstation requests exactly the shared shell modules" 0 \
+    "id: personal.workstation
+name: Personal workstation
+summary: Interactive Zsh with command suggestions
+platforms: macos
+modules: shell.zsh,shell.zsh.autosuggestions
+docs: docs/profiles/personal/workstation.md" "$CLI" profile show personal.workstation
+expect_exact "development workstation requests the shell modules and Git" 0 \
+    "id: development.workstation
+name: Development workstation
+summary: The shared shell and a Git baseline
+platforms: macos
+modules: shell.zsh,shell.zsh.autosuggestions,vcs.git
+docs: docs/profiles/development/workstation.md" "$CLI" profile show development.workstation
+expect_exact "personal workstation resolves on macOS" 0 "$expected_personal" "$CLI" resolve --profile personal.workstation --platform macos
+expect_exact "development workstation resolves on macOS" 0 "$expected_development" "$CLI" resolve --profile development.workstation --platform macos
+expect_exact "Git resolves independently" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform macos
+expect_exact "Git adds to the personal workstation like the development profile" 0 "$expected_development" "$CLI" resolve --profile personal.workstation --add vcs.git --platform macos
+expect_contains "personal workstation rejects Debian" 3 "profile personal.workstation does not support platform debian" "$CLI" resolve --profile personal.workstation --platform debian
+expect_contains "development workstation rejects Debian" 3 "profile development.workstation does not support platform debian" "$CLI" resolve --profile development.workstation --platform debian
+expect_contains "Git rejects Debian" 3 "module vcs.git does not support platform debian" "$CLI" resolve --modules vcs.git --platform debian
+expect_contains "macOS module list exposes Git" 0 "vcs.git" "$CLI" module list --platform macos
+expect_not_contains "Debian module list omits Git" "vcs.git" "$CLI" module list --platform debian
+expect_contains "macOS profile list exposes personal workstation" 0 "personal.workstation" "$CLI" profile list --platform macos
+expect_contains "macOS profile list exposes development workstation" 0 "development.workstation" "$CLI" profile list --platform macos
+expect_contains "macOS profile list keeps minimal shell" 0 "shell.minimal" "$CLI" profile list --platform macos
+expect_not_contains "Debian profile list omits workstation profiles" "workstation" "$CLI" profile list --platform debian
+expect_exact "Git module is standalone and macOS only" 0 \
+    $'id: vcs.git\nname: Git\nsummary: Git baseline for new repositories\nplatforms: macos\ndepends: -\nconflicts: -\nexclusive group: -\ndocs: docs/modules/vcs/git.md' \
+    "$CLI" module show vcs.git
 if [ -f "${PROJECT_ROOT}/.chezmoidata/modules/shell/zsh/zsh.toml" ] && \
    [ -f "${PROJECT_ROOT}/.chezmoidata/modules/shell/zsh/autosuggestions.toml" ] && \
    [ ! -e "${PROJECT_ROOT}/.chezmoidata/modules/shell/zsh.toml" ] && \

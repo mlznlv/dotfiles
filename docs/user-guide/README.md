@@ -46,10 +46,12 @@ Confirm the version and validate the catalog:
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 3 modules, 1 profile
+catalog valid: 4 modules, 3 profiles
 ~~~
 
-The counts represent the three released shell modules and one curated profile.
+The counts represent the three released shell modules, the `vcs.git` module,
+and three curated profiles: `shell.minimal` and the macOS-only
+`personal.workstation` and `development.workstation`.
 
 ## Discover what is available
 
@@ -79,7 +81,8 @@ Inspect one released identifier with `show`:
 ./bin/dotfiles profile show shell.minimal
 ~~~
 
-These identifiers are released and can be inspected directly.
+These identifiers are released and can be inspected directly. On macOS you can
+also inspect `vcs.git`, `personal.workstation`, and `development.workstation`.
 
 ## Preview a composition
 
@@ -108,6 +111,19 @@ prompt.starship
 ~~~
 
 `shell.zsh` appears automatically because autosuggestions depends on it.
+
+On macOS, the workstation profiles add explicit choices. For example:
+
+~~~console
+$ ./bin/dotfiles resolve --profile development.workstation --platform macos
+shell.zsh
+shell.zsh.autosuggestions
+vcs.git
+~~~
+
+`personal.workstation` resolves to the first two modules. The `vcs.git` fragment
+takes effect only after you add the include described in the
+[Git module page](../modules/vcs/git.md); Dotfiles never edits your Git files.
 
 ### Add modules to a base
 

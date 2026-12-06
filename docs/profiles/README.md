@@ -1,8 +1,9 @@
 # Profiles
 
 Profiles are transparent, named compositions of module identifiers. This page
-defines their contract. The production catalog releases `shell.minimal`.
-Catalog entries below tests/fixtures are test data, not curated profiles.
+defines their contract. The production catalog releases `shell.minimal` and the
+macOS-only `personal.workstation` and `development.workstation`. Catalog
+entries below tests/fixtures are test data, not curated profiles.
 
 ## Composition types
 
@@ -27,17 +28,28 @@ Profiles are grouped by intent.
 ├── shell/
 │   └── minimal.toml
 ├── personal/
+│   └── workstation.toml
 ├── development/
+│   └── workstation.toml
 └── homelab/
 ~~~
 
-The first released profile is shell.minimal, containing shell.zsh,
-shell.zsh.autosuggestions, and prompt.starship.
+The released profiles are:
+
+- [shell.minimal](shell/minimal.md), containing shell.zsh,
+  shell.zsh.autosuggestions, and prompt.starship.
+- [personal.workstation](personal/workstation.md), containing shell.zsh and
+  shell.zsh.autosuggestions on macOS.
+- [development.workstation](development/workstation.md), containing the same
+  modules plus vcs.git on macOS, under
+  [ADR 0015](../adr/0015-define-macos-workstation-profiles.md).
 
 Later curated profiles can represent:
 
-- A personal MacBook Air used for browsing, routines, and homelab access.
-- A developer Mac Pro workstation.
+- Broader personal MacBook Air settings for browsing, routines, and homelab
+  access.
+- Broader developer Mac Pro settings, such as terminal, editor, and runtime
+  configuration.
 - A Debian-family remote development guest.
 - A general homelab server.
 - Narrow security-lab and hypervisor-host targets.
