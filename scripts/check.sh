@@ -19,6 +19,7 @@ while IFS= read -r production_shell; do
 done < <(find "${PROJECT_ROOT}/lib" -type f -name '*.sh' -print | LC_ALL=C sort)
 bash -n "${PROJECT_ROOT}/scripts/check.sh"
 bash -n "${PROJECT_ROOT}/scripts/check-branch-policy.sh"
+bash -n "${PROJECT_ROOT}/scripts/check-remote-host-contract.sh"
 bash -n "${PROJECT_ROOT}/tests/branch-policy.sh"
 bash -n "${PROJECT_ROOT}/scripts/check-maintainability.sh"
 # Syntax-check every fixed maintainability leaf recursively.
@@ -35,6 +36,7 @@ PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/dotfiles-python-cache" python3 -m py_compil
 
 bash "${PROJECT_ROOT}/scripts/check-branch-policy.sh"
 bash "${PROJECT_ROOT}/scripts/check-maintainability.sh"
+bash "${PROJECT_ROOT}/scripts/check-remote-host-contract.sh"
 
 "${PROJECT_ROOT}/bin/dotfiles" help >/dev/null
 "${PROJECT_ROOT}/bin/dotfiles" version >/dev/null
@@ -43,6 +45,7 @@ git --version
 chezmoi --version
 
 bash "${PROJECT_ROOT}/tests/branch-policy.sh"
+bash "${PROJECT_ROOT}/tests/remote-host-contract.sh"
 bash "${PROJECT_ROOT}/tests/run.sh"
 bash "${PROJECT_ROOT}/tests/config-state.sh"
 bash "${PROJECT_ROOT}/tests/config-interactive.sh"
