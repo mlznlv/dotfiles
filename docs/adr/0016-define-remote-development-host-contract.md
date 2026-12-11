@@ -9,8 +9,9 @@
 
 Phase 7 plans configuration for headless Debian-family guests. The catalog
 already supports a `debian` platform, and `detect_platform` maps Debian, Ubuntu,
-and Kali to it from `/etc/os-release`. No module or profile uses it yet. The
-Phase 6 slice in [ADR 0015](0015-define-macos-workstation-profiles.md) left
+and Kali to it from `/etc/os-release`. Three released modules already declare
+`debian`: `shell.zsh`, `shell.zsh.autosuggestions`, and `prompt.starship`. So
+does the `shell.minimal` profile. The Phase 6 slice in [ADR 0015](0015-define-macos-workstation-profiles.md) left
 `vcs.git` open for another platform.
 
 The first-party Homelab development runner is the reference consumer. This ADR
@@ -70,6 +71,26 @@ need a terminal, prompt, or print output when a shell starts non-interactively.
 Rejected means that no module is permitted until a later ADR supersedes this
 decision. Deferred means a focused issue may propose it with evidence.
 
+### Existing Debian-family modules
+
+`shell.zsh` owns `~/.zshrc`, which only interactive Zsh reads. With
+`prompt.starship` selected it runs `starship init` there. Remote command
+execution and authentication never read that file. These modules also predate
+this contract and are documented and released for `debian`.
+
+Decision: keep the remote contract strict for remote profiles and leave the
+released modules as they are.
+
+- `development.remote`, and any later remote or server profile, must not
+  request `shell.zsh`, `shell.zsh.autosuggestions`, or `prompt.starship` until
+  a module-level review shows they meet the headless rule above. Issue #53 adds
+  a profile test for this.
+- The three modules remain available for explicit selection and in
+  `shell.minimal`. Their `.zshrc` and `~/.config` targets are not
+  connectivity-sensitive, so the guard accepts them.
+- Removing `debian` from them would change released behavior, tests, and
+  documentation outside this ADR. The owner may still choose it in #52.
+
 ### Initial selection
 
 | Item | Change |
@@ -108,8 +129,10 @@ Every `debian` module and profile must satisfy these rules.
 - `resolve`, `plan`, and `prerequisite check` need no terminal.
 - Apply runs non-interactively with `--yes` for the plan the same command
   prints. Without a terminal and without `--yes`, it exits 2.
-- Managed files are only static configuration. They never run commands at
-  login, print output, or read a terminal.
+- A module requested by a remote profile manages only static configuration.
+  Nothing it owns runs at authentication, in a non-interactive remote command,
+  or in a login shell's startup files, and nothing it owns prints output or
+  reads a terminal there.
 - An interrupted apply follows the existing handled signal behavior.
 
 ### Connectivity safety
@@ -120,11 +143,13 @@ qualify:
 
 - `.ssh` and everything below it
 - `.profile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.bashrc`
-- `.zshenv`, `.zprofile`, `.zlogin`
+- `.zshenv`, `.zprofile`, `.zlogin`, `.zlogout`, `.login`, `.cshrc`
+- `.k5login`, `.rhosts`, `.shosts`
 - `.pam_environment`, `.gnupg`
-- `.config/systemd`, `.config/environment.d`
+- `.config/systemd`, `.config/environment.d`, `.local/share/systemd/user`
 
-No module that supports `debian` may own any of them, in the initial selection
+No module that supports `debian` may own any of them, an ancestor directory of
+one (including the home directory itself), or a path below one, in the initial selection
 or later, unless an ADR that supersedes this section accepts them. That ADR
 must define:
 
@@ -134,7 +159,9 @@ must define:
 - a separate acknowledgement that `--yes` does not imply;
 - the recovery expectation below.
 
-`scripts/check-remote-host-contract.sh` enforces this rule on the catalog.
+`scripts/check-remote-host-contract.sh` enforces this rule on the resolved
+catalog records, so manifest formatting cannot hide a claim. It fails closed
+when chezmoi, the record template, or the modules are missing.
 
 Recovery expectations for the operator follow. The first slice writes one Git
 fragment, so none of them is lockout-relevant today.

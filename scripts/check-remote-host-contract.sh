@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 # Remote-host contract guard (ADR 0016). It fails closed when a module that
-# supports `debian` owns a connectivity-sensitive home target, when platform
-# detection reads a hostname, or when the ADR loses its required content or
-# leaks private-looking data. The root can be overridden for tests.
+# supports `debian` owns a connectivity-sensitive home target, when executable
+# or template code reads a host name, or when the ADR loses its required
+# content or leaks private-looking data. The root can be overridden for tests.
 
 set -eu
 
@@ -24,6 +24,7 @@ require_text() {
 for text in '# ADR 0016: Define the remote development host contract' \
     '- Status: ' '- Date: ' '- Supersedes: None' '- Superseded by: None' \
     '### Ownership boundary' '### Candidate disposition' \
+    '### Existing Debian-family modules' \
     '### Initial selection' '### Platforms' '### Headless and remote sessions' \
     '### Connectivity safety' '### Verification' '### Implementation split'; do
     require_text "$ADR" "$text"
@@ -35,65 +36,72 @@ if grep -Eiq '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|ai-runner' "${ROOT}/${ADR}"; then
     fail "${ADR} contains an address literal or a private host name"
 fi
 
-# Platform behavior is data, never a host name.
-for tree in lib bin; do
+# Platform behavior is data, never a host name. Scan every executable and
+# template tree, including hidden template directories.
+for tree in lib bin home; do
     [ -d "${ROOT}/${tree}" ] || continue
     if grep -rEiq 'hostname|uname -n|/etc/hosts' "${ROOT}/${tree}"; then
         fail "${tree}/ reads a host name; platform differences must be data"
     fi
 done
 
-# Rendered home targets that are read at login or grant access. A `debian`
-# module may own none of them until a superseding ADR accepts them.
-check_modules() {
-    find "${ROOT}/.chezmoidata/modules" -type f -name '*.toml' -print 2>/dev/null |
-        LC_ALL=C sort | while IFS= read -r manifest; do
-        awk -v file="$manifest" '
-            function rendered(path,    n, parts, i, seg, out, changed) {
-                sub(/^home\//, "", path)
-                n = split(path, parts, "/")
-                out = ""
-                for (i = 1; i <= n; i++) {
-                    seg = parts[i]
-                    changed = 1
-                    while (changed) {
-                        changed = 0
-                        if (match(seg, /^(exact|private|readonly|empty|executable|encrypted|once|run)_/)) {
-                            seg = substr(seg, RLENGTH + 1)
-                            changed = 1
-                        }
-                    }
-                    if (seg ~ /^dot_/) seg = "." substr(seg, 5)
-                    sub(/\.tmpl$/, "", seg)
-                    out = out (i > 1 ? "/" : "") seg
-                }
-                return out
-            }
-            function protected(target) {
-                return target ~ /^\.ssh(\/|$)/ || target ~ /^\.gnupg(\/|$)/ ||
-                    target ~ /^\.config\/(systemd|environment\.d)(\/|$)/ ||
-                    target ~ /^\.(profile|bash_profile|bash_login|bash_logout|bashrc|zshenv|zprofile|zlogin|pam_environment)$/
-            }
-            /^platforms[ \t]*=/ && /"debian"/ { debian = 1 }
-            /^home\.chezmoi\.sources[ \t]*=/ {
-                line = $0
-                while (match(line, /"[^"]*"/)) {
-                    sources[++count] = substr(line, RSTART + 1, RLENGTH - 2)
-                    line = substr(line, RSTART + RLENGTH)
-                }
-            }
-            END {
-                if (!debian) exit 0
-                for (i = 1; i <= count; i++) {
-                    if (protected(rendered(sources[i]))) {
-                        printf "%s owns connectivity-sensitive target %s\n", file, rendered(sources[i])
-                        bad = 1
-                    }
-                }
-                exit bad
-            }' "$manifest" || return 1
-    done
-}
+# Validate the resolved catalog records, not manifest text. A `debian` module
+# may own no rendered home target that is protected, an ancestor of a protected
+# target, or below one, until a superseding ADR accepts it. An empty rendered
+# target is the home directory itself and conflicts with every protected one.
+CHEZMOI=${DOTFILES_CHEZMOI_BIN:-chezmoi}
+command -v "$CHEZMOI" >/dev/null 2>&1 || fail "chezmoi is required to read the catalog"
+[ -r "${ROOT}/lib/catalog-records.tmpl" ] || fail "lib/catalog-records.tmpl is missing"
+records=$("$CHEZMOI" --no-pager --no-tty --config /dev/null --config-format toml \
+    --refresh-externals=never --source "$ROOT" \
+    execute-template <"${ROOT}/lib/catalog-records.tmpl") ||
+    fail "the catalog records cannot be rendered"
 
-violations=$(check_modules 2>&1) || fail "${violations}"
+violations=$(printf '%s\n' "$records" | awk -F'\t' '
+    function rendered(path,    n, parts, i, seg, out, changed) {
+        sub(/^home\/?/, "", path)
+        n = split(path, parts, "/")
+        out = ""
+        for (i = 1; i <= n; i++) {
+            seg = parts[i]
+            changed = 1
+            while (changed) {
+                changed = 0
+                if (match(seg, /^(exact|private|readonly|empty|executable|encrypted|once|run)_/)) {
+                    seg = substr(seg, RLENGTH + 1)
+                    changed = 1
+                }
+            }
+            if (seg ~ /^dot_/) seg = "." substr(seg, 5)
+            sub(/\.tmpl$/, "", seg)
+            if (seg != "") out = out (out == "" ? "" : "/") seg
+        }
+        return out
+    }
+    BEGIN {
+        count = split(".ssh .gnupg .config/systemd .config/environment.d .local/share/systemd/user .profile .bash_profile .bash_login .bash_logout .bashrc .zshenv .zprofile .zlogin .zlogout .login .cshrc .pam_environment .k5login .rhosts .shosts", protected, " ")
+    }
+    function conflict(target,    i) {
+        for (i = 1; i <= count; i++) {
+            if (target == "" || target == protected[i] ||
+                index(target, protected[i] "/") == 1 ||
+                index(protected[i], target "/") == 1) return protected[i]
+        }
+        return ""
+    }
+    $1 == "M" {
+        modules++
+        if (NF != 19) { printf "malformed module record with %d fields\n", NF; next }
+        n = split($9, platforms, ",")
+        debian = 0
+        for (i = 1; i <= n; i++) if (platforms[i] == "debian") debian = 1
+        if (!debian || $19 == "-") next
+        m = split($19, sources, ",")
+        for (i = 1; i <= m; i++) {
+            hit = conflict(rendered(sources[i]))
+            if (hit != "") printf "module %s owns %s, which touches connectivity-sensitive %s\n", $4, sources[i], hit
+        }
+    }
+    END { if (modules == 0) print "no module records were found" }')
+[ -z "$violations" ] || fail "$violations"
 printf 'remote-host contract checks passed\n'
