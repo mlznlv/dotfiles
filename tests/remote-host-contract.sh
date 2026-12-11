@@ -28,6 +28,21 @@ expect() {
     fi
 }
 
+# reject <label> <error-text> <command...>: the command must fail AND print the
+# expected diagnostic, so an unrelated failure cannot pass as a rejection.
+reject() {
+    label=$1
+    text=$2
+    shift 2
+    checks=$((checks + 1))
+    output=$("$@" 2>&1)
+    status=$?
+    if [ "$status" -eq 0 ] || ! printf '%s' "$output" | grep -Fq -- "$text"; then
+        failures=$((failures + 1))
+        printf 'not ok: %s (status %s, wanted: %s)\n%s\n' "$label" "$status" "$text" "$output" >&2
+    fi
+}
+
 # Build a disposable root with the production catalog, the record template, the
 # ADR, and its index. The fixture lives outside tests/, so its catalog data
 # cannot be mistaken for production data.
@@ -70,7 +85,7 @@ for source in home/dot_ssh/config home/private_dot_ssh/authorized_keys \
     n=$((n + 1))
     new_root "bad-$n"
     module "bad-$n" '["debian"]' "[\"${source}\"]"
-    expect fail "debian module owning ${source}" run_guard "bad-$n"
+    reject "debian module owning ${source}" 'touches connectivity-sensitive' run_guard "bad-$n"
 done
 
 # Directory sources and ancestors of a protected target.
@@ -78,22 +93,22 @@ for source in home home/dot_config home/dot_local home/dot_local/share home/exac
     n=$((n + 1))
     new_root "bad-$n"
     module "bad-$n" '["debian"]' "[\"${source}\"]"
-    expect fail "debian module owning the ancestor ${source}" run_guard "bad-$n"
+    reject "debian module owning the ancestor ${source}" 'touches connectivity-sensitive' run_guard "bad-$n"
 done
 
 # Formatting of the manifest text cannot hide a platform claim.
 new_root indented
 module indented '["debian"]' '["home/dot_ssh/config"]' '    '
-expect fail "indented keys" run_guard indented
+reject "indented keys" 'touches connectivity-sensitive' run_guard indented
 new_root single-quoted
 module single-quoted "['debian']" "['home/dot_ssh/config']"
-expect fail "single-quoted values" run_guard single-quoted
+reject "single-quoted values" 'touches connectivity-sensitive' run_guard single-quoted
 new_root multi-line
 module multi-line '[
   "macos",
   "debian",
 ]' '["home/dot_ssh/config"]'
-expect fail "multi-line platform array" run_guard multi-line
+reject "multi-line platform array" 'touches connectivity-sensitive' run_guard multi-line
 
 new_root macos-only
 module macos-only '["macos"]' '["home/dot_ssh/config"]'
@@ -106,41 +121,60 @@ expect pass "an interactive-only file is not protected" run_guard zshrc
 # Fail closed.
 new_root no-modules
 rm -rf "${WORK}/no-modules/.chezmoidata/modules"
-expect fail "catalog without modules" run_guard no-modules
+reject "catalog without modules" 'no module records were found' run_guard no-modules
 new_root no-template
 rm "${WORK}/no-template/lib/catalog-records.tmpl"
-expect fail "missing record template" run_guard no-template
-expect fail "missing chezmoi" env DOTFILES_CHEZMOI_BIN=/nonexistent/chezmoi \
+reject "missing record template" 'lib/catalog-records.tmpl is missing' run_guard no-template
+reject "missing chezmoi" 'chezmoi is required' env DOTFILES_CHEZMOI_BIN=/nonexistent/chezmoi \
     DOTFILES_REMOTE_CONTRACT_ROOT="${WORK}/safe" bash "$GUARD"
 
 new_root no-adr
 rm "${WORK}/no-adr/${ADR}"
-expect fail "missing ADR" run_guard no-adr
+reject "missing ADR" 'is missing' run_guard no-adr
 new_root no-section
 grep -v '^### Connectivity safety' "${PROJECT_ROOT}/${ADR}" >"${WORK}/no-section/${ADR}"
-expect fail "ADR without the connectivity section" run_guard no-section
+reject "ADR without the connectivity section" 'must contain: ### Connectivity safety' run_guard no-section
 new_root no-index
 grep -v '0016-define-remote' "${PROJECT_ROOT}/docs/adr/README.md" >"${WORK}/no-index/docs/adr/README.md"
-expect fail "ADR missing from the index" run_guard no-index
+reject "ADR missing from the index" 'must contain: [0016]' run_guard no-index
 new_root leak
 printf '\nReach it at 192.0.2.10.\n' >>"${WORK}/leak/${ADR}"
-expect fail "address literal in the ADR" run_guard leak
+reject "address literal in the ADR" 'address literal' run_guard leak
 new_root leak-name
 printf '\nThe host is ai-runner-01.\n' >>"${WORK}/leak-name/${ADR}"
-expect fail "private host name in the ADR" run_guard leak-name
+reject "private host name in the ADR" 'address literal or a private host name' run_guard leak-name
 
 # Host-name reads in code and templates.
 new_root hostname
 printf 'name=$(uname -n)\n' >"${WORK}/hostname/lib/x.sh"
-expect fail "library code reading a host name" run_guard hostname
+reject "library code reading a host name" 'reads a host name' run_guard hostname
 new_root template-host
 mkdir -p "${WORK}/template-host/home/.chezmoitemplates"
 printf '{{ if eq .chezmoi.hostname "x" }}y{{ end }}\n' >"${WORK}/template-host/home/.chezmoitemplates/t"
-expect fail "hidden template branching on the host name" run_guard template-host
+reject "hidden template branching on the host name" 'reads a host name' run_guard template-host
 new_root home-host
 mkdir -p "${WORK}/home-host/home"
 printf '{{ .chezmoi.fqdnHostname }}\n' >"${WORK}/home-host/home/dot_x.tmpl"
-expect fail "home template reading a host name" run_guard home-host
+reject "home template reading a host name" 'reads a host name' run_guard home-host
+
+new_root tcsh
+module tcsh '["debian"]' '["home/dot_tcshrc"]'
+reject "debian module owning .tcshrc" '.tcshrc' run_guard tcsh
+new_root env-host
+mkdir -p "${WORK}/env-host/lib"
+printf 'name=${HOST}\n' >"${WORK}/env-host/lib/x.sh"
+reject "library code expanding HOST" 'reads a host name' run_guard env-host
+new_root env-lookup
+printf 'v = os.environ.get("HOST")\n' >"${WORK}/env-lookup/lib/x.py"
+reject "library code looking up the HOST variable" 'reads a host name' run_guard env-lookup
+new_root env-lookup-go
+mkdir -p "${WORK}/env-lookup-go/home"
+printf '{{ env "HOSTNAME" }}\n' >"${WORK}/env-lookup-go/home/dot_x.tmpl"
+reject "template env lookup of HOSTNAME" 'reads a host name' run_guard env-lookup-go
+new_root env-lookup-host
+mkdir -p "${WORK}/env-lookup-host/home"
+printf '{{ env "HOST" }}\n' >"${WORK}/env-lookup-host/home/dot_x.tmpl"
+reject "template env lookup of HOST" 'reads a host name' run_guard env-lookup-host
 
 if [ "$failures" -ne 0 ]; then
     printf '%s of %s remote-host contract checks failed\n' "$failures" "$checks" >&2

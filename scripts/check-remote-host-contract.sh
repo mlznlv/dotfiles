@@ -37,10 +37,13 @@ if grep -Eiq '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|ai-runner' "${ROOT}/${ADR}"; then
 fi
 
 # Platform behavior is data, never a host name. Scan every executable and
-# template tree, including hidden template directories.
+# template tree, including hidden template directories. Besides the word
+# "hostname", this catches `uname -n`, /etc/hosts, a $HOST expansion, and an
+# env or getenv lookup of "HOST".
+HOST_READS='hostname|uname -n|/etc/hosts|\$\{?HOST\}?([^A-Za-z0-9_]|$)|(env|environ|getenv)[^|;]*["'\'']HOST["'\'']'
 for tree in lib bin home; do
     [ -d "${ROOT}/${tree}" ] || continue
-    if grep -rEiq 'hostname|uname -n|/etc/hosts' "${ROOT}/${tree}"; then
+    if grep -rEiq "$HOST_READS" "${ROOT}/${tree}"; then
         fail "${tree}/ reads a host name; platform differences must be data"
     fi
 done
@@ -79,7 +82,7 @@ violations=$(printf '%s\n' "$records" | awk -F'\t' '
         return out
     }
     BEGIN {
-        count = split(".ssh .gnupg .config/systemd .config/environment.d .local/share/systemd/user .profile .bash_profile .bash_login .bash_logout .bashrc .zshenv .zprofile .zlogin .zlogout .login .cshrc .pam_environment .k5login .rhosts .shosts", protected, " ")
+        count = split(".ssh .gnupg .config/systemd .config/environment.d .local/share/systemd/user .profile .bash_profile .bash_login .bash_logout .bashrc .zshenv .zprofile .zlogin .zlogout .login .cshrc .tcshrc .pam_environment .k5login .rhosts .shosts", protected, " ")
     }
     function conflict(target,    i) {
         for (i = 1; i <= count; i++) {
