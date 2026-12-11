@@ -162,6 +162,7 @@ check_test_execution_manifest() {
     local check_script="${repository_root%/}/scripts/check.sh"
     local actual expected
     expected='branch-policy.sh
+remote-host-contract.sh
 run.sh
 config-state.sh
 config-interactive.sh
