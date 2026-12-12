@@ -315,7 +315,12 @@ tests follow the same rule.
 
 ## Phase 7: Remote development hosts
 
-**Status:** Planned.
+**Status:** Planned. [ADR 0016](adr/0016-define-remote-development-host-contract.md)
+proposes the contract and is not binding until accepted. It selects only the
+Git baseline qualified for `debian` and a `development.remote` profile. It
+rejects or defers OpenSSH, Tailscale, tmux, shell, operations, and container
+modules until a demonstrated need and a fixture exist, so the deliverables
+below describe the candidate scope, not a commitment.
 
 **Objective:** support Ubuntu, Kali, and other Debian-family homelab guests.
 

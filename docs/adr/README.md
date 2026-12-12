@@ -30,6 +30,7 @@ supersedes an earlier one instead of rewriting history.
 | [0013](0013-define-saved-and-portable-profiles.md) | Accepted | Define saved and portable profiles |
 | [0014](0014-allow-standalone-optional-tool-modules.md) | Proposed | Allow standalone optional tool modules |
 | [0015](0015-define-macos-workstation-profiles.md) | Accepted | Define macOS workstation profiles |
+| [0016](0016-define-remote-development-host-contract.md) | Proposed | Define the remote development host contract |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.

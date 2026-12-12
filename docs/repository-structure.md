@@ -72,6 +72,7 @@ outside the repository and managed home sources.
 │   └── render.sh
 ├── scripts/
 │   ├── check-maintainability.sh
+│   ├── check-remote-host-contract.sh
 │   ├── maintainability/
 │   │   ├── common.sh
 │   │   ├── file-sizes.sh
@@ -232,6 +233,9 @@ and sources four cohesive cases in the documented order.
 limit, covering saved-profile format, publication, inspection, and selection.
 `tests/saved-profile-transfer.sh` is its self-contained companion for export and
 import.
+`tests/remote-host-contract.sh` is the self-contained suite for
+`scripts/check-remote-host-contract.sh`, which enforces
+[ADR 0016](adr/0016-define-remote-development-host-contract.md).
 
 - `config-state/` covers CLI persistence, state/path safety, writer drift, and
   concurrency, signals, and privacy.
