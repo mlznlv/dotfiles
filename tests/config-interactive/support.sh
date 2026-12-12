@@ -159,12 +159,20 @@ run_tty() {
     shift 4
     local stdout_file="${TEST_ROOT}/stdout"
     local stderr_file="${TEST_ROOT}/stderr"
+    local -a launcher=("$PYTHON_BIN")
+    # Start the harness as a hostile parent would: SIGINT ignored and blocked.
+    if [ "${TEST_PTY_HOSTILE_INT:-0}" = 1 ]; then
+        launcher=("$PYTHON_BIN" -c 'import os, signal, sys
+signal.signal(signal.SIGINT, signal.SIG_IGN)
+signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+os.execvp(sys.argv[1], sys.argv[1:])' "$PYTHON_BIN")
+    fi
     env \
         DOTFILES_SOURCE_DIR="$source_dir" \
         XDG_CONFIG_HOME="$config_root" \
         HOME="$home" \
         PYTHONPYCACHEPREFIX="${TEST_ROOT}/python-cache" \
-        "$PYTHON_BIN" "$PTY_HELPER" "$events" "$CLI" "$@" \
+        "${launcher[@]}" "$PTY_HELPER" "$events" "$CLI" "$@" \
         > "$stdout_file" 2> "$stderr_file"
     STATUS=$?
     STDOUT=$(< "$stdout_file")

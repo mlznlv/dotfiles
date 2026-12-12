@@ -28,6 +28,19 @@ def wait_for_prompt(process: subprocess.Popen[bytes], output: bytearray, prompt:
     return prompt in output
 
 
+def exec_signal_child(command: list[str]) -> None:
+    # A parent can leave signals ignored or blocked, and both survive exec, so
+    # the synthetic Ctrl+C would never arrive. Reset them in this child only.
+    signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+    for signum in signals:
+        signal.signal(signum, signal.SIG_DFL)
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, signals)
+    # This Python ignores these two at startup. Popen had restored them.
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    signal.signal(signal.SIGXFSZ, signal.SIG_DFL)
+    os.execvp(command[0], command)
+
+
 def main() -> int:
     if len(sys.argv) < 3:
         print("usage: pty-interactive.py <events-json> <command> [argument...]", file=sys.stderr)
@@ -42,12 +55,16 @@ def main() -> int:
         print("events must be a JSON array", file=sys.stderr)
         return 2
 
+    command = sys.argv[2:]
+    if any(isinstance(event, dict) and "signal" in event for event in events):
+        command = [sys.executable, "-I", __file__, "--signal-child", *command]
+
     master, slave = os.openpty()
     attributes = termios.tcgetattr(slave)
     attributes[3] &= ~termios.ECHO
     termios.tcsetattr(slave, termios.TCSANOW, attributes)
     process = subprocess.Popen(
-        sys.argv[2:],
+        command,
         stdin=slave,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -135,4 +152,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--signal-child":
+        exec_signal_child(sys.argv[2:])
     raise SystemExit(main())

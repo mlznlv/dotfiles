@@ -5,7 +5,7 @@ check_status "HUP while awaiting base returns 129" 129
 check_path_absent "HUP while awaiting base creates no state" "$CASE_CONFIG"
 
 new_case signal-int
-run_tty '[{"wait":"Base type (profile or modules):\n","send":"profile"},{"wait":"Profile ID:\n","send":"shell.minimal"},{"wait":"Additional module IDs (comma-separated, empty for none):\n","signal":"INT"}]' "$PROJECT_ROOT" "$CASE_CONFIG" "$CASE_HOME" config interactive --platform debian
+TEST_PTY_HOSTILE_INT=1 run_tty '[{"wait":"Base type (profile or modules):\n","send":"profile"},{"wait":"Profile ID:\n","send":"shell.minimal"},{"wait":"Additional module IDs (comma-separated, empty for none):\n","signal":"INT"}]' "$PROJECT_ROOT" "$CASE_CONFIG" "$CASE_HOME" config interactive --platform debian
 check_status "INT while awaiting additions returns 130" 130
 check_path_absent "INT while awaiting additions creates no state" "$CASE_CONFIG"
 
