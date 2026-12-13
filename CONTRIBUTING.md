@@ -52,13 +52,20 @@ the relevant linters, tests and end-to-end CLI fixtures. CI runs `actionlint` wi
 ShellCheck, `zizmor --offline .github/workflows`, and the history leak scan. Explain any
 blocked or skipped check. Agent feedback complements this evidence.
 
-Core CI tests the exact pull request head or pushed commit after verifying the
-checkout SHA. For a pull request it also verifies the merge commit from the
-event. It runs the core checks on the merge commit when its tracked Git tree
-differs from the tested head. The core suite uses tracked files and disposable
-Git fixtures, so an identical tree can reuse the test result. The merge check
-covers the event snapshot. An up-to-date branch rule is needed to require
+Core CI tests the exact pull request head or pushed commit in a `Head revision`
+job after verifying the checkout SHA. A pull request also runs a `Merge revision`
+job that checks out and verifies the event merge commit. Each revision runs the
+full core checks in its own fresh hosted job per operating system, and results
+are never reused across revisions, even when the trees are identical. The merge
+check covers the event snapshot. An up-to-date branch rule is needed to require
 fresh checks after the base branch advances.
+
+The published `Read-only core (<os>)` checks are final gates that run no
+repository code and need both worker jobs. A gate passes only for a pull request
+where both workers succeeded, or for a push where the head worker succeeded and
+the merge worker was skipped. Failed, skipped, cancelled or missing results,
+and any other event, fail the gate. The gates share the aggregate result of
+each worker matrix. A cancelled worker makes its dependency result `cancelled`, so the gate fails.
 
 For changed dependencies, tooling, workflows or runner images, verify the publisher,
 latest compatible stable release, immutable version or checksum, and matching pins or
