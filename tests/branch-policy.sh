@@ -98,8 +98,99 @@ assert_contains 'ci verifies the checkout against the selected revision' \
     "$ci_workflow" 'EXPECTED_SHA: ${{ steps.revision.outputs.sha }}'
 assert_contains 'ci verifies the merge checkout against github.sha' \
     "$ci_workflow" 'EXPECTED_MERGE_SHA: ${{ github.sha }}'
-assert_contains 'ci compares the merge tree with the exact tested tree' \
-    "$ci_workflow" 'TESTED_TREE: ${{ steps.test-checkout.outputs.tree }}'
+assert_absent 'ci no longer reuses a result across equal trees' \
+    "$ci_workflow" 'TESTED_TREE'
+
+# Print the lines of one job block (two-space job id through the next job id).
+ci_job_block() {
+    awk -v job="  $1:" '
+        $0 == job { inside = 1; print; next }
+        inside && /^  [A-Za-z0-9_-]+:/ { exit }
+        inside { print }
+    ' "${PROJECT_ROOT}/${ci_workflow}"
+}
+
+for job in head merge read-only-core; do
+    ci_job_block "$job" > "${TEST_ROOT}/job-${job}.txt"
+done
+
+for job_name in \
+    'head:name: Head revision (${{ matrix.os }})' \
+    'merge:name: Merge revision (${{ matrix.os }})' \
+    'read-only-core:name: Read-only core (${{ matrix.os }})'; do
+    job=${job_name%%:*}
+    expected=${job_name#*:}
+    if grep -Fqx -- "    ${expected}" "${TEST_ROOT}/job-${job}.txt"; then
+        pass "ci job ${job} has the expected name"
+    else
+        fail "ci job ${job} has the expected name" "missing: ${expected}"
+    fi
+done
+
+gate_job="${TEST_ROOT}/job-read-only-core.txt"
+for needed in '      - head' '      - merge' '    if: always()' '    permissions: {}'; do
+    if grep -Fqx -- "$needed" "$gate_job"; then
+        pass "ci gate declares: ${needed# }"
+    else
+        fail "ci gate declares: ${needed# }"
+    fi
+done
+if grep -Eq 'uses:|scripts/|working-directory' "$gate_job"; then
+    fail 'ci gate runs no checkout, action or repository code'
+else
+    pass 'ci gate runs no checkout, action or repository code'
+fi
+if grep -Fq 'if: github.event_name == '\''pull_request'\''' "${TEST_ROOT}/job-merge.txt" \
+    && ! grep -Fq 'event_name' "${TEST_ROOT}/job-head.txt"; then
+    pass 'ci merge worker is pull-request only and head worker runs on every event'
+else
+    fail 'ci merge worker is pull-request only and head worker runs on every event'
+fi
+
+# Run the gate script exactly as written in the workflow.
+ci_gate_script="${TEST_ROOT}/gate.sh"
+awk '
+    /^        run: \|$/ { capture = 1; next }
+    capture && /^          / { sub(/^          /, ""); print; next }
+    capture { exit }
+' "$gate_job" > "$ci_gate_script"
+if [ -s "$ci_gate_script" ]; then
+    pass 'ci gate script is extracted from the workflow'
+else
+    fail 'ci gate script is extracted from the workflow'
+fi
+
+expect_gate() {
+    expected=$1
+    event=$2
+    head_result=$3
+    merge_result=$4
+    env -i PATH="$PATH" EVENT_NAME="$event" HEAD_RESULT="$head_result" \
+        MERGE_RESULT="$merge_result" bash "$ci_gate_script" >/dev/null 2>&1
+    actual=$?
+    if [ "$actual" -eq "$expected" ]; then
+        pass "ci gate exit ${expected}: ${event:-empty} head=${head_result:-empty} merge=${merge_result:-empty}"
+    else
+        fail "ci gate exit ${expected}: ${event:-empty} head=${head_result:-empty} merge=${merge_result:-empty}" \
+            "got ${actual}"
+    fi
+}
+
+expect_gate 0 pull_request success success
+expect_gate 0 push success skipped
+for state in failure skipped cancelled ''; do
+    expect_gate 1 pull_request "$state" success
+    expect_gate 1 pull_request success "$state"
+    expect_gate 1 pull_request "$state" "$state"
+    expect_gate 1 push "$state" skipped
+done
+for state in success failure cancelled ''; do
+    expect_gate 1 push success "$state"
+done
+expect_gate 1 '' success success
+expect_gate 1 '' success skipped
+expect_gate 1 workflow_dispatch success success
+expect_gate 1 workflow_dispatch success skipped
 if awk '
     /^      - name: / { checkout = 0 }
     /^        uses: actions\/checkout@/ { checkout = 1; count += 1 }

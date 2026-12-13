@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  read-only-core:
-    name: Read-only core (${{ matrix.os }})
+  head:
+    name: Head revision (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -61,7 +61,6 @@ jobs:
           persist-credentials: false
 
       - name: Verify test checkout
-        id: test-checkout
         shell: bash
         env:
           EXPECTED_SHA: ${{ steps.revision.outputs.sha }}
@@ -73,13 +72,6 @@ jobs:
             echo "::error::Checked out ${actual}, expected ${EXPECTED_SHA}" >&2
             exit 1
           fi
-          tree="$(git rev-parse --verify 'HEAD^{tree}')"
-          if [ -z "${tree}" ]; then
-            echo "::error::Could not resolve the tested tree" >&2
-            exit 1
-          fi
-          echo "Tested tree ${tree}"
-          echo "tree=${tree}" >> "${GITHUB_OUTPUT}"
 
       - name: Install pinned chezmoi test dependency
         shell: bash
@@ -98,36 +90,92 @@ jobs:
       - name: Run repository checks
         run: bash scripts/check.sh
 
+  merge:
+    name: Merge revision (${{ matrix.os }})
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-26.04
+          - macos-26
+
+    steps:
       - name: Check out merge commit
-        if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Verify merge checkout and checks
-        if: github.event_name == 'pull_request'
+      - name: Verify merge checkout
         shell: bash
         env:
           EXPECTED_MERGE_SHA: ${{ github.sha }}
-          TESTED_TREE: ${{ steps.test-checkout.outputs.tree }}
         run: |
           set -euo pipefail
+          case "${EXPECTED_MERGE_SHA}" in
+            *[!0-9a-f]*) valid=false ;;
+            *) valid=true ;;
+          esac
+          if [ "${valid}" != true ] || [ "${#EXPECTED_MERGE_SHA}" -ne 40 ]; then
+            echo "::error::Merge revision must be 40 lowercase hex characters" >&2
+            exit 1
+          fi
           actual="$(git rev-parse --verify HEAD)"
           echo "Checked out merge HEAD ${actual}"
           if [ "${actual}" != "${EXPECTED_MERGE_SHA}" ]; then
             echo "::error::Checked out ${actual}, expected merge ${EXPECTED_MERGE_SHA}" >&2
             exit 1
           fi
-          merge_tree="$(git rev-parse --verify 'HEAD^{tree}')"
-          if [ -z "${merge_tree}" ] || [ -z "${TESTED_TREE:-}" ]; then
-            echo "::error::Could not resolve merge or tested tree" >&2
-            exit 1
-          fi
-          echo "Merge tree ${merge_tree}; tested tree ${TESTED_TREE}"
-          if [ "${merge_tree}" = "${TESTED_TREE}" ]; then
-            echo "Merge tree is identical to the tested tree; merge commit ${actual} needs no rerun"
-          else
-            echo "Merge tree differs from the tested tree; rerunning repository checks"
-            bash scripts/check.sh
-          fi
+
+      - name: Install pinned chezmoi test dependency
+        shell: bash
+        env:
+          CHEZMOI_INSTALLER_URL: https://raw.githubusercontent.com/twpayne/chezmoi/2db10fbbe519c47a6dededc29389ab90549dc44f/assets/scripts/install.sh
+          CHEZMOI_VERSION: v2.75.0
+        run: |
+          install_dir="${RUNNER_TEMP}/chezmoi-bin"
+          installer="${RUNNER_TEMP}/install-chezmoi.sh"
+          curl --fail --silent --show-error --location \
+            --output "${installer}" \
+            "${CHEZMOI_INSTALLER_URL}"
+          sh "${installer}" -b "${install_dir}" -t "${CHEZMOI_VERSION}"
+          echo "${install_dir}" >> "${GITHUB_PATH}"
+
+      - name: Run repository checks
+        run: bash scripts/check.sh
+
+  read-only-core:
+    name: Read-only core (${{ matrix.os }})
+    needs:
+      - head
+      - merge
+    if: always()
+    runs-on: ubuntu-26.04
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-26.04
+          - macos-26
+
+    steps:
+      - name: Decide gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_RESULT: ${{ needs.head.result }}
+          MERGE_RESULT: ${{ needs.merge.result }}
+        run: |
+          set -euo pipefail
+          case "${EVENT_NAME}:${HEAD_RESULT}:${MERGE_RESULT}" in
+            pull_request:success:success) ;;
+            push:success:skipped) ;;
+            *)
+              echo "::error::Gate failed closed: event=${EVENT_NAME:-missing} head=${HEAD_RESULT:-missing} merge=${MERGE_RESULT:-missing}" >&2
+              exit 1
+              ;;
+          esac
+          echo "Gate passed: event=${EVENT_NAME} head=${HEAD_RESULT} merge=${MERGE_RESULT}"
