@@ -1,0 +1,6 @@
+# actionlint 1.7.12, the latest release, predates the GitHub-hosted `ubuntu-26.04`
+# label. actionlint only accepts extra labels under this key; the runner is
+# GitHub-hosted. Remove this file once actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
