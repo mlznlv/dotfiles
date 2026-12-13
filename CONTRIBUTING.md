@@ -52,6 +52,14 @@ the relevant linters, tests and end-to-end CLI fixtures. CI runs `actionlint` wi
 ShellCheck, `zizmor --offline .github/workflows`, and the history leak scan. Explain any
 blocked or skipped check. Agent feedback complements this evidence.
 
+Core CI tests the exact pull request head or pushed commit after verifying the
+checkout SHA. For a pull request it also verifies the merge commit from the
+event. It runs the core checks on the merge commit when its tracked Git tree
+differs from the tested head. The core suite uses tracked files and disposable
+Git fixtures, so an identical tree can reuse the test result. The merge check
+covers the event snapshot. An up-to-date branch rule is needed to require
+fresh checks after the base branch advances.
+
 For changed dependencies, tooling, workflows or runner images, verify the publisher,
 latest compatible stable release, immutable version or checksum, and matching pins or
 locks. Use the actual tool output for advisory, lint and regression evidence. Keep

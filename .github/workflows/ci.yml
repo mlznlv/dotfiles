@@ -27,10 +27,59 @@ jobs:
           - macos-latest
 
     steps:
+      - name: Select test revision
+        id: revision
+        shell: bash
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            sha="${PR_HEAD_SHA:-}"
+            if [ -z "${sha}" ]; then
+              echo "::error::Pull request head SHA is missing" >&2
+              exit 1
+            fi
+          else
+            sha="${GITHUB_SHA}"
+          fi
+          case "${sha}" in
+            *[!0-9a-f]*) valid=false ;;
+            *) valid=true ;;
+          esac
+          if [ "${valid}" != true ] || [ "${#sha}" -ne 40 ]; then
+            echo "::error::Test revision must be 40 lowercase hex characters" >&2
+            exit 1
+          fi
+          echo "Selected test revision ${sha}"
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ steps.revision.outputs.sha }}
           persist-credentials: false
+
+      - name: Verify test checkout
+        id: test-checkout
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ steps.revision.outputs.sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse --verify HEAD)"
+          echo "Checked out HEAD ${actual}"
+          if [ "${actual}" != "${EXPECTED_SHA}" ]; then
+            echo "::error::Checked out ${actual}, expected ${EXPECTED_SHA}" >&2
+            exit 1
+          fi
+          tree="$(git rev-parse --verify 'HEAD^{tree}')"
+          if [ -z "${tree}" ]; then
+            echo "::error::Could not resolve the tested tree" >&2
+            exit 1
+          fi
+          echo "Tested tree ${tree}"
+          echo "tree=${tree}" >> "${GITHUB_OUTPUT}"
 
       - name: Install pinned chezmoi test dependency
         shell: bash
@@ -48,3 +97,37 @@ jobs:
 
       - name: Run repository checks
         run: bash scripts/check.sh
+
+      - name: Check out merge commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify merge checkout and checks
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          EXPECTED_MERGE_SHA: ${{ github.sha }}
+          TESTED_TREE: ${{ steps.test-checkout.outputs.tree }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse --verify HEAD)"
+          echo "Checked out merge HEAD ${actual}"
+          if [ "${actual}" != "${EXPECTED_MERGE_SHA}" ]; then
+            echo "::error::Checked out ${actual}, expected merge ${EXPECTED_MERGE_SHA}" >&2
+            exit 1
+          fi
+          merge_tree="$(git rev-parse --verify 'HEAD^{tree}')"
+          if [ -z "${merge_tree}" ] || [ -z "${TESTED_TREE:-}" ]; then
+            echo "::error::Could not resolve merge or tested tree" >&2
+            exit 1
+          fi
+          echo "Merge tree ${merge_tree}; tested tree ${TESTED_TREE}"
+          if [ "${merge_tree}" = "${TESTED_TREE}" ]; then
+            echo "Merge tree is identical to the tested tree; merge commit ${actual} needs no rerun"
+          else
+            echo "Merge tree differs from the tested tree; rerunning repository checks"
+            bash scripts/check.sh
+          fi
