@@ -86,6 +86,31 @@ for workflow in ci documentation secret-scan; do
     assert_absent "${workflow} does not trigger on legacy" "$path" '- legacy'
 done
 
+# --- ci tests the exact head and the merge tree -----------------------------
+
+ci_workflow=.github/workflows/ci.yml
+
+assert_contains 'ci checks out the selected revision' \
+    "$ci_workflow" 'ref: ${{ steps.revision.outputs.sha }}'
+assert_contains 'ci checks out the immutable merge commit' \
+    "$ci_workflow" 'ref: ${{ github.sha }}'
+assert_contains 'ci verifies the checkout against the selected revision' \
+    "$ci_workflow" 'EXPECTED_SHA: ${{ steps.revision.outputs.sha }}'
+assert_contains 'ci verifies the merge checkout against github.sha' \
+    "$ci_workflow" 'EXPECTED_MERGE_SHA: ${{ github.sha }}'
+assert_contains 'ci compares the merge tree with the exact tested tree' \
+    "$ci_workflow" 'TESTED_TREE: ${{ steps.test-checkout.outputs.tree }}'
+if awk '
+    /^      - name: / { checkout = 0 }
+    /^        uses: actions\/checkout@/ { checkout = 1; count += 1 }
+    checkout && /^          persist-credentials: false$/ { protected += 1; checkout = 0 }
+    END { exit !(count == 2 && protected == count) }
+' "${PROJECT_ROOT}/${ci_workflow}"; then
+    pass 'ci disables credential persistence on both checkouts'
+else
+    fail 'ci disables credential persistence on both checkouts'
+fi
+
 # --- pull-request template -------------------------------------------------
 
 assert_contains 'template requires a master target' \
