@@ -140,7 +140,7 @@ credentials. Artifact relative paths additionally reject absolute paths, empty,
 Unknown tables, fields, prerequisite kinds, roots, and platform names fail
 validation.
 
-The production declarations are:
+Examples of production declarations:
 
 ~~~toml
 # Zsh configuration
