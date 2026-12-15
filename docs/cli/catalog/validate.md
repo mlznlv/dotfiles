@@ -16,11 +16,10 @@ dotfiles catalog validate
 
 ~~~console
 $ ./bin/dotfiles catalog validate
-catalog valid: 4 modules, 3 profiles
+catalog valid: 5 modules, 3 profiles
 ~~~
 
-These counts represent the three shell modules, `vcs.git`, `shell.minimal`, and
-the two macOS workstation profiles.
+The counts cover every released module and curated profile.
 
 Validation checks manifest paths, TOML structure, schema fields, identifiers,
 documentation paths, platforms, static prerequisite identifiers, compatibility

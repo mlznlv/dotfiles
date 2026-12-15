@@ -7,3 +7,8 @@ source -- {{ template "zsh-quote-literal" .dotfiles_render.autosuggestions_artif
 {{ if and (has "shell.zsh" .dotfiles_render.modules) (has "prompt.starship" .dotfiles_render.modules) -}}
 eval "$(starship init zsh)"
 {{ end -}}
+{{ if and (has "shell.zsh" .dotfiles_render.modules) (has "shell.zsh.local" .dotfiles_render.modules) -}}
+if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+  source -- "$HOME/.config/zsh/local.zsh"
+fi
+{{ end -}}

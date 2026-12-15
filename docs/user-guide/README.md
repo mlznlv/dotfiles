@@ -46,12 +46,12 @@ Confirm the version and validate the catalog:
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 4 modules, 3 profiles
+catalog valid: 5 modules, 3 profiles
 ~~~
 
-The counts represent the three released shell modules, the `vcs.git` module,
-and three curated profiles: `shell.minimal` and the macOS-only
-`personal.workstation` and `development.workstation`.
+The counts cover every released module and curated profile. The profiles are
+`shell.minimal` and the macOS-only `personal.workstation` and
+`development.workstation`. Run `module list --all` to see the modules.
 
 ## Discover what is available
 
@@ -82,7 +82,8 @@ Inspect one released identifier with `show`:
 ~~~
 
 These identifiers are released and can be inspected directly. On macOS you can
-also inspect `vcs.git`, `personal.workstation`, and `development.workstation`.
+also inspect macOS-only modules such as `vcs.git`, and the profiles
+`personal.workstation` and `development.workstation`.
 
 ## Preview a composition
 

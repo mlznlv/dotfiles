@@ -4,8 +4,8 @@
 
 The repository contains a schema-1 catalog, resolver, shell prerequisite
 checker, isolated selected-source renderer, deterministic configuration
-planner, and safe selected-target apply path with four production modules and
-three profiles. It also contains flag-based and terminal-only interactive local
+planner, and safe selected-target apply path with production modules and
+profiles. It also contains flag-based and terminal-only interactive local
 selection plus strict saved-selection consumption over one shared state
 library, effective-selection inspection, and narrow local-selection diagnosis.
 It contains no software-provider adapters; the saved state itself lives
@@ -233,6 +233,10 @@ and sources four cohesive cases in the documented order.
 limit, covering saved-profile format, publication, inspection, and selection.
 `tests/saved-profile-transfer.sh` is its self-contained companion for export and
 import.
+`tests/zsh-modules.sh` is the self-contained suite for optional Zsh integrations.
+It covers their exact activations and order under
+[ADR 0018](adr/0018-extend-the-zsh-activation-order.md), and proves that existing
+compositions keep their bytes.
 `tests/remote-host-contract.sh` is the self-contained suite for
 `scripts/check-remote-host-contract.sh`, which enforces
 [ADR 0016](adr/0016-define-remote-development-host-contract.md).

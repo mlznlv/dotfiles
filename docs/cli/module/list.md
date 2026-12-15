@@ -30,17 +30,18 @@ Do not combine `--platform` and `--all`.
 ~~~
 
 The production catalog prints the released modules as tab-separated rows in
-identifier order. `--platform macos` and `--all` print all four:
+identifier order. `--platform macos` and `--all` print every module:
 
 ~~~text
 prompt.starship    Starship    Cross-shell prompt renderer
 shell.zsh          Zsh         Interactive Zsh shell experience
 shell.zsh.autosuggestions    Zsh autosuggestions    Interactive command suggestions for Zsh
+shell.zsh.local    Zsh local include    One user-owned file for private Zsh settings
 vcs.git            Git         Git baseline for new repositories
 ~~~
 
-`vcs.git` supports only macOS, so `--platform debian` prints the first three
-rows.
+`shell.zsh.local` and `vcs.git` support only macOS, so `--platform debian` omits
+them.
 
 ## Exit codes
 
