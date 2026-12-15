@@ -103,7 +103,7 @@ apply_initialize() {
     autosuggestions_targets=$(printf '%s\n' '.config/zsh/autosuggestions.zsh' '.zshrc')
     profile_targets=$(printf '%s\n' '.config/starship.toml' '.config/zsh/autosuggestions.zsh' '.zshrc')
     git_targets=.config/git/dotfiles-baseline.inc
-    development_targets=$(printf '%s\n' '.config/git/dotfiles-baseline.inc' '.config/zsh/autosuggestions.zsh' '.zshrc')
+    personal_git_targets=$(printf '%s\n' '.config/git/dotfiles-baseline.inc' '.config/zsh/autosuggestions.zsh' '.zshrc')
 }
 
 cleanup() {

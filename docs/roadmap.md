@@ -299,6 +299,8 @@ through explicit profiles.
 - `cli.fzf`, `cli.zoxide`, and `runtime.mise`.
 - `editor.vim` and `terminal.ghostty`, with macOS application checks under
   [ADR 0019](adr/0019-define-macos-application-presence.md).
+- `development.workstation` requests these modules, except the user-owned include,
+  under [ADR 0020](adr/0020-extend-the-development-workstation-profile.md).
 
 **Remaining planned scope:** tmux and any further CLI, editor, or terminal
 configuration; any shared setting needs its own use case and fixture. Broader

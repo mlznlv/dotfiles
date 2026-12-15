@@ -393,3 +393,4 @@ in [repository structure](repository-structure.md), and delivery order in the
 - [ADR 0017: Allow one user-owned Zsh include](adr/0017-allow-one-user-owned-zsh-include.md)
 - [ADR 0018: Extend the Zsh activation order](adr/0018-extend-the-zsh-activation-order.md)
 - [ADR 0019: Define macOS application presence](adr/0019-define-macos-application-presence.md)
+- [ADR 0020: Extend the development workstation profile](adr/0020-extend-the-development-workstation-profile.md)

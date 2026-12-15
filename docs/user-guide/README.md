@@ -128,11 +128,22 @@ On macOS, the workstation profiles add explicit choices. For example:
 ~~~console
 $ ./bin/dotfiles resolve --profile development.workstation --platform macos
 shell.zsh
+shell.zsh.history
+shell.zsh.completion
+shell.zsh.aliases
 shell.zsh.autosuggestions
+shell.zsh.syntax-highlighting
+runtime.mise
+cli.fzf
+cli.zoxide
+prompt.starship
+editor.vim
+terminal.ghostty
 vcs.git
 ~~~
 
-`personal.workstation` resolves to the first two modules. The `vcs.git` fragment
+`personal.workstation` resolves only to `shell.zsh` and
+`shell.zsh.autosuggestions`. The `vcs.git` fragment
 takes effect only after you add the include described in the
 [Git module page](../modules/vcs/git.md); Dotfiles never edits your Git files.
 

@@ -34,6 +34,7 @@ supersedes an earlier one instead of rewriting history.
 | [0017](0017-allow-one-user-owned-zsh-include.md) | Accepted | Allow one user-owned Zsh include |
 | [0018](0018-extend-the-zsh-activation-order.md) | Accepted | Extend the Zsh activation order |
 | [0019](0019-define-macos-application-presence.md) | Accepted | Define macOS application presence |
+| [0020](0020-extend-the-development-workstation-profile.md) | Accepted | Extend the development workstation profile |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.

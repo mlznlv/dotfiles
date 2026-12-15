@@ -34,7 +34,7 @@ docs: docs/profiles/shell/minimal.md
 
 The macOS-only `personal.workstation` and `development.workstation` profiles
 use the same format. For example, `development.workstation` prints
-`platforms: macos` and `modules: shell.zsh,shell.zsh.autosuggestions,vcs.git`.
+`platforms: macos` and `modules: shell.zsh,shell.zsh.history,shell.zsh.completion,shell.zsh.aliases,shell.zsh.autosuggestions,shell.zsh.syntax-highlighting,runtime.mise,cli.fzf,cli.zoxide,prompt.starship,editor.vim,terminal.ghostty,vcs.git`.
 
 This command shows only the modules requested by the profile. Use
 [`resolve`](../resolve.md) to expand dependencies and check platform support.

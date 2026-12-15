@@ -90,7 +90,8 @@ step_suggest=$'create shell.zsh.autosuggestions chezmoi:target:.config/zsh/autos
 step_zsh=$'create shell.zsh chezmoi:target:.zshrc\n   source: home/dot_zshrc.tmpl\n   network: no; privilege: none'
 fragment_bytes=$'[init]\n    defaultBranch = main'
 
-for workstation_case in personal development git; do
+for workstation_case in personal personal-git git; do
+    render_additional=
     case "$workstation_case" in
         personal)
             selection=(--profile personal.workstation)
@@ -100,11 +101,12 @@ for workstation_case in personal development git; do
             target_count=2
             expected=$(printf 'Prerequisites: satisfied\nPlan: 2 configuration changes for macos\n\n1. %s\n\n2. %s' "$step_suggest" "$step_zsh")
             ;;
-        development)
-            selection=(--profile development.workstation)
-            render_profile=development.workstation
+        personal-git)
+            selection=(--profile personal.workstation --add vcs.git)
+            render_profile=personal.workstation
             render_modules=
-            targets=$development_targets
+            render_additional=vcs.git
+            targets=$personal_git_targets
             target_count=3
             expected=$(printf 'Prerequisites: satisfied\nPlan: 3 configuration changes for macos\n\n1. %s\n\n2. %s\n\n3. %s' "$step_git" "$step_suggest" "$step_zsh")
             ;;
@@ -127,7 +129,7 @@ for workstation_case in personal development git; do
     check_equal "${workstation_case} plan status" "$STATUS" 0
     check_equal "${workstation_case} plan lists exactly the owned targets" "$OUTPUT" "$expected"
 
-    desired=$(render_desired "workstation-${workstation_case}" "$home" "$render_profile" "$render_modules" "" macos)
+    desired=$(render_desired "workstation-${workstation_case}" "$home" "$render_profile" "$render_modules" "$render_additional" macos)
     expected_home="${TEST_ROOT}/homes/workstation-${workstation_case}-expected"
     cp -R "$home" "$expected_home"
     while IFS= read -r target; do
@@ -162,14 +164,14 @@ home=$(new_home workstation-after-minimal)
 run_apply "$home" "$profile_targets" --profile shell.minimal --platform macos --yes
 check_equal 'minimal profile apply status before workstation' "$STATUS" 0
 starship_before=$(cksum "$home/.config/starship.toml")
-run_apply "$home" "$development_targets" --profile development.workstation --platform macos --yes
-check_equal 'development after minimal status' "$STATUS" 0
-check_contains 'development after minimal applies two changed targets' 'Apply complete: 2 completed, 0 failed, 0 unattempted'
-check_equal 'development after minimal invokes only Git and Zsh targets' "$(tail -n 2 "$APPLY_INVOCATION_LOG")" "$(printf 'apply\t.config/git/dotfiles-baseline.inc\napply\t.zshrc')"
-check_equal 'development after minimal retains the Starship file' "$(cksum "$home/.config/starship.toml")" "$starship_before"
+run_apply "$home" "$personal_git_targets" --profile personal.workstation --add vcs.git --platform macos --yes
+check_equal 'personal with Git after minimal status' "$STATUS" 0
+check_contains 'personal with Git after minimal applies two changed targets' 'Apply complete: 2 completed, 0 failed, 0 unattempted'
+check_equal 'personal with Git after minimal invokes only Git and Zsh targets' "$(tail -n 2 "$APPLY_INVOCATION_LOG")" "$(printf 'apply\t.config/git/dotfiles-baseline.inc\napply\t.zshrc')"
+check_equal 'personal with Git after minimal retains the Starship file' "$(cksum "$home/.config/starship.toml")" "$starship_before"
 OUTPUT=$(<"$home/.zshrc")
-check_contains 'development Zsh target keeps autosuggestions activation' 'source -- "$HOME/.config/zsh/autosuggestions.zsh"'
-check_not_contains 'development Zsh target drops unselected Starship activation' 'starship init zsh'
+check_contains 'personal with Git Zsh target keeps autosuggestions activation' 'source -- "$HOME/.config/zsh/autosuggestions.zsh"'
+check_not_contains 'personal with Git Zsh target drops unselected Starship activation' 'starship init zsh'
 
 # Missing Git fails prerequisite validation before any mutation or probe execution.
 nogit_bin="${TEST_ROOT}/no-git-bin"
@@ -179,9 +181,9 @@ ln -sf "$PROBE_BIN"/* "$nogit_bin/"
 rm -f "$nogit_bin/git"
 check_equal 'Git-free fixture PATH exposes no Git executable' "$(PATH=$nogit_bin; command -v git || printf none)" none
 saved_path=$PATH
-for missing_case in development git; do
+for missing_case in personal-git git; do
     case "$missing_case" in
-        development) selection=(--profile development.workstation); targets=$development_targets ;;
+        personal-git) selection=(--profile personal.workstation --add vcs.git); targets=$personal_git_targets ;;
         git) selection=(--modules vcs.git); targets=$git_targets ;;
     esac
     home=$(new_home "missing-git-${missing_case}")

@@ -144,7 +144,8 @@ expect_exact "production profile resolves on Debian" 0 "$expected_profile" "$CLI
 expect_exact "production explicit modules resolve deterministically" 0 "$expected_profile" "$CLI" resolve --modules shell.zsh.autosuggestions,prompt.starship --platform debian
 expect_exact "Starship resolves independently" 0 "prompt.starship" "$CLI" resolve --modules prompt.starship --platform debian
 expected_personal=$(printf '%s\n' shell.zsh shell.zsh.autosuggestions)
-expected_development=$(printf '%s\n' shell.zsh shell.zsh.autosuggestions vcs.git)
+expected_personal_git=$(printf '%s\n' shell.zsh shell.zsh.autosuggestions vcs.git)
+expected_development=$(printf '%s\n' shell.zsh shell.zsh.history shell.zsh.completion shell.zsh.aliases shell.zsh.autosuggestions shell.zsh.syntax-highlighting runtime.mise cli.fzf cli.zoxide prompt.starship editor.vim terminal.ghostty vcs.git)
 expect_exact "personal workstation requests exactly the shared shell modules" 0 \
     "id: personal.workstation
 name: Personal workstation
@@ -152,17 +153,17 @@ summary: Interactive Zsh with command suggestions
 platforms: macos
 modules: shell.zsh,shell.zsh.autosuggestions
 docs: docs/profiles/personal/workstation.md" "$CLI" profile show personal.workstation
-expect_exact "development workstation requests the shell modules and Git" 0 \
+expect_exact "development workstation requests exactly the reviewed modules" 0 \
     "id: development.workstation
 name: Development workstation
-summary: The shared shell and a Git baseline
+summary: Complete shell, tools, editor, terminal, and Git baseline
 platforms: macos
-modules: shell.zsh,shell.zsh.autosuggestions,vcs.git
+modules: shell.zsh,shell.zsh.history,shell.zsh.completion,shell.zsh.aliases,shell.zsh.autosuggestions,shell.zsh.syntax-highlighting,runtime.mise,cli.fzf,cli.zoxide,prompt.starship,editor.vim,terminal.ghostty,vcs.git
 docs: docs/profiles/development/workstation.md" "$CLI" profile show development.workstation
 expect_exact "personal workstation resolves on macOS" 0 "$expected_personal" "$CLI" resolve --profile personal.workstation --platform macos
 expect_exact "development workstation resolves on macOS" 0 "$expected_development" "$CLI" resolve --profile development.workstation --platform macos
 expect_exact "Git resolves independently" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform macos
-expect_exact "Git adds to the personal workstation like the development profile" 0 "$expected_development" "$CLI" resolve --profile personal.workstation --add vcs.git --platform macos
+expect_exact "Git adds to the personal workstation" 0 "$expected_personal_git" "$CLI" resolve --profile personal.workstation --add vcs.git --platform macos
 expect_contains "personal workstation rejects Debian" 3 "profile personal.workstation does not support platform debian" "$CLI" resolve --profile personal.workstation --platform debian
 expect_contains "development workstation rejects Debian" 3 "profile development.workstation does not support platform debian" "$CLI" resolve --profile development.workstation --platform debian
 expect_contains "Git rejects Debian" 3 "module vcs.git does not support platform debian" "$CLI" resolve --modules vcs.git --platform debian
