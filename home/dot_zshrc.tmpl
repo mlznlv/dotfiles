@@ -20,7 +20,7 @@ eval "$(mise activate zsh)"
 eval "$(starship init zsh)"
 {{ end -}}
 {{ if and (has "shell.zsh" .dotfiles_render.modules) (has "shell.zsh.local" .dotfiles_render.modules) -}}
-if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+if [[ -f "$HOME/.config/zsh/local.zsh" && -r "$HOME/.config/zsh/local.zsh" ]]; then
   source -- "$HOME/.config/zsh/local.zsh"
 fi
 {{ end -}}
