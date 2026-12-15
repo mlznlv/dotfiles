@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-08-15
 - Supersedes: None
-- Superseded by: None
+- Superseded by: ADR 0017 (one added activation only); ADR 0018 (activation order, shell source mappings, and the artifact path rule of the render context only)
 
 ## Context
 

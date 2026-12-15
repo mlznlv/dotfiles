@@ -1,7 +1,7 @@
 # ADR 0014: Allow standalone optional tool modules
 
-- Status: Proposed
-- Date: 2026-12-04
+- Status: Accepted
+- Date: 2026-12-15
 - Supersedes: None
 - Superseded by: None
 
@@ -11,18 +11,16 @@ Some tools have useful global configuration without Zsh, and also offer Zsh
 integration. Atuin and mise are two candidates. ADR 0010 defines rendering and
 activation for the existing shell modules, but not for these tools.
 
-This ADR is a proposal. It is not binding while Proposed, and merging this
-document does not accept it. It does not change the roadmap or any accepted
-ADR, and it adds no module, managed-home file change, command, test, or released
-behavior.
+This ADR was proposed on 2026-12-04. It adds no module, managed-home file
+change, command, test, or released behavior by itself.
 
 ## Decision
 
-The following is proposed.
-
 ### Standalone modules
 
-An optional tool module can be selected on its own:
+An optional tool module that owns a configuration target can be selected on its
+own. [ADR 0018](0018-extend-the-zsh-activation-order.md) covers tools whose only
+effect is a Zsh activation. For a standalone module:
 
 - It does not depend on `shell.zsh` only because it supports Zsh.
 - It owns only its tool configuration target.
@@ -37,21 +35,21 @@ install or update tools. Command prerequisites are static names checked without
 running the command. Tools keep ownership of their runtime state, which must
 not enter the repository.
 
-### Candidate modules
+### Modules
 
 | Field | Atuin | mise |
 | --- | --- | --- |
 | Identifier | `cli.atuin` | `runtime.mise` |
 | Manifest | `.chezmoidata/modules/cli/atuin.toml` | `.chezmoidata/modules/runtime/mise.toml` |
 | Documentation | `docs/modules/cli/atuin.md` | `docs/modules/runtime/mise.md` |
-| Chezmoi source | One, set by implementation | `home/dot_config/mise/config.toml` |
-| Managed target | One, set by implementation | `.config/mise/config.toml` |
+| Chezmoi source | One, set by implementation | `home/dot_config/mise/conf.d/dotfiles.toml` |
+| Managed target | One, set by implementation | `.config/mise/conf.d/dotfiles.toml` |
 | Platforms | `macos`, `debian` | `macos`, `debian` |
 | Command prerequisite | `atuin` | `mise` |
 | Dependencies and conflicts | None | None |
 | Exclusive group | None | None |
 
-### Candidate Atuin configuration
+### Atuin configuration
 
 ~~~toml
 auto_sync = false
@@ -68,14 +66,27 @@ See the official Atuin
 [configuration](https://docs.atuin.sh/main/configuration/config/) and
 [initialization](https://docs.atuin.sh/main/reference/init/) references.
 
-### Candidate mise configuration
+### mise configuration
 
 ~~~toml
 [settings]
 auto_install = false
+idiomatic_version_file_enable_tools = ["node", "python"]
 ~~~
 
-No other mise setting or table is proposed. The candidate Zsh activation is:
+The first setting keeps installation an explicit user action. The second lets
+mise read the version files that it supports for Node.js and Python. These
+include `.nvmrc`, `.node-version`, `.python-version`, `.python-versions`, and
+`devEngines` in `package.json`. No other mise setting or table is accepted.
+
+The target is a fragment in mise's `conf.d` folder, not `config.toml`. mise writes
+the changes of `mise use --global` and `mise settings set` to `config.toml`, so a
+managed copy of that file would remove them on the next apply. Tool versions and
+all other global settings stay in the user-owned `config.toml`, which takes
+precedence over the fragment. When no `config.toml` exists, mise writes to the
+fragment instead. The module page must tell the user to create the file first.
+
+The Zsh activation is:
 
 ~~~zsh
 eval "$(mise activate zsh)"
@@ -87,14 +98,8 @@ See the official mise
 
 ### Activation order and PATH
 
-The order for existing modules stays as ADR 0010 defines it. New activations
-would fit into it as follows, including only selected modules:
-
-1. Zsh core configuration.
-2. Zsh autosuggestions configuration and artifact.
-3. mise activation.
-4. Atuin activation.
-5. Starship activation.
+[ADR 0018](0018-extend-the-zsh-activation-order.md) defines the complete
+activation order. mise and Atuin come after autosuggestions and before Starship.
 
 When mise and Atuin are both selected with Zsh, mise must come before Atuin.
 This order is explicit. It must not rely on module identifier sorting, and it
@@ -129,10 +134,11 @@ real activation must be recorded separately and contain no private data.
 
 ## Consequences
 
-- Users could manage either tool configuration without adopting Zsh.
-- Zsh template changes would be needed for the fixed activation order.
+- Users can manage either tool configuration without adopting Zsh.
+- The Zsh template needs changes for the fixed activation order.
 - Users remain responsible for installing and operating both tools.
-- Candidate settings and flags may change before acceptance or implementation.
+- A setting or flag that the supported version rejects needs a new decision
+  before implementation.
 - Work remains subject to the approved roadmap.
 
 ## Alternatives considered

@@ -368,3 +368,8 @@ in [repository structure](repository-structure.md), and delivery order in the
 - [ADR 0010: Define selection-aware shell rendering](adr/0010-define-selection-aware-shell-rendering.md)
 - [ADR 0011: Define the local configuration workflow](adr/0011-define-local-configuration-workflow.md)
 - [ADR 0012: Consolidate development on master](adr/0012-consolidate-development-on-master.md)
+- [ADR 0013: Define saved and portable profiles](adr/0013-define-saved-and-portable-profiles.md)
+- [ADR 0014: Allow standalone optional tool modules](adr/0014-allow-standalone-optional-tool-modules.md)
+- [ADR 0015: Define macOS workstation profiles](adr/0015-define-macos-workstation-profiles.md)
+- [ADR 0017: Allow one user-owned Zsh include](adr/0017-allow-one-user-owned-zsh-include.md)
+- [ADR 0018: Extend the Zsh activation order](adr/0018-extend-the-zsh-activation-order.md)
