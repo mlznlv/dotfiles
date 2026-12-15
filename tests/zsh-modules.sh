@@ -28,7 +28,7 @@ export DOTFILES_CHEZMOI_BIN=$REAL_CHEZMOI
 export DOTFILES_SHARE_ROOTS=$SHARE_ROOT
 export PATH="${PROBE_BIN}:/usr/bin:/bin"
 export TMPDIR="${TEST_ROOT}/tmp"
-unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_DATA_DIRS
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_DATA_DIRS XDG_CACHE_HOME FPATH
 
 checks=0
 failures=0
@@ -65,7 +65,7 @@ mode_of() {
 }
 # Starts the real Zsh without system startup files and reads the managed file.
 run_zsh() {
-    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc "source \"\$HOME/.zshrc\"; $1" 2>&1)
+    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc "source \"\$HOME/.zshrc\"; $1" 2>&1 < /dev/null)
     STATUS=$?
 }
 home_files() { (CDPATH= cd -- "$CASE_HOME" && find . -type f | LC_ALL=C sort | tr '\n' ' '); }
@@ -237,16 +237,29 @@ if [ -n "$REAL_ZSH" ]; then
     apply_new runtime-history --modules shell.zsh.history
     printf 'earlier command\n' > "$CASE_HOME/.zsh_history"
     chmod 644 "$CASE_HOME/.zsh_history"
-    run_zsh 'print -r -- "$HISTSIZE $SAVEHIST $options[sharehistory] $options[histignorespace] $options[histignorealldups]"'
-    check_equal 'history settings' "$OUTPUT" '100000 100000 on on on'
-    check_equal 'existing history is kept' "$(cat "$CASE_HOME/.zsh_history")" 'earlier command'
+    run_zsh 'print -r -- "$HISTSIZE $SAVEHIST $options[sharehistory] $options[extendedhistory] $options[histignorespace] $options[histignorealldups]"'
+    check_equal 'history settings' "$OUTPUT" '100000 100000 on on on on'
     check_equal 'existing history becomes private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+    # An interactive shell saves the file, which must keep entries and timestamps.
+    printf ': 1700000001:1;echo first\n: 1700000002:0;echo second\n' > "$CASE_HOME/.zsh_history"
+    OUTPUT=$(printf 'true typed\nexit\n' | HOME="$CASE_HOME" "$REAL_ZSH" -is 2>&1)
+    STATUS=$?
+    check_equal 'an interactive shell keeps old entries and timestamps' "$(head -n 2 "$CASE_HOME/.zsh_history")" $': 1700000001:1;echo first\n: 1700000002:0;echo second'
+    check_equal 'an interactive shell saves its command with a timestamp' "$(grep -cE '^: [0-9]+:[0-9]+;true typed$' "$CASE_HOME/.zsh_history")" 1
     rm -f "$CASE_HOME/.zsh_history"
-    (umask 000; run_zsh 'true')
+    (umask 000; run_zsh 'chmod() { :; }; true')
     check_equal 'new history is private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+    rm -f "$CASE_HOME/.zsh_history"
+    mkdir "$CASE_HOME/shared"
+    chmod 755 "$CASE_HOME/shared"
+    ln -s shared "$CASE_HOME/.zsh_history"
+    run_zsh 'print -r -- "status=$?"'
+    check_equal 'a folder behind the history link keeps its mode' "$OUTPUT $(mode_of "$CASE_HOME/shared")" 'status=0 755'
 
     # Completion: initialized once, cached per version, and no leaked variable.
     apply_new runtime-completion --modules shell.zsh.completion
+    (umask 000; run_zsh 'true')
+    check_equal 'a new completion cache folder is private' "$(mode_of "$CASE_HOME/.cache/zsh")" 700
     run_zsh 'print -r -- "$(( ${#_comps} > 0 )) ${+cache} $(bindkey "^[[Z") $(bindkey "^[[A")"'
     check_equal 'completion state and keys' "$OUTPUT" '1 0 "^[[Z" reverse-menu-complete "^[[A" up-line-or-history'
     check_equal 'completion cache' "$(find "$CASE_HOME/.cache/zsh" -name 'zcompdump-*' | wc -l | tr -d ' ')" 1
