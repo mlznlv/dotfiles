@@ -18,6 +18,12 @@ set backspace=indent,eol,start
 set scrolloff=3
 set signcolumn=yes
 set updatetime=250
+set display=truncate
+
+" Vim skips its own defaults.vim when this file exists. Keep its short wait after
+" Esc, so that leaving insert mode does not pause for a second.
+set ttimeout
+set ttimeoutlen=100
 
 " Search ignores case until the query contains an uppercase letter.
 set incsearch

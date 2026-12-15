@@ -15,6 +15,7 @@ PROBE_BIN="${TEST_ROOT}/probe-bin"
 PROBE_LOG="${TEST_ROOT}/probe.log"
 REAL_CHEZMOI=$(command -v chezmoi) || exit 1
 REAL_VIM=$(command -v vim || true)
+REAL_STARSHIP=$(command -v starship || true)
 SYSTEM_BIN="${TEST_ROOT}/system-bin"
 mkdir -p "$PROBE_BIN" "$SYSTEM_BIN" "${TEST_ROOT}/tmp"
 : > "$PROBE_LOG"
@@ -94,18 +95,33 @@ if [ -n "$REAL_VIM" ] && "$REAL_VIM" --version | grep -F '+eval' >/dev/null; the
     run_vim() {
         OUTPUT=$(HOME="$CASE_HOME" COLORTERM="$1" TERM=xterm "$REAL_VIM" -Nu "${PROJECT_ROOT}/home/dot_vimrc" \
             -i NONE -n -es --cmd "$2" -c 'doautocmd VimEnter' \
-            -c 'call writefile([&number . &smartcase . &laststatus . &termguicolors, maparg(" f", "n"), v:errmsg], $HOME . "/state")' \
+            -c 'call writefile([&number . &smartcase . &laststatus . &ttimeoutlen . &termguicolors, maparg(" f", "n"), v:errmsg], $HOME . "/state")' \
             -c 'qall!' 2>&1 < /dev/null)
         STATUS=$?
         OUTPUT=$(cat "$CASE_HOME/state" 2>/dev/null)
     }
     new_case vim-runtime
     run_vim '' ''
-    check_equal 'Vim loads the defaults without fzf' "$OUTPUT" $'1120'
+    check_equal 'Vim loads the defaults without fzf' "$OUTPUT" '1121000'
     run_vim truecolor 'command Files echo'
-    check_equal 'Vim maps fzf and uses 24-bit colors' "$OUTPUT" $'1121\n:Files<CR>'
+    check_equal 'Vim maps fzf and uses 24-bit colors' "$OUTPUT" $'1121001\n:Files<CR>'
 else
     printf 'note: Vim with +eval is not installed; the load checks did not run\n'
+fi
+
+# A real Starship accepts every module name in the managed prompt configuration.
+if [ -n "$REAL_STARSHIP" ]; then
+    new_case starship-runtime
+    OUTPUT=$(HOME="$CASE_HOME" STARSHIP_CACHE="$CASE_HOME/cache" STARSHIP_CONFIG="${PROJECT_ROOT}/home/dot_config/starship.toml" \
+        "$REAL_STARSHIP" print-config 2>"$CASE_HOME/errors")
+    STATUS=$?
+    check_equal 'Starship reads the configuration without a message' "$(cat "$CASE_HOME/errors")" ''
+    for name in package aws gcloud azure kubernetes openstack docker_context localip nats pulumi terraform netns container singularity; do
+        check_equal "Starship disables ${name}" "$(printf '%s\n' "$OUTPUT" | awk -v want="[${name}]" '/^\[/ { on = ($0 == want) } on && /^disabled = / { print $3 }')" true
+    done
+    check_equal 'Starship keeps the folder module' "$(printf '%s\n' "$OUTPUT" | awk '/^\[/ { on = ($0 == "[directory]") } on && /^disabled = / { print $3 }')" false
+else
+    printf 'note: Starship is not installed; its configuration was not loaded\n'
 fi
 
 if [ "$failures" -ne 0 ]; then
