@@ -27,7 +27,7 @@ $ ./bin/dotfiles help
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 11 modules, 3 profiles
+catalog valid: 12 modules, 3 profiles
 ~~~
 
 Catalog-backed commands, including planning, require

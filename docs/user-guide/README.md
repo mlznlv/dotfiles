@@ -56,7 +56,7 @@ Confirm the version and validate the catalog:
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 11 modules, 3 profiles
+catalog valid: 12 modules, 3 profiles
 ~~~
 
 The counts cover every released module and curated profile. The profiles are

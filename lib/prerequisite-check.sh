@@ -235,3 +235,25 @@ prerequisite_check_records() {
     done <<< "$local_records"
     [ "$local_missing" -eq 0 ] || return 5
 }
+
+# The fixed pairs of module and locator whose resolved path may enter the render
+# context, with their context key (ADRs 0010 and 0018).
+prerequisite_render_artifacts() {
+    printf '%s\t%s\t%s\n' \
+        shell.zsh.autosuggestions share:zsh-autosuggestions/zsh-autosuggestions.zsh autosuggestions_artifact \
+        shell.zsh.syntax-highlighting share:zsh-syntax-highlighting/zsh-syntax-highlighting.zsh syntax_highlighting_artifact
+}
+
+# Checks the selection again and succeeds only when its artifact facts are the
+# ones that were rendered. Arguments: rendered facts, profile, modules, additions,
+# platform, output log, error log. It runs in a subshell, because the checks
+# assign variables that callers also use.
+prerequisite_recheck_artifacts() (
+    [ "$#" -eq 7 ] && [ -n "$1" ] || return 3
+    local local_rendered_facts=$1
+    local local_recheck_records
+    local_recheck_records=$(run_catalog prerequisites "$5" 0 "" "$2" "$3" "$4") || return $?
+    prerequisite_check_records "$local_recheck_records" > "$6" 2> "$7" || return $?
+    [ "$PREREQUISITE_ARTIFACT_FACTS_INVALID" -eq 0 ] &&
+        [ "$PREREQUISITE_ARTIFACT_FACTS" = "$local_rendered_facts" ] || return 3
+)

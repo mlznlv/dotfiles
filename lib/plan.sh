@@ -68,7 +68,7 @@ dotfiles_plan_compare_selection() {
 
     local local_context=$1
     local local_selection_file=$2
-    local local_rendered_artifact=$3
+    local local_rendered_facts=$3
     local local_render_output=$4
     local local_profile=$5
     local local_modules=$6
@@ -76,10 +76,7 @@ dotfiles_plan_compare_selection() {
     local local_platform=$8
     local local_module local_source local_target local_extra
     local local_previous_target=
-    local local_prerequisite_records
     local local_status
-    local local_fact_module local_fact_locator local_fact_path
-    local local_fact_count=0
     local local_plan_chezmoi=${DOTFILES_PLAN_CHEZMOI_BIN:-$CHEZMOI_BIN}
     local local_status_line local_first local_effect local_separator local_result_target
     local local_mapping_index local_action local_expected_effect
@@ -125,27 +122,12 @@ dotfiles_plan_compare_selection() {
 
     [ -s "$local_selection_file" ] || return 3
 
-    if [ -n "$local_rendered_artifact" ]; then
-        if ! declare -F prerequisite_check_records >/dev/null 2>&1; then
+    if [ -n "$local_rendered_facts" ]; then
+        if ! declare -F prerequisite_recheck_artifacts >/dev/null 2>&1; then
             source "$PREREQUISITE_PROGRAM"
         fi
-        local_prerequisite_records=$(run_catalog prerequisites "$local_platform" 0 "" "$local_profile" "$local_modules" "$local_additional") || return $?
-        if prerequisite_check_records "$local_prerequisite_records" > "$DOTFILES_PLAN_RECHECK_LOG" 2> "$DOTFILES_PLAN_ERROR_LOG"; then
-            :
-        else
-            return $?
-        fi
-        while IFS=$'\t' read -r local_fact_module local_fact_locator local_fact_path local_extra; do
-            [ -n "$local_fact_module" ] || continue
-            if [ -n "$local_extra" ] || [ "$local_fact_module" != shell.zsh.autosuggestions ] ||
-               [ "$local_fact_locator" != share:zsh-autosuggestions/zsh-autosuggestions.zsh ] ||
-               ! dotfiles_render_scalar_safe "$local_fact_path"; then
-                return 3
-            fi
-            local_fact_count=$((local_fact_count + 1))
-            [ "$local_fact_path" = "$local_rendered_artifact" ] || return 3
-        done <<< "${PREREQUISITE_ARTIFACT_FACTS:-}"
-        [ "$local_fact_count" -eq 1 ] || return 3
+        prerequisite_recheck_artifacts "$local_rendered_facts" "$local_profile" "$local_modules" \
+            "$local_additional" "$local_platform" "$DOTFILES_PLAN_RECHECK_LOG" "$DOTFILES_PLAN_ERROR_LOG" || return $?
     fi
 
     for local_index in "${!local_targets[@]}"; do

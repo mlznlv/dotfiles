@@ -106,7 +106,7 @@ dotfiles_apply_capture_displayed() {
 
     local local_context=$1
     local local_selection_file=$2
-    local local_artifact=$3
+    local local_artifact_facts=$3
     local local_render_output=$4
     local local_records=$9
     local local_module local_source local_target local_extra
@@ -121,7 +121,7 @@ dotfiles_apply_capture_displayed() {
     cp -- "$local_context" "${DOTFILES_APPLY_DISPLAYED}/context.toml" || return 4
     cp -- "$local_selection_file" "${DOTFILES_APPLY_DISPLAYED}/selection.tsv" || return 4
     cp -- "$local_records" "${DOTFILES_APPLY_DISPLAYED}/records.tsv" || return 4
-    printf '%s' "$local_artifact" > "${DOTFILES_APPLY_DISPLAYED}/artifact" || return 4
+    printf '%s' "$local_artifact_facts" > "${DOTFILES_APPLY_DISPLAYED}/artifact-facts" || return 4
 
     while IFS=$'\t' read -r local_module local_source local_target local_extra; do
         [ -n "$local_module" ] || continue
@@ -136,7 +136,7 @@ dotfiles_apply_capture_displayed() {
     chmod 600 "${DOTFILES_APPLY_DISPLAYED}/context.toml" \
         "${DOTFILES_APPLY_DISPLAYED}/selection.tsv" \
         "${DOTFILES_APPLY_DISPLAYED}/records.tsv" \
-        "${DOTFILES_APPLY_DISPLAYED}/artifact" || return 4
+        "${DOTFILES_APPLY_DISPLAYED}/artifact-facts" || return 4
     dotfiles_apply_snapshot_bases "$local_records" \
         "${DOTFILES_APPLY_DISPLAYED}/destination-bases"
 }
@@ -148,11 +148,11 @@ dotfiles_apply_authority_matches() {
 
     local local_context=$1
     local local_selection_file=$2
-    local local_artifact=$3
+    local local_artifact_facts=$3
     local local_render_output=$4
     local local_records=$5
     local local_fresh_bases=$6
-    local local_displayed_artifact
+    local local_displayed_facts
     local local_module local_source local_target local_extra
 
     cmp -s "${DOTFILES_APPLY_DISPLAYED}/context.toml" "$local_context" || return 3
@@ -160,8 +160,8 @@ dotfiles_apply_authority_matches() {
     cmp -s "${DOTFILES_APPLY_DISPLAYED}/records.tsv" "$local_records" || return 3
     dotfiles_apply_bases_match "$local_records" \
         "${DOTFILES_APPLY_DISPLAYED}/destination-bases" "$local_fresh_bases" || return 3
-    local_displayed_artifact=$(<"${DOTFILES_APPLY_DISPLAYED}/artifact")
-    [ "$local_displayed_artifact" = "$local_artifact" ] || return 3
+    local_displayed_facts=$(<"${DOTFILES_APPLY_DISPLAYED}/artifact-facts")
+    [ "$local_displayed_facts" = "$local_artifact_facts" ] || return 3
 
     while IFS=$'\t' read -r local_module local_source local_target local_extra; do
         [ -n "$local_module" ] || continue
@@ -215,39 +215,6 @@ dotfiles_apply_handle_signal() {
     return "$local_status"
 }
 
-dotfiles_apply_recheck_artifact() (
-    if [ "$#" -ne 5 ]; then
-        return 3
-    fi
-
-    local local_profile=$1
-    local local_modules=$2
-    local local_additional=$3
-    local local_platform=$4
-    local local_expected_artifact=$5
-    local local_prerequisite_records
-    local local_module local_locator local_candidate local_extra
-    local local_count=0
-
-    [ -n "$local_expected_artifact" ] || return 3
-    local_prerequisite_records=$(run_catalog prerequisites "$local_platform" 0 "" \
-        "$local_profile" "$local_modules" "$local_additional") || return $?
-    prerequisite_check_records "$local_prerequisite_records" \
-        > "$DOTFILES_APPLY_RECHECK_LOG" 2> "$DOTFILES_APPLY_ERROR_LOG" || return $?
-
-    while IFS=$'\t' read -r local_module local_locator local_candidate local_extra; do
-        [ -n "$local_module" ] || continue
-        if [ -n "$local_extra" ] ||
-           [ "$local_module" != shell.zsh.autosuggestions ] ||
-           [ "$local_locator" != share:zsh-autosuggestions/zsh-autosuggestions.zsh ] ||
-           [ "$local_candidate" != "$local_expected_artifact" ]; then
-            return 3
-        fi
-        local_count=$((local_count + 1))
-    done <<< "${PREREQUISITE_ARTIFACT_FACTS:-}"
-    [ "$local_count" -eq 1 ]
-)
-
 dotfiles_apply_fail_target() {
     local local_records=$1
     local local_index=$2
@@ -267,7 +234,7 @@ dotfiles_apply_recompute_and_apply() {
 
     local local_context=$1
     local local_selection_file=$2
-    local local_artifact=$3
+    local local_artifact_facts=$3
     local local_render_output=$4
     local local_profile=$5
     local local_modules=$6
@@ -284,7 +251,7 @@ dotfiles_apply_recompute_and_apply() {
 
     dotfiles_apply_snapshot_bases "$local_plan_records" "$local_base_snapshot" || return $?
     dotfiles_apply_authority_matches "$local_context" "$local_selection_file" \
-        "$local_artifact" "$local_render_output" "$local_plan_records" \
+        "$local_artifact_facts" "$local_render_output" "$local_plan_records" \
         "$local_base_snapshot" || return 3
     command -v "$local_apply_chezmoi" >/dev/null 2>&1 || return 4
     local_total=$(dotfiles_apply_record_count "$local_plan_records") || return $?
@@ -311,9 +278,9 @@ dotfiles_apply_recompute_and_apply() {
         local_destination="${DOTFILES_PLAN_HOME}/${local_target}"
         local_rendered_target="${local_render_output}/${local_target}"
 
-        if [ "$local_target" = .zshrc ] && [ -n "$local_artifact" ]; then
-            dotfiles_apply_recheck_artifact "$local_profile" "$local_modules" "$local_additional" \
-                "$local_platform" "$local_artifact" || {
+        if [ "$local_target" = .zshrc ] && [ -n "$local_artifact_facts" ]; then
+            prerequisite_recheck_artifacts "$local_artifact_facts" "$local_profile" "$local_modules" \
+                "$local_additional" "$local_platform" "$DOTFILES_APPLY_RECHECK_LOG" "$DOTFILES_APPLY_ERROR_LOG" || {
                 local local_recheck_status=$?
                 dotfiles_apply_fail_target "$local_plan_records" "$local_index" "$local_recheck_status"
                 return $?

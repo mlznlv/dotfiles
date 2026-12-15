@@ -46,7 +46,8 @@ Manifests are grouped by category.
 │       ├── autosuggestions.toml
 │       ├── completion.toml
 │       ├── history.toml
-│       └── local.toml
+│       ├── local.toml
+│       └── syntax-highlighting.toml
 ├── cli/
 │   ├── fzf.toml
 │   └── zoxide.toml
@@ -69,7 +70,8 @@ docs/modules/
 │       ├── autosuggestions.md
 │       ├── completion.md
 │       ├── history.md
-│       └── local.md
+│       ├── local.md
+│       └── syntax-highlighting.md
 ├── cli/
 │   ├── fzf.md
 │   └── zoxide.md
@@ -85,8 +87,9 @@ The available pre-release modules are:
 
 - shell.zsh
 - shell.zsh.autosuggestions, depending on shell.zsh
-- shell.zsh.aliases, shell.zsh.completion, shell.zsh.history, and
-  shell.zsh.local, depending on shell.zsh and macOS-only
+- shell.zsh.aliases, shell.zsh.completion, shell.zsh.history,
+  shell.zsh.local, and shell.zsh.syntax-highlighting, depending on shell.zsh and
+  macOS-only
 - cli.fzf and cli.zoxide, depending on shell.zsh and macOS-only
 - prompt.starship
 - runtime.mise, standalone and macOS-only

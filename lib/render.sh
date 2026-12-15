@@ -118,8 +118,11 @@ dotfiles_render_selection_internal() (
     local local_status
     local local_kind local_a local_b local_c local_extra
     local local_previous_target=
-    local local_artifact=
-    local local_artifact_count=0
+    local local_artifact_facts=
+    local local_artifact_context=
+    local local_artifact_total=0
+    local local_artifact_listed=0
+    local local_artifact_count
     local local_index
     local local_source_file
     local local_target_file
@@ -296,19 +299,27 @@ dotfiles_render_selection_internal() (
             printf 'error: invalid selected artifact render fact\n' >&2
             return 3
         fi
-        if [ "$local_a" = shell.zsh.autosuggestions ] && [ "$local_b" = share:zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
-            local_artifact=$local_c
-            local_artifact_count=$((local_artifact_count + 1))
-        fi
+        local_artifact_total=$((local_artifact_total + 1))
     done <<< "${PREREQUISITE_ARTIFACT_FACTS:-}"
+    local_artifact_facts=${PREREQUISITE_ARTIFACT_FACTS:-}
 
-    if dotfiles_render_has_value shell.zsh.autosuggestions "${local_resolved_modules[@]}"; then
-        if [ "$local_artifact_count" -ne 1 ]; then
-            printf 'error: autosuggestions requires one canonical artifact fact\n' >&2
+    # Each selected listed module needs exactly one fact, and no other fact may
+    # reach the context.
+    while IFS=$'\t' read -r local_a local_b local_c; do
+        local_artifact_count=0
+        while IFS=$'\t' read -r local_kind local_extra local_source_file; do
+            [ "$local_kind" = "$local_a" ] && [ "$local_extra" = "$local_b" ] || continue
+            local_artifact_count=$((local_artifact_count + 1))
+            local_artifact_context="${local_artifact_context}${local_c} = $(dotfiles_render_toml_string "$local_source_file")"$'\n'
+        done <<< "$local_artifact_facts"
+        if dotfiles_render_has_value "$local_a" "${local_resolved_modules[@]}" && [ "$local_artifact_count" -ne 1 ]; then
+            printf 'error: module %s requires one canonical artifact fact\n' "$local_a" >&2
             return 3
         fi
-    elif [ "$local_artifact_count" -ne 0 ]; then
-        printf 'error: unselected autosuggestions artifact fact\n' >&2
+        local_artifact_listed=$((local_artifact_listed + local_artifact_count))
+    done < <(prerequisite_render_artifacts)
+    if [ "$local_artifact_listed" -ne "$local_artifact_total" ]; then
+        printf 'error: an artifact path is not allowed in the render context\n' >&2
         return 3
     fi
 
@@ -328,11 +339,7 @@ dotfiles_render_selection_internal() (
             dotfiles_render_toml_string "${local_sources[$local_index]}" || return $?
         done
         printf ']\n'
-        if [ "$local_artifact_count" -eq 1 ]; then
-            printf 'autosuggestions_artifact = '
-            dotfiles_render_toml_string "$local_artifact" || return $?
-            printf '\n'
-        fi
+        printf '%s' "$local_artifact_context"
     } > "$local_context"
     chmod 600 "$local_context" || return 4
 
@@ -433,7 +440,7 @@ dotfiles_render_selection_internal() (
     done
 
     if [ -n "$local_callback" ]; then
-        "$local_callback" "$local_context" "$local_selection_file" "$local_artifact" "$local_output_resolved" \
+        "$local_callback" "$local_context" "$local_selection_file" "$local_artifact_facts" "$local_output_resolved" \
             "$local_profile" "$local_modules_input" "$local_additional" "$local_platform"
     fi
 )
