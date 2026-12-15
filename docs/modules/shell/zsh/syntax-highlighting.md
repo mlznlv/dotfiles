@@ -38,6 +38,11 @@ If the plugin is outside the default share roots, name the folder that contains
 export DOTFILES_SHARE_ROOTS="$HOME/.local/share/zsh/plugins"
 ~~~
 
+The named folder must contain the real plugin files. A link to a folder elsewhere,
+which some package managers create, is reported as missing. Then name the folder
+that the link points into. If that path contains a version, run apply again after
+each upgrade of the plugin.
+
 ## Options
 
 There are no module options. To change a color, use the file of

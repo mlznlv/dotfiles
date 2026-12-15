@@ -345,7 +345,7 @@ presence checks. Applications currently fail closed. It never runs a
 prerequisite or installer. `lib/render.sh` builds the closed temporary context
 and asks chezmoi to render only selected targets into an isolated non-home
 directory. `lib/plan.sh` validates HOME and selected target paths, revalidates
-the current artifact fact, captures scoped Chezmoi status privately, and
+the current artifact facts, captures scoped Chezmoi status privately, and
 constructs stable create/update plans. CLI dispatch remains in `bin/dotfiles`.
 `lib/apply.sh` privately snapshots the displayed canonical plan, recomputes it
 after exact confirmation, delegates one changed target at a time to Chezmoi,
