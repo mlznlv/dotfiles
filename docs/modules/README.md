@@ -49,6 +49,8 @@ Manifests are grouped by category.
 │       └── local.toml
 ├── prompt/
 │   └── starship.toml
+├── runtime/
+│   └── mise.toml
 └── vcs/
     └── git.toml
 ~~~
@@ -67,6 +69,8 @@ docs/modules/
 │       └── local.md
 ├── prompt/
 │   └── starship.md
+├── runtime/
+│   └── mise.md
 └── vcs/
     └── git.md
 ~~~
@@ -78,6 +82,7 @@ The available pre-release modules are:
 - shell.zsh.aliases, shell.zsh.completion, shell.zsh.history, and
   shell.zsh.local, depending on shell.zsh and macOS-only
 - prompt.starship
+- runtime.mise, standalone and macOS-only
 - vcs.git, standalone and macOS-only
 
 Their metadata and dependencies are available for discovery and resolution.

@@ -16,7 +16,7 @@ dotfiles catalog validate
 
 ~~~console
 $ ./bin/dotfiles catalog validate
-catalog valid: 8 modules, 3 profiles
+catalog valid: 9 modules, 3 profiles
 ~~~
 
 The counts cover every released module and curated profile.

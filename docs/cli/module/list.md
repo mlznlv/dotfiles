@@ -34,6 +34,7 @@ identifier order. `--platform macos` and `--all` print every module:
 
 ~~~text
 prompt.starship    Starship    Cross-shell prompt renderer
+runtime.mise       mise        Version files of existing projects without automatic installs
 shell.zsh          Zsh         Interactive Zsh shell experience
 shell.zsh.aliases    Zsh aliases    Short commands for listing files and Git
 shell.zsh.autosuggestions    Zsh autosuggestions    Interactive command suggestions for Zsh

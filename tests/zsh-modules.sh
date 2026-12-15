@@ -142,8 +142,31 @@ for name in history completion aliases; do
     check_equal "$module converges" "$OUTPUT" 'No changes.'
 done
 
+# runtime.mise is standalone: alone it never touches .zshrc.
+apply_new mise --modules runtime.mise
+check_equal 'mise alone creates only its file' "$(home_files)" './.config/mise/conf.d/dotfiles.toml '
+check_equal 'mise file matches its source' "$(cat "$CASE_HOME/.config/mise/conf.d/dotfiles.toml")" "$(cat "${PROJECT_ROOT}/home/dot_config/mise/conf.d/dotfiles.toml")"
+run_cli apply --modules runtime.mise --platform macos --yes
+check_equal 'mise converges' "$OUTPUT" 'No changes.'
+mkdir -p "$CASE_HOME/.config/mise"
+printf 'user sentinel\n' > "$CASE_HOME/.config/mise/config.toml"
+run_cli apply --modules runtime.mise,shell.zsh --platform macos --yes
+check_status 'mise with Zsh applies' 0
+check_equal 'mise with Zsh bytes' "$(cat "$CASE_HOME/.zshrc"; printf x)" "${CORE_ZSHRC%x}eval \"\$(mise activate zsh)\""$'\n'x
+check_equal 'the user mise configuration is untouched' "$(cat "$CASE_HOME/.config/mise/config.toml")" 'user sentinel'
+run_cli resolve --modules runtime.mise --platform debian
+check_status 'mise rejects Debian' 3
+mv "$PROBE_BIN/mise" "$PROBE_BIN/mise.hidden"
+CASE_HOME="${TEST_ROOT}/homes/mise-missing"
+mkdir -p "$CASE_HOME"
+run_cli apply --modules runtime.mise --platform macos --yes
+check_status 'missing mise stops before any change' 5
+check_contains 'missing mise is named' 'module runtime.mise requires command mise on macos'
+check_equal 'missing mise creates nothing' "$(home_files)" ''
+mv "$PROBE_BIN/mise.hidden" "$PROBE_BIN/mise"
+
 # ADR 0018 order for every released integration.
-apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history
+apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history,runtime.mise
 previous=0
 while IFS= read -r activation; do
     count=$(grep -cFx -- "$activation" "$CASE_HOME/.zshrc")
@@ -158,6 +181,7 @@ source -- "\$HOME/.config/zsh/completion.zsh"
 source -- "\$HOME/.config/zsh/aliases.zsh"
 $SUGGEST_CONFIG
 $SUGGEST_ARTIFACT
+eval "\$(mise activate zsh)"
 $STARSHIP
 ${LOCAL_LINES%%$'\n'*}
 ORDER

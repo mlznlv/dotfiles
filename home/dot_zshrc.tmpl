@@ -13,6 +13,9 @@ source -- "$HOME/.config/zsh/aliases.zsh"
 source -- "$HOME/.config/zsh/autosuggestions.zsh"
 source -- {{ template "zsh-quote-literal" .dotfiles_render.autosuggestions_artifact }}
 {{ end -}}
+{{ if and (has "shell.zsh" .dotfiles_render.modules) (has "runtime.mise" .dotfiles_render.modules) -}}
+eval "$(mise activate zsh)"
+{{ end -}}
 {{ if and (has "shell.zsh" .dotfiles_render.modules) (has "prompt.starship" .dotfiles_render.modules) -}}
 eval "$(starship init zsh)"
 {{ end -}}

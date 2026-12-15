@@ -15,7 +15,7 @@ outside the repository and managed home sources.
 .
 ├── .chezmoidata/
 │   ├── catalog.toml
-│   ├── modules/{shell,prompt,vcs}/
+│   ├── modules/{shell,prompt,runtime,vcs}/
 │   └── profiles/{shell,personal,development}/
 ├── .chezmoiignore
 ├── .github/
@@ -32,7 +32,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
-│   ├── modules/{shell/zsh,prompt,vcs}/
+│   ├── modules/{shell/zsh,prompt,runtime,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
 │   ├── architecture.md
@@ -42,7 +42,7 @@ outside the repository and managed home sources.
 ├── home/
 │   ├── .chezmoitemplates/
 │   │   └── zsh-quote-literal
-│   ├── dot_config/{git/dotfiles-baseline.inc,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
+│   ├── dot_config/{git/dotfiles-baseline.inc,mise/conf.d/dotfiles.toml,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
 │   └── dot_zshrc.tmpl
 ├── lib/
 │   ├── catalog-records.tmpl

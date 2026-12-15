@@ -1,0 +1,4 @@
+# Managed by dotfiles. Your own ~/.config/mise/config.toml takes precedence.
+[settings]
+auto_install = false
+idiomatic_version_file_enable_tools = ["node", "python"]
