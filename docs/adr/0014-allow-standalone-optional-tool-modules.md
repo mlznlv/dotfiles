@@ -1,7 +1,7 @@
 # ADR 0014: Allow standalone optional tool modules
 
-- Status: Proposed
-- Date: 2026-12-04
+- Status: Accepted
+- Date: 2026-12-15
 - Supersedes: None
 - Superseded by: None
 
@@ -11,14 +11,10 @@ Some tools have useful global configuration without Zsh, and also offer Zsh
 integration. Atuin and mise are two candidates. ADR 0010 defines rendering and
 activation for the existing shell modules, but not for these tools.
 
-This ADR is a proposal. It is not binding while Proposed, and merging this
-document does not accept it. It does not change the roadmap or any accepted
-ADR, and it adds no module, managed-home file change, command, test, or released
-behavior.
+This ADR was proposed on 2026-12-04. It adds no module, managed-home file
+change, command, test, or released behavior by itself.
 
 ## Decision
-
-The following is proposed.
 
 ### Standalone modules
 
@@ -73,9 +69,13 @@ See the official Atuin
 ~~~toml
 [settings]
 auto_install = false
+idiomatic_version_file_enable_tools = ["node", "python"]
 ~~~
 
-No other mise setting or table is proposed. The candidate Zsh activation is:
+The first setting keeps installation an explicit user action. The second lets
+mise read `.nvmrc`, `.node-version`, and `.python-version` files of existing
+projects. No other mise setting or table is accepted. Tool versions stay with the
+user and the project. The candidate Zsh activation is:
 
 ~~~zsh
 eval "$(mise activate zsh)"
@@ -87,14 +87,8 @@ See the official mise
 
 ### Activation order and PATH
 
-The order for existing modules stays as ADR 0010 defines it. New activations
-would fit into it as follows, including only selected modules:
-
-1. Zsh core configuration.
-2. Zsh autosuggestions configuration and artifact.
-3. mise activation.
-4. Atuin activation.
-5. Starship activation.
+[ADR 0018](0018-extend-the-zsh-activation-order.md) defines the complete
+activation order. mise and Atuin come after autosuggestions and before Starship.
 
 When mise and Atuin are both selected with Zsh, mise must come before Atuin.
 This order is explicit. It must not rely on module identifier sorting, and it
@@ -129,10 +123,11 @@ real activation must be recorded separately and contain no private data.
 
 ## Consequences
 
-- Users could manage either tool configuration without adopting Zsh.
-- Zsh template changes would be needed for the fixed activation order.
+- Users can manage either tool configuration without adopting Zsh.
+- The Zsh template needs changes for the fixed activation order.
 - Users remain responsible for installing and operating both tools.
-- Candidate settings and flags may change before acceptance or implementation.
+- A setting or flag that the supported version rejects needs a new decision
+  before implementation.
 - Work remains subject to the approved roadmap.
 
 ## Alternatives considered

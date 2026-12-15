@@ -28,9 +28,11 @@ supersedes an earlier one instead of rewriting history.
 | [0011](0011-define-local-configuration-workflow.md) | Accepted | Define the local configuration workflow |
 | [0012](0012-consolidate-development-on-master.md) | Accepted | Consolidate development on master |
 | [0013](0013-define-saved-and-portable-profiles.md) | Accepted | Define saved and portable profiles |
-| [0014](0014-allow-standalone-optional-tool-modules.md) | Proposed | Allow standalone optional tool modules |
+| [0014](0014-allow-standalone-optional-tool-modules.md) | Accepted | Allow standalone optional tool modules |
 | [0015](0015-define-macos-workstation-profiles.md) | Accepted | Define macOS workstation profiles |
 | [0016](0016-define-remote-development-host-contract.md) | Proposed | Define the remote development host contract |
+| [0017](0017-allow-one-user-owned-zsh-include.md) | Accepted | Allow one user-owned Zsh include |
+| [0018](0018-extend-the-zsh-activation-order.md) | Accepted | Extend the Zsh activation order |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.
@@ -44,6 +46,10 @@ Its substantive configuration-only decisions remain accepted.
 
 ADR 0010 defines an ephemeral render context, exact shell-target ownership,
 and selection-aware activation for the later managed-shell implementation.
+
+ADRs 0017 and 0018 supersede only ADR 0010's activation order, shell source
+mappings, and artifact path rule. They add a user-owned include and fixed
+positions for later Zsh integrations. ADR 0014 defines standalone tool modules.
 
 ADR 0011 defines a CLI-owned active-selection file and the Phase 4 command,
 precedence, safety, inspection, and cache boundaries. Its acceptance introduces
