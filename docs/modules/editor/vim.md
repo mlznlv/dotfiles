@@ -25,6 +25,7 @@ The schema-1 manifest declares the `vim` command. The module alone owns
 - search while you type, which ignores case until you type an uppercase letter;
 - native completion menus for commands and text;
 - a status line with the file, its type, the position, and the progress;
+- a short wait after Esc, so that leaving insert mode is immediate;
 - 24-bit colors, only when the terminal sets `COLORTERM` to `truecolor` or
   `24bit`.
 
@@ -33,12 +34,20 @@ or `g` open its file, buffer, and text search. Dotfiles does not install plugins
 
 ## Options
 
-There are no module options. Vim also loads your own files below `~/.vim`, for
-example `~/.vim/plugin/local.vim`. Use them for settings on one machine.
+There are no module options. Put settings for one machine in
+`~/.vim/plugin/local.vim`, which Vim loads after the managed file.
+
+Vim does not load its `defaults.vim` when a `.vimrc` exists. The managed file
+repeats the parts above. Mouse support stays off, so that you can select text with
+the terminal. Add `set mouse=a` to your own file to turn it on.
 
 ## Plan, apply, verification, and recovery
 
 Apply replaces an existing `.vimrc` and keeps no backup. Copy yours first.
+
+Vim reads only the first user vimrc that it finds. After apply, it ignores an
+existing `~/.vim/vimrc` or `~/.config/vim/vimrc`, although the plan shows only a
+new `.vimrc`. Move those settings to `~/.vim/plugin/local.vim`.
 
 ~~~console
 ./bin/dotfiles prerequisite check --modules editor.vim --platform macos
