@@ -8,9 +8,12 @@
 
 ## Purpose and result
 
-`runtime.mise` sets two shared mise defaults. Existing projects keep their
-`.nvmrc`, `.node-version`, and `.python-version` files, and mise reads them. A
-missing tool version is never installed without your request.
+`runtime.mise` sets two shared mise defaults. mise reads the version files that
+existing projects already have, and a missing tool version is never installed
+without your request.
+
+For Node.js and Python, mise reads `.nvmrc`, `.node-version`, `.python-version`,
+`.python-versions`, and `devEngines` in `package.json`.
 
 When `shell.zsh` is also selected, interactive Zsh activates mise.
 
