@@ -18,7 +18,9 @@ change, command, test, or released behavior by itself.
 
 ### Standalone modules
 
-An optional tool module can be selected on its own:
+An optional tool module that owns a configuration target can be selected on its
+own. [ADR 0018](0018-extend-the-zsh-activation-order.md) covers tools whose only
+effect is a Zsh activation. For a standalone module:
 
 - It does not depend on `shell.zsh` only because it supports Zsh.
 - It owns only its tool configuration target.
@@ -33,21 +35,21 @@ install or update tools. Command prerequisites are static names checked without
 running the command. Tools keep ownership of their runtime state, which must
 not enter the repository.
 
-### Candidate modules
+### Modules
 
 | Field | Atuin | mise |
 | --- | --- | --- |
 | Identifier | `cli.atuin` | `runtime.mise` |
 | Manifest | `.chezmoidata/modules/cli/atuin.toml` | `.chezmoidata/modules/runtime/mise.toml` |
 | Documentation | `docs/modules/cli/atuin.md` | `docs/modules/runtime/mise.md` |
-| Chezmoi source | One, set by implementation | `home/dot_config/mise/config.toml` |
-| Managed target | One, set by implementation | `.config/mise/config.toml` |
+| Chezmoi source | One, set by implementation | `home/dot_config/mise/conf.d/dotfiles.toml` |
+| Managed target | One, set by implementation | `.config/mise/conf.d/dotfiles.toml` |
 | Platforms | `macos`, `debian` | `macos`, `debian` |
 | Command prerequisite | `atuin` | `mise` |
 | Dependencies and conflicts | None | None |
 | Exclusive group | None | None |
 
-### Candidate Atuin configuration
+### Atuin configuration
 
 ~~~toml
 auto_sync = false
@@ -64,7 +66,7 @@ See the official Atuin
 [configuration](https://docs.atuin.sh/main/configuration/config/) and
 [initialization](https://docs.atuin.sh/main/reference/init/) references.
 
-### Candidate mise configuration
+### mise configuration
 
 ~~~toml
 [settings]
@@ -73,9 +75,18 @@ idiomatic_version_file_enable_tools = ["node", "python"]
 ~~~
 
 The first setting keeps installation an explicit user action. The second lets
-mise read `.nvmrc`, `.node-version`, and `.python-version` files of existing
-projects. No other mise setting or table is accepted. Tool versions stay with the
-user and the project. The candidate Zsh activation is:
+mise read the version files that it supports for Node.js and Python. These
+include `.nvmrc`, `.node-version`, `.python-version`, `.python-versions`, and
+`devEngines` in `package.json`. No other mise setting or table is accepted.
+
+The target is a fragment in mise's `conf.d` folder, not `config.toml`. mise writes
+the changes of `mise use --global` and `mise settings set` to `config.toml`, so a
+managed copy of that file would remove them on the next apply. Tool versions and
+all other global settings stay in the user-owned `config.toml`, which takes
+precedence over the fragment. When no `config.toml` exists, mise writes to the
+fragment instead. The module page must tell the user to create the file first.
+
+The Zsh activation is:
 
 ~~~zsh
 eval "$(mise activate zsh)"
