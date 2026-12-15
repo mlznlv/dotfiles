@@ -26,8 +26,9 @@ The schema-1 manifest declares the `zsh` command. The module alone owns
 module is selected, the Zsh-owned template sources that fixed path.
 
 The file sets `~/.zsh_history` as the history file, keeps 100,000 entries in
-memory and on disk, and enables `HIST_IGNORE_ALL_DUPS`, `HIST_SAVE_NO_DUPS`,
-`HIST_IGNORE_SPACE`, and `SHARE_HISTORY`.
+memory and on disk, and enables `EXTENDED_HISTORY`, `SHARE_HISTORY`,
+`HIST_IGNORE_ALL_DUPS`, `HIST_SAVE_NO_DUPS`, and `HIST_IGNORE_SPACE`. Each entry
+has a timestamp, which sharing needs.
 
 ## Options
 
@@ -35,6 +36,11 @@ There are no module options. To change a setting on one machine, select
 [`shell.zsh.local`](local.md) and set it in your own file, which Zsh reads later.
 
 ## Plan, apply, verification, and recovery
+
+Apply replaces an existing `~/.config/zsh/history.zsh` and keeps no backup.
+
+Copy `~/.zsh_history` first if it has more than 100,000 entries. Zsh keeps only
+the newest 100,000 when it saves the file.
 
 ~~~console
 ./bin/dotfiles resolve --modules shell.zsh.history --platform macos
@@ -53,9 +59,9 @@ it again.
 
 This release supports macOS. Commands can contain sensitive arguments. At
 each start, the module limits the history file to its owner with mode `0600`. It
-creates an empty file when none exists and never deletes entries itself. With
-duplicate removal on, Zsh drops older copies of a command when it saves the
-history. A leading space keeps one command out of the history, but it does not
+creates an empty file when none exists. It leaves a file alone that is not a
+regular file or that belongs to another user. When Zsh saves the history, it
+drops older copies of a command and the oldest entries above the limit. A leading space keeps one command out of the history, but it does not
 replace proper secret handling. Dotfiles never reads the history file.
 
 ## Tests and known limitations
