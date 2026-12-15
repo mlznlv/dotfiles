@@ -83,3 +83,7 @@ the configuration of the current folder under its own trust rules.
 Resolution, standalone targets, the exact activation and its position, missing
 mise, and idempotency are covered without running mise. The pull request that
 added the module records a check with a real mise version.
+
+The target path is fixed below `~/.config`. If you export `XDG_CONFIG_HOME` with
+another folder, mise reads its global configuration there and ignores the managed
+file in most projects, without a message.

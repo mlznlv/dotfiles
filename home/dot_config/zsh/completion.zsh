@@ -1,7 +1,8 @@
 # Managed by dotfiles. Native completion, one cache file for each Zsh version.
 () {
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-  [[ -d "$cache" ]] || mkdir -p -- "$cache"
+  # Zsh runs the cache as code at each start, so nobody else may write to it.
+  [[ -d "$cache" ]] || (umask 077; mkdir -p -- "$cache")
   autoload -Uz compinit
   compinit -d "$cache/zcompdump-$ZSH_VERSION"
 }
