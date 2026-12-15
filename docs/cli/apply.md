@@ -66,8 +66,8 @@ only after CLI confirmation.
 
 Immediately before each invocation, apply rechecks the target and existing
 parents. An update target's bytes must still match its fresh post-confirmation
-base snapshot. Autosuggestions also revalidates the same canonical contained
-artifact immediately before applying the Zsh-owned `.zshrc`. After Chezmoi
+base snapshot. Autosuggestions and syntax highlighting also revalidate the same
+canonical contained artifacts immediately before applying the Zsh-owned `.zshrc`. After Chezmoi
 succeeds, the target must be a regular non-symlink file whose bytes equal the
 fresh render before it counts as completed.
 

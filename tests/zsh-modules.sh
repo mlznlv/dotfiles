@@ -234,9 +234,9 @@ mkdir "$HIGHLIGHT_DIRECTORY"
 HIGHLIGHT_LINK="$HIGHLIGHT_DIRECTORY/zsh-syntax-highlighting.zsh"
 MOVING_CHEZMOI="${TEST_ROOT}/moving-chezmoi"
 printf '%s\n' '#!/bin/sh' '"$DOTFILES_CHEZMOI_BIN" "$@"' 'status=$?' \
-    'ln -sf second.zsh "$HIGHLIGHT_LINK"' 'exit "$status"' > "$MOVING_CHEZMOI"
+    'ln -sf second.zsh "$MOVING_LINK"' 'exit "$status"' > "$MOVING_CHEZMOI"
 chmod +x "$MOVING_CHEZMOI"
-export HIGHLIGHT_LINK
+export MOVING_LINK=$HIGHLIGHT_LINK
 
 ln -s first.zsh "$HIGHLIGHT_LINK"
 CASE_HOME="${TEST_ROOT}/homes/highlight-moves-early"
@@ -245,15 +245,56 @@ DOTFILES_RENDER_CHEZMOI_BIN=$MOVING_CHEZMOI run_cli plan --modules "$HIGHLIGHT" 
 check_status 'a plugin that moves before comparison stops the plan' 3
 check_lacks 'a plugin that moves before comparison prints no plan' 'Plan:'
 
-ln -sf first.zsh "$HIGHLIGHT_LINK"
-CASE_HOME="${TEST_ROOT}/homes/highlight-moves-late"
-mkdir -p "$CASE_HOME"
-DOTFILES_APPLY_CHEZMOI_BIN=$MOVING_CHEZMOI run_cli apply --modules "shell.zsh.autosuggestions,${HIGHLIGHT}" --platform macos --yes
-check_status 'a plugin that moves during apply stops before .zshrc' 6
-check_contains 'the first target stays completed' 'Apply failed: 1 completed, 1 failed, 0 unattempted'
-check_equal 'the moved plugin never reaches .zshrc' "$(home_files)" './.config/zsh/autosuggestions.zsh '
-rm -rf "$HIGHLIGHT_DIRECTORY"
+# With both plugins selected, a change of either one is noticed.
+SUGGEST_DIRECTORY="$SHARE_ROOT/zsh-autosuggestions"
+mv "$SUGGEST_DIRECTORY" "${SUGGEST_DIRECTORY}.hidden"
+mkdir "$SUGGEST_DIRECTORY"
+: > "$SUGGEST_DIRECTORY/first.zsh"
+: > "$SUGGEST_DIRECTORY/second.zsh"
+for MOVING_LINK in "$HIGHLIGHT_LINK" "$SUGGEST_DIRECTORY/zsh-autosuggestions.zsh"; do
+    moving=$(basename -- "$MOVING_LINK" .zsh)
+    ln -sf first.zsh "$HIGHLIGHT_LINK"
+    ln -sf first.zsh "$SUGGEST_DIRECTORY/zsh-autosuggestions.zsh"
+    CASE_HOME="${TEST_ROOT}/homes/moves-late-${moving}"
+    mkdir -p "$CASE_HOME"
+    DOTFILES_APPLY_CHEZMOI_BIN=$MOVING_CHEZMOI run_cli apply --modules "shell.zsh.autosuggestions,${HIGHLIGHT}" --platform macos --yes
+    check_status "${moving} that moves during apply stops before .zshrc" 6
+    check_contains "${moving} that moves during apply keeps the first target" 'Apply failed: 1 completed, 1 failed, 0 unattempted'
+    check_equal "${moving} that moves during apply never reaches .zshrc" "$(home_files)" './.config/zsh/autosuggestions.zsh '
+done
+rm -rf "$HIGHLIGHT_DIRECTORY" "$SUGGEST_DIRECTORY"
 mv "${HIGHLIGHT_DIRECTORY}.hidden" "$HIGHLIGHT_DIRECTORY"
+mv "${SUGGEST_DIRECTORY}.hidden" "$SUGGEST_DIRECTORY"
+
+# Only the listed pairs of module and locator may enter the render context
+# (ADR 0018), whatever a manifest declares.
+CHANGED_SOURCE="${TEST_ROOT}/changed-source"
+mkdir -p "$SHARE_ROOT/other"
+: > "$SHARE_ROOT/other/plugin.zsh"
+# expect_rejected_artifacts <name> <module> <manifest> <TOML array, or nothing>
+expect_rejected_artifacts() {
+    local name=$1 module=$2 manifest=$3 value=$4
+    rm -rf "$CHANGED_SOURCE"
+    mkdir "$CHANGED_SOURCE"
+    cp -R "${PROJECT_ROOT}/.chezmoidata" "${PROJECT_ROOT}/home" "$CHANGED_SOURCE/"
+    sed '/^prerequisites.macos.artifacts/d' "${PROJECT_ROOT}/.chezmoidata/modules/${manifest}" > "${CHANGED_SOURCE}/.chezmoidata/modules/${manifest}"
+    [ -z "$value" ] || printf 'prerequisites.macos.artifacts = %s\n' "$value" >> "${CHANGED_SOURCE}/.chezmoidata/modules/${manifest}"
+    CASE_HOME="${TEST_ROOT}/homes/rejected-${name// /-}"
+    mkdir -p "$CASE_HOME"
+    DOTFILES_SOURCE_DIR=$CHANGED_SOURCE run_cli catalog validate
+    check_status "${name} is valid catalog data" 0
+    DOTFILES_SOURCE_DIR=$CHANGED_SOURCE run_cli apply --modules "$module" --platform macos --yes
+    check_status "${name} is rejected" 3
+    check_equal "${name} changes nothing" "$(home_files)" ''
+}
+for pair in "autosuggestions shell/zsh/autosuggestions.toml" "syntax-highlighting shell/zsh/syntax-highlighting.toml"; do
+    name=${pair%% *}
+    manifest=${pair#* }
+    expect_rejected_artifacts "another locator for ${name}" "shell.zsh.${name}" "$manifest" '["share:other/plugin.zsh"]'
+    expect_rejected_artifacts "an extra locator for ${name}" "shell.zsh.${name}" "$manifest" "[\"share:zsh-${name}/zsh-${name}.zsh\", \"share:other/plugin.zsh\"]"
+    expect_rejected_artifacts "no locator for ${name}" "shell.zsh.${name}" "$manifest" ''
+done
+expect_rejected_artifacts 'an artifact of another module' vcs.git vcs/git.toml '["share:other/plugin.zsh"]'
 
 # ADR 0018 order for every released integration.
 apply_new ordered --modules shell.zsh.syntax-highlighting,shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history,runtime.mise,cli.zoxide,cli.fzf
