@@ -292,8 +292,8 @@ through explicit profiles.
 **Remaining planned scope:** curated configuration for CLI utilities, editors,
 terminals such as Ghostty and tmux, and runtimes; any shared setting needs its
 own use case and fixture. It also covers Zsh history, completion, aliases, syntax
-highlighting, and one user-owned include, in the order that
-[ADR 0018](adr/0018-extend-the-zsh-activation-order.md) defines. Broader role-specific documentation and platform
+highlighting, and one user-owned include. [ADR 0018](adr/0018-extend-the-zsh-activation-order.md)
+defines their activation order. Broader role-specific documentation and platform
 tests follow the same rule.
 
 **Deliverables:**

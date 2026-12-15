@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-15
-- Supersedes: ADR 0010 (one added activation line only)
+- Supersedes: ADR 0010 (one added activation only)
 - Superseded by: None
 
 ## Context
@@ -25,13 +25,14 @@ Add one optional module, `shell.zsh.local`.
 - When it is selected, the Zsh-owned template emits exactly these lines:
 
 ~~~zsh
-if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+if [[ -f "$HOME/.config/zsh/local.zsh" && -r "$HOME/.config/zsh/local.zsh" ]]; then
   source -- "$HOME/.config/zsh/local.zsh"
 fi
 ~~~
 
 - A missing file is not an error, and it leaves no failed exit status for the
-  first prompt.
+  first prompt. A folder or a named pipe at this path is ignored.
+- The first release supports `macos`. Debian needs its own qualification.
 - The path is fixed. There is no option, glob, directory, or second file.
 - Selecting the module is the consent to source the file. No curated profile
   requests it. A saved profile or an explicit selection can.
@@ -47,16 +48,19 @@ the content.
 
 - A machine can adopt the managed `.zshrc` and keep its private settings.
 - Settings can move from the local file to modules one at a time.
-- Existing compositions render the same bytes, because the line needs an
+- Existing compositions render the same bytes, because the activation needs an
   explicit selection.
 - The local file runs with the same trust as any user startup file. A mistake in
   it can break shell startup, and Dotfiles cannot detect that.
+- The file runs after completion and the tool activations. `fpath` entries, and
+  variables that a tool reads while it loads, have no effect there. They belong
+  in an earlier startup file such as `.zprofile`.
 - The local file can repeat or override a managed setting. The user resolves
   such overlaps.
 
 ## Alternatives considered
 
-- **Emit the line for every `shell.zsh` selection:** simpler, but changes every
+- **Emit the activation for every `shell.zsh` selection:** simpler, but changes every
   existing composition and sources a file without explicit selection.
 - **Source a directory of fragments:** flexible, but activates stale and unknown
   files. ADR 0010 already rejects it.
@@ -65,3 +69,4 @@ the content.
 - **Leave it to `.zshenv` or `.zprofile`:** needs no change, but those files run
   before `.zshrc` and for other kinds of shells, so they cannot override or
   extend interactive settings.
+- **Leave it to `.zlogin`:** runs after `.zshrc`, but only in login shells.
