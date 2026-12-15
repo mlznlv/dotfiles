@@ -40,9 +40,10 @@ Tab without `**`.
 
 ## Options
 
-There are no module options. Set `FZF_DEFAULT_OPTS` and similar
-variables in your `~/.zprofile` or in the file of
-[`shell.zsh.local`](../shell/zsh/local.md).
+There are no module options. Export environment variables such as
+`FZF_DEFAULT_OPTS` in your `~/.zprofile`. fzf reads some variables, for example
+`FZF_CTRL_T_COMMAND`, while it loads, so the file of
+[`shell.zsh.local`](../shell/zsh/local.md) is too late for them.
 
 ## Plan, apply, verification, and recovery
 

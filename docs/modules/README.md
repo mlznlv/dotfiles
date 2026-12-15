@@ -129,7 +129,8 @@ exclusive_group = "shell.primary"
 
 Schema 1 is the pre-release production contract. It includes static platform
 command, application, or artifact prerequisite identifiers and chezmoi source
-selections. Each production module declares its one ADR-0010-owned source. No
+selections. A production module declares the sources of the targets that it owns,
+or none when its complete effect is a Zsh activation (ADR 0018). No
 earlier integration iteration is a compatibility contract. See the [catalog
 contract](../catalog.md).
 
