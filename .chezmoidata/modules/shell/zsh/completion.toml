@@ -1,0 +1,12 @@
+[dotfiles.modules."shell.zsh.completion"]
+schema = 1
+id = "shell.zsh.completion"
+name = "Zsh completion"
+summary = "Native completion menu and key bindings"
+docs = "docs/modules/shell/zsh/completion.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["zsh"]
+home.chezmoi.sources = ["home/dot_config/zsh/completion.zsh"]

@@ -42,7 +42,7 @@ outside the repository and managed home sources.
 ├── home/
 │   ├── .chezmoitemplates/
 │   │   └── zsh-quote-literal
-│   ├── dot_config/{git/dotfiles-baseline.inc,starship.toml,zsh/autosuggestions.zsh}
+│   ├── dot_config/{git/dotfiles-baseline.inc,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
 │   └── dot_zshrc.tmpl
 ├── lib/
 │   ├── catalog-records.tmpl

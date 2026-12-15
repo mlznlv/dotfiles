@@ -35,13 +35,16 @@ identifier order. `--platform macos` and `--all` print every module:
 ~~~text
 prompt.starship    Starship    Cross-shell prompt renderer
 shell.zsh          Zsh         Interactive Zsh shell experience
+shell.zsh.aliases    Zsh aliases    Short commands for listing files and Git
 shell.zsh.autosuggestions    Zsh autosuggestions    Interactive command suggestions for Zsh
+shell.zsh.completion    Zsh completion    Native completion menu and key bindings
+shell.zsh.history    Zsh history    Large shared history without duplicates
 shell.zsh.local    Zsh local include    One user-owned file for private Zsh settings
 vcs.git            Git         Git baseline for new repositories
 ~~~
 
-`shell.zsh.local` and `vcs.git` support only macOS, so `--platform debian` omits
-them.
+Modules that support only macOS, such as `shell.zsh.local` and `vcs.git`, do not
+appear with `--platform debian`.
 
 ## Exit codes
 

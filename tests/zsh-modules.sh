@@ -60,6 +60,14 @@ apply_new() {
     check_status "$name applies" 0
     ZSHRC=$(cat "$CASE_HOME/.zshrc" 2>/dev/null; printf x)
 }
+mode_of() {
+    if stat -f '%Lp' "$1" >/dev/null 2>&1; then stat -f '%Lp' "$1"; else stat -c '%a' "$1"; fi
+}
+# Starts the real Zsh without system startup files and reads the managed file.
+run_zsh() {
+    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc "source \"\$HOME/.zshrc\"; $1" 2>&1)
+    STATUS=$?
+}
 home_files() { (CDPATH= cd -- "$CASE_HOME" && find . -type f | LC_ALL=C sort | tr '\n' ' '); }
 
 HEADER='# Managed by dotfiles. Keep core startup deliberately minimal.'
@@ -112,8 +120,30 @@ check_equal 'deselecting removes the activation' "$(cat "$CASE_HOME/.zshrc"; pri
 check_equal 'deselecting keeps the user file' "$(cat "$CASE_HOME/.config/zsh/local.zsh")" 'private sentinel'
 check_lacks 'apply output hides the user file' sentinel
 
+# Modules with one managed file each: the file, its activation, and nothing else.
+for name in history completion aliases; do
+    module="shell.zsh.${name}"
+    target=".config/zsh/${name}.zsh"
+    activation="source -- \"\$HOME/${target}\""
+    CASE_HOME="${TEST_ROOT}/homes/plan-${name}"
+    mkdir -p "$CASE_HOME"
+    run_cli resolve --modules "$module" --platform macos
+    check_equal "$module resolves its dependency" "$OUTPUT" "$(printf 'shell.zsh\n%s' "$module")"
+    run_cli resolve --modules "$module" --platform debian
+    check_status "$module rejects Debian" 3
+    run_cli plan --modules "$module" --platform macos
+    check_contains "$module plans its file" "create ${module} chezmoi:target:${target}"
+    check_contains "$module plans two changes" 'Plan: 2 configuration changes for macos'
+    apply_new "$name" --modules "$module"
+    check_equal "$module bytes" "${ZSHRC%x}" "${CORE_ZSHRC%x}${activation}"$'\n'
+    check_equal "$module creates its file and .zshrc" "$(home_files)" "./${target} ./.zshrc "
+    check_equal "$module file matches its source" "$(cat "$CASE_HOME/$target")" "$(cat "${PROJECT_ROOT}/home/dot_config/zsh/${name}.zsh")"
+    run_cli apply --modules "$module" --platform macos --yes
+    check_equal "$module converges" "$OUTPUT" 'No changes.'
+done
+
 # ADR 0018 order for every released integration.
-apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions
+apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history
 previous=0
 while IFS= read -r activation; do
     count=$(grep -cFx -- "$activation" "$CASE_HOME/.zshrc")
@@ -123,6 +153,9 @@ while IFS= read -r activation; do
     previous=${line:-0}
 done <<ORDER
 $HEADER
+source -- "\$HOME/.config/zsh/history.zsh"
+source -- "\$HOME/.config/zsh/completion.zsh"
+source -- "\$HOME/.config/zsh/aliases.zsh"
 $SUGGEST_CONFIG
 $SUGGEST_ARTIFACT
 $STARSHIP
@@ -142,6 +175,28 @@ if [ -n "$REAL_ZSH" ]; then
     OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc 'source "$HOME/.zshrc"; print -r -- "$LOCAL_VALUE"' 2>&1)
     STATUS=$?
     check_equal 'a present local file is sourced' "$OUTPUT" loaded
+
+    # History: size, options, private mode, and an existing file that is kept.
+    apply_new runtime-history --modules shell.zsh.history
+    printf 'earlier command\n' > "$CASE_HOME/.zsh_history"
+    chmod 644 "$CASE_HOME/.zsh_history"
+    run_zsh 'print -r -- "$HISTSIZE $SAVEHIST $options[sharehistory] $options[histignorespace] $options[histignorealldups]"'
+    check_equal 'history settings' "$OUTPUT" '100000 100000 on on on'
+    check_equal 'existing history is kept' "$(cat "$CASE_HOME/.zsh_history")" 'earlier command'
+    check_equal 'existing history becomes private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+    rm -f "$CASE_HOME/.zsh_history"
+    (umask 000; run_zsh 'true')
+    check_equal 'new history is private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+
+    # Completion: initialized once, cached per version, and no leaked variable.
+    apply_new runtime-completion --modules shell.zsh.completion
+    run_zsh 'print -r -- "$(( ${#_comps} > 0 )) ${+cache} $(bindkey "^[[Z") $(bindkey "^[[A")"'
+    check_equal 'completion state and keys' "$OUTPUT" '1 0 "^[[Z" reverse-menu-complete "^[[A" up-line-or-history'
+    check_equal 'completion cache' "$(find "$CASE_HOME/.cache/zsh" -name 'zcompdump-*' | wc -l | tr -d ' ')" 1
+
+    apply_new runtime-aliases --modules shell.zsh.aliases
+    run_zsh 'print -r -- "${#aliases[gswc]} $aliases[ll] $aliases[glog]"'
+    check_equal 'aliases are defined' "$OUTPUT" '13 ls -lah git log --graph --decorate --oneline --all'
 else
     printf 'note: zsh is not installed; the startup checks did not run\n'
 fi

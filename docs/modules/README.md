@@ -42,7 +42,10 @@ Manifests are grouped by category.
 ├── shell/
 │   └── zsh/
 │       ├── zsh.toml
+│       ├── aliases.toml
 │       ├── autosuggestions.toml
+│       ├── completion.toml
+│       ├── history.toml
 │       └── local.toml
 ├── prompt/
 │   └── starship.toml
@@ -57,7 +60,10 @@ docs/modules/
 ├── shell/
 │   └── zsh/
 │       ├── zsh.md
+│       ├── aliases.md
 │       ├── autosuggestions.md
+│       ├── completion.md
+│       ├── history.md
 │       └── local.md
 ├── prompt/
 │   └── starship.md
@@ -69,7 +75,8 @@ The available pre-release modules are:
 
 - shell.zsh
 - shell.zsh.autosuggestions, depending on shell.zsh
-- shell.zsh.local, depending on shell.zsh and macOS-only
+- shell.zsh.aliases, shell.zsh.completion, shell.zsh.history, and
+  shell.zsh.local, depending on shell.zsh and macOS-only
 - prompt.starship
 - vcs.git, standalone and macOS-only
 
