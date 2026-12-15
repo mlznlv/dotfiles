@@ -353,6 +353,21 @@ else
     fail "prerequisite executables and artifact content are never invoked"
 fi
 
+# Plain chezmoi pointed at the repository root must manage nothing. The control
+# source proves that the same command reports files when the guard is absent.
+PLAIN_SOURCE="${TEST_ROOT}/plain-source"
+mkdir -p "${PLAIN_SOURCE}/docs" "${TEST_ROOT}/plain-home"
+: > "${PLAIN_SOURCE}/README.md"
+: > "${PLAIN_SOURCE}/docs/page.md"
+list_plain_managed() {
+    "$CHEZMOI_REAL" --no-pager --no-tty --config /dev/null --config-format toml \
+        --refresh-externals=never --source "$1" --destination "${TEST_ROOT}/plain-home" managed
+}
+expect_exact "plain chezmoi manages files without the guard" 0 "$(printf '%s\n' README.md docs docs/page.md)" list_plain_managed "$PLAIN_SOURCE"
+cp "${PROJECT_ROOT}/.chezmoiignore" "${PLAIN_SOURCE}/.chezmoiignore"
+expect_exact "the guard hides every file from plain chezmoi" 0 "" list_plain_managed "$PLAIN_SOURCE"
+expect_exact "plain chezmoi manages nothing from the repository root" 0 "" list_plain_managed "$PROJECT_ROOT"
+
 if [ ! -e "${PROBE_LOG}" ]; then
     STATUS=0
     OUTPUT=

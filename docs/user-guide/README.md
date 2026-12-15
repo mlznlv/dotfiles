@@ -38,6 +38,16 @@ cd dotfiles
 There is no software installation or bootstrap command. Run the CLI directly
 from the repository root.
 
+Use `./bin/dotfiles apply`, not plain `chezmoi apply`. Do not use the repository
+root or `home/` as a chezmoi source directory. If chezmoi already uses this clone
+as its source, plain chezmoi commands manage no files.
+
+Earlier versions did not have this guard. If you ran plain `chezmoi apply` with
+one of them, repository files such as `bin`, `docs`, and `CLAUDE.md` can still be
+in your home directory. Nothing removes them automatically. Run `git ls-files` in
+the clone to see which paths to look for, and check each file before you delete
+it.
+
 ## Five-minute check
 
 Confirm the version and validate the catalog:
