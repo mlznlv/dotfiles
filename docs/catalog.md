@@ -123,7 +123,8 @@ not valid fields. Optional prerequisite and chezmoi arrays default to empty.
 Command names must match `^[A-Za-z0-9][A-Za-z0-9._+-]*$`; they contain no path
 separator and are located without running them. Application identifiers must
 match `^[A-Za-z0-9][A-Za-z0-9._-]*$` and are passed only to a generic platform
-presence check. Artifact locators have the form `<root>:<relative-path>`.
+presence check. On macOS, the identifier is the application folder name, such as
+`Ghostty.app` ([ADR 0019](adr/0019-define-macos-application-presence.md)). Artifact locators have the form `<root>:<relative-path>`.
 Schema 1 accepts the `share` root.
 [ADR 0008](adr/0008-define-portable-share-artifact-discovery.md) defines its
 deterministic lookup order: explicit local roots, valid `XDG_DATA_HOME` or a
@@ -168,8 +169,8 @@ home.chezmoi.sources = ["home/dot_config/starship.toml"]
 ~~~
 
 These arrays remain static catalog data. The prerequisite command observes
-selected command and artifact presence without changing the catalog or machine;
-application checks fail closed. No prerequisite is an ownership key, and no
+selected command, artifact, and macOS application presence without changing the
+catalog or machine. Application checks on Debian fail closed. No prerequisite is an ownership key, and no
 profile may declare prerequisites.
 
 ## Ownership validation

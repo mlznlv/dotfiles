@@ -1,0 +1,13 @@
+# Managed by dotfiles. Appearance only: no shell, command, or key binding.
+theme = dark:Catppuccin Mocha,light:Catppuccin Latte
+
+window-padding-x = 8
+window-padding-y = 6
+window-padding-balance = true
+
+# Shell integration shows a bar at the prompt. This is the cursor elsewhere.
+cursor-style = block
+cursor-style-blink = false
+
+# Optional user-owned file beside this one, for example for the font size.
+config-file = ?local.ghostty

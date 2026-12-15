@@ -15,7 +15,7 @@ outside the repository and managed home sources.
 .
 ├── .chezmoidata/
 │   ├── catalog.toml
-│   ├── modules/{cli,editor,shell,prompt,runtime,vcs}/
+│   ├── modules/{cli,editor,shell,prompt,runtime,terminal,vcs}/
 │   └── profiles/{shell,personal,development}/
 ├── .chezmoiignore
 ├── .github/
@@ -32,7 +32,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
-│   ├── modules/{cli,editor,shell/zsh,prompt,runtime,vcs}/
+│   ├── modules/{cli,editor,shell/zsh,prompt,runtime,terminal,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
 │   ├── architecture.md
@@ -42,7 +42,7 @@ outside the repository and managed home sources.
 ├── home/
 │   ├── .chezmoitemplates/
 │   │   └── zsh-quote-literal
-│   ├── dot_config/{git/dotfiles-baseline.inc,mise/conf.d/dotfiles.toml,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
+│   ├── dot_config/{ghostty/config.ghostty,git/dotfiles-baseline.inc,mise/conf.d/dotfiles.toml,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
 │   ├── dot_vimrc
 │   └── dot_zshrc.tmpl
 ├── lib/
@@ -240,7 +240,7 @@ It covers their exact activations and order under
 [ADR 0018](adr/0018-extend-the-zsh-activation-order.md), and proves that existing
 compositions keep their bytes.
 `tests/tool-modules.sh` is the self-contained suite for standalone modules with one
-static file, such as `editor.vim`.
+static file, such as `editor.vim` and `terminal.ghostty`.
 `tests/remote-host-contract.sh` is the self-contained suite for
 `scripts/check-remote-host-contract.sh`, which enforces
 [ADR 0016](adr/0016-define-remote-development-host-contract.md).
@@ -304,8 +304,8 @@ release, reporting, or active triage consumer.
 
 Phase 3 is split into focused increments. The following layout implements the
 accepted ADR-0010 shell sources, read-only rendering, selected-target planning,
-and safe apply. Application checks remain a later increment; flag-based and
-interactive local selection are implemented in Phase 4.
+and safe apply. Flag-based and interactive local selection are implemented in
+Phase 4, and macOS application checks in Phase 6.
 
 ~~~text
 .chezmoidata/
@@ -343,9 +343,9 @@ tests/
 └── render.sh
 ~~~
 
-`lib/prerequisite-check.sh` contains released, read-only command and artifact
-presence checks. Applications currently fail closed. It never runs a
-prerequisite or installer. `lib/render.sh` builds the closed temporary context
+`lib/prerequisite-check.sh` contains released, read-only command, artifact, and
+macOS application presence checks. Applications on Debian fail closed. It never
+runs a prerequisite or installer. `lib/render.sh` builds the closed temporary context
 and asks chezmoi to render only selected targets into an isolated non-home
 directory. `lib/plan.sh` validates HOME and selected target paths, revalidates
 the current artifact facts, captures scoped Chezmoi status privately, and

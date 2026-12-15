@@ -133,7 +133,7 @@ expected_with_terminal=$(printf '%s\n' \
 
 expect_exact "version is stable" 0 "dotfiles 0.1.0-dev" "$CLI" version
 expect_contains "help is available" 0 "Config set changes only private local selection state." "$CLI" help
-expect_exact "production catalog validates" 0 "catalog valid: 13 modules, 3 profiles" "$CLI" catalog validate
+expect_exact "production catalog validates" 0 "catalog valid: 14 modules, 3 profiles" "$CLI" catalog validate
 expect_contains "production module list exposes Zsh" 0 "shell.zsh" "$CLI" module list --platform macos
 expect_contains "production module list exposes Starship" 0 "prompt.starship" "$CLI" module list --platform debian
 expect_contains "production profile list exposes minimal shell" 0 "shell.minimal" "$CLI" profile list --platform debian
@@ -287,7 +287,7 @@ expect_contains "platform detection is shared with resolve" 5 "present: shell.al
 expect_contains "profile resolution includes dependency before dependent" 5 "missing: shell.beta command beta-tool" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" DOTFILES_SHARE_ROOTS="$EXPLICIT_ROOT" HOME="$CHECK_HOME" PATH="/usr/bin:/bin" "$CLI" prerequisite check --profile shell.check --platform debian
 expect_contains "add uses resolver selection" 5 "missing: shell.alpha command missing-tool" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" DOTFILES_SHARE_ROOTS="$EXPLICIT_ROOT" HOME="$CHECK_HOME" PATH="/usr/bin:/bin" "$CLI" prerequisite check --modules shell.empty --add shell.alpha --platform macos
 expect_contains "application checks fail before results" 4 "application example.app cannot be checked" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" "$CLI" prerequisite check --modules shell.alpha,shell.application --platform debian
-expect_exact "application failure prints no partial result" 4 "error: module shell.application application example.app cannot be checked: application prerequisite checking is not implemented" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" "$CLI" prerequisite check --modules shell.alpha,shell.application --platform debian
+expect_exact "application failure prints no partial result" 4 "error: module shell.application application example.app cannot be checked on debian" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" "$CLI" prerequisite check --modules shell.alpha,shell.application --platform debian
 expect_contains "invalid explicit roots fail closed" 3 "explicit artifact root DOTFILES_SHARE_ROOTS[1] is empty" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" DOTFILES_SHARE_ROOTS=":$EXPLICIT_ROOT" HOME="$CHECK_HOME" PATH="$CHECK_BIN:/usr/bin:/bin" "$CLI" prerequisite check --modules shell.alpha --platform debian
 expect_contains "unresolvable explicit roots fail closed" 3 "cannot be resolved" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" DOTFILES_SHARE_ROOTS="${TEST_ROOT}/absent" HOME="$CHECK_HOME" PATH="$CHECK_BIN:/usr/bin:/bin" "$CLI" prerequisite check --modules shell.alpha --platform debian
 expect_contains "invalid ambient roots are disclosed" 5 "ignored invalid artifact root XDG_DATA_DIRS[1]" env DOTFILES_SOURCE_DIR="$CHECK_FIXTURE" DOTFILES_CHEZMOI_BIN="$CHEZMOI_REAL" DOTFILES_SHARE_ROOTS="$EXPLICIT_ROOT" XDG_DATA_HOME="$XDG_HOME_ROOT" XDG_DATA_DIRS="relative:$XDG_DIR_ROOT" HOME="$CHECK_HOME" PATH="$CHECK_BIN:/usr/bin:/bin" "$CLI" prerequisite check --modules shell.alpha --platform debian

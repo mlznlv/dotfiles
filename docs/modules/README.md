@@ -57,6 +57,8 @@ Manifests are grouped by category.
 │   └── starship.toml
 ├── runtime/
 │   └── mise.toml
+├── terminal/
+│   └── ghostty.toml
 └── vcs/
     └── git.toml
 ~~~
@@ -83,6 +85,8 @@ docs/modules/
 │   └── starship.md
 ├── runtime/
 │   └── mise.md
+├── terminal/
+│   └── ghostty.md
 └── vcs/
     └── git.md
 ~~~
@@ -98,6 +102,7 @@ The available pre-release modules are:
 - editor.vim, standalone and macOS-only
 - prompt.starship
 - runtime.mise, standalone and macOS-only
+- terminal.ghostty, standalone and macOS-only
 - vcs.git, standalone and macOS-only
 
 Their metadata and dependencies are available for discovery and resolution.
@@ -155,8 +160,8 @@ installation. A selected module may verify that its tool already exists, but it
 never installs, updates, or removes that tool.
 
 Dependencies express configuration requirements only. `prompt.starship` does
-not depend on `shell.zsh`; future `terminal.ghostty` and `editor.vscode` modules
-must not select a shell, prompt, multiplexer, terminal, or editor implicitly.
+not depend on `shell.zsh`. `terminal.ghostty` selects no shell, prompt, or
+multiplexer, and a future `editor.vscode` module must not do so either.
 Platform-specific prerequisites and templates stay inside the selected module.
 
 Use a profile when the only purpose is to group selectable modules. Do not

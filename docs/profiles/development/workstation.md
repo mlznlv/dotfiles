@@ -94,5 +94,5 @@ removal exists.
 Exact profile data, resolution, macOS and Debian availability, missing-Git
 failure with zero mutation, exact plan targets, isolated apply, idempotency, and
 a real Git include with an alternate XDG directory are covered. Debian-family
-Linux is not supported by this profile. Ghostty, editor, and runtime
-configuration remain planned Phase 6 work.
+Linux is not supported by this profile. The profile does not request the released
+terminal, editor, runtime, and command-line modules. Add them explicitly.

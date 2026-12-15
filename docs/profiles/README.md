@@ -70,8 +70,8 @@ Importing or selecting a profile never applies system changes.
 
 The resolved set contains exactly the requested identifiers plus dependencies
 declared by those modules. For example, a profile may visibly request Zsh,
-autosuggestions, and Starship; Starship remains independent of Zsh, and a
-future Ghostty or VS Code module appears only when listed explicitly.
+autosuggestions, and Starship; Starship remains independent of Zsh, and the
+Ghostty module appears only when listed explicitly.
 
 ## Save and share
 

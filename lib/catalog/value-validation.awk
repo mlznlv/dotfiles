@@ -19,11 +19,13 @@ function validate_commands(value, label,    values, count, i) {
     validate_unique_values(value, label)
 }
 
-function validate_applications(value, label,    values, count, i) {
+function validate_applications(value, label, platform,    values, count, i) {
     count = split_list(value, values)
     for (i = 1; i <= count; i++) {
         if (values[i] !~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/) {
             fail(label " contains unsafe application identifier " values[i])
+        } else if (platform == "macos" && values[i] !~ /.[.]app$/) {
+            fail(label " contains application identifier without .app " values[i])
         }
     }
     validate_unique_values(value, label)

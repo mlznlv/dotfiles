@@ -52,10 +52,10 @@ function validate_catalog(    i, id, values, count, item, platform_values, platf
         validate_list(module_depends[id], "module " id " dependencies", 0)
         validate_list(module_conflicts[id], "module " id " conflicts", 0)
         validate_commands(module_macos_commands[id], "module " id " macos commands")
-        validate_applications(module_macos_applications[id], "module " id " macos applications")
+        validate_applications(module_macos_applications[id], "module " id " macos applications", "macos")
         validate_artifacts(module_macos_artifacts[id], "module " id " macos artifacts")
         validate_commands(module_debian_commands[id], "module " id " debian commands")
-        validate_applications(module_debian_applications[id], "module " id " debian applications")
+        validate_applications(module_debian_applications[id], "module " id " debian applications", "debian")
         validate_artifacts(module_debian_artifacts[id], "module " id " debian artifacts")
         validate_sources(module_sources[id], "module " id " chezmoi sources")
         if ((module_macos_commands[id] != "-" || module_macos_applications[id] != "-" || module_macos_artifacts[id] != "-") && !list_contains(module_platforms[id], "macos")) {

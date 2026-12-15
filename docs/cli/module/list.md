@@ -45,6 +45,7 @@ shell.zsh.completion    Zsh completion    Native completion menu and key binding
 shell.zsh.history    Zsh history    Large shared history without duplicates
 shell.zsh.local    Zsh local include    One user-owned file for private Zsh settings
 shell.zsh.syntax-highlighting    Zsh syntax highlighting    Colors for commands while you type them
+terminal.ghostty   Ghostty     Shared appearance for the Ghostty terminal
 vcs.git            Git         Git baseline for new repositories
 ~~~
 

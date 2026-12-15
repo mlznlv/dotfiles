@@ -35,7 +35,7 @@ prerequisite_check_command() {
         "$DOTFILES_EFFECTIVE_ADDITIONAL") || return $?
     # shellcheck source=../lib/prerequisite-check.sh
     source "$PREREQUISITE_PROGRAM"
-    prerequisite_check_records "$prerequisite_records"
+    prerequisite_check_records "$prerequisite_records" "$DOTFILES_SELECTION_PLATFORM"
 }
 
 configuration_command() {
