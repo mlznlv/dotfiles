@@ -26,8 +26,11 @@ entries without invoking it.
 
 Accepted ADR 0010 assigns this module only
 `home/dot_config/starship.toml`, rendered as `.config/starship.toml`. The
-initial configuration disables the extra blank prompt line and otherwise uses
-portable built-in modules. Starship remains selectable without Zsh and never
+configuration disables the extra blank prompt line and these context modules:
+`package`, `aws`, `gcloud`, `azure`, `kubernetes`, `openstack`,
+`docker_context`, `localip`, `nats`, `pulumi`, `terraform`, `netns`, `container`,
+and `singularity`. They add noise in most folders, and some show account or
+cluster names. All other modules keep the Starship defaults. Starship remains selectable without Zsh and never
 owns `.zshrc`.
 When both modules are in one resolved explicit composition, the Zsh-owned
 template emits exactly one static `starship init zsh` activation. The internal
@@ -35,7 +38,9 @@ renderer produces these targets only in isolated output.
 
 ## Options
 
-There are no module options or local defaults.
+There are no module options. To use another configuration on one machine, export
+`STARSHIP_CONFIG` with the path of your own file. With Zsh, you can do this in the
+file of [`shell.zsh.local`](../shell/zsh/local.md).
 
 ## Plan, apply, verification, and recovery
 

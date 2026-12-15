@@ -174,7 +174,8 @@ maintainability.sh
 render.sh
 plan.sh
 apply.sh
-zsh-modules.sh'
+zsh-modules.sh
+tool-modules.sh'
     actual=$(sed -n 's#^bash "${PROJECT_ROOT}/tests/\([^"/]*\.sh\)"$#\1#p' "$check_script")
     if [ "$actual" != "$expected" ] || grep -Eq '\$\{PROJECT_ROOT\}/tests/(config-state|config-inspection|config-interactive|config-consumption|apply)/' "$check_script"; then
         printf 'error: stable test execution manifest is invalid: scripts/check.sh\n' >&2

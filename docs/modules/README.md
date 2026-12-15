@@ -51,6 +51,8 @@ Manifests are grouped by category.
 ├── cli/
 │   ├── fzf.toml
 │   └── zoxide.toml
+├── editor/
+│   └── vim.toml
 ├── prompt/
 │   └── starship.toml
 ├── runtime/
@@ -75,6 +77,8 @@ docs/modules/
 ├── cli/
 │   ├── fzf.md
 │   └── zoxide.md
+├── editor/
+│   └── vim.md
 ├── prompt/
 │   └── starship.md
 ├── runtime/
@@ -91,6 +95,7 @@ The available pre-release modules are:
   shell.zsh.local, and shell.zsh.syntax-highlighting, depending on shell.zsh and
   macOS-only
 - cli.fzf and cli.zoxide, depending on shell.zsh and macOS-only
+- editor.vim, standalone and macOS-only
 - prompt.starship
 - runtime.mise, standalone and macOS-only
 - vcs.git, standalone and macOS-only
