@@ -134,6 +134,11 @@ validation, resolved-path containment, metadata-only checks, and private
 disclosure without provider inference. `dotfiles prerequisite check` implements
 command and artifact presence checks for a selected resolved composition.
 
+Planning accepts an artifact only for the module and locator pairs that
+[ADR 0018](adr/0018-extend-the-zsh-activation-order.md) lists, because the resolved
+path enters the render context. A module with any other artifact passes
+`prerequisite check`, but its plan stops with status `3`.
+
 All forms reject whitespace, arguments, shell metacharacters, URLs, hooks,
 executable payloads, package-manager instructions, provider data, and
 credentials. Artifact relative paths additionally reject absolute paths, empty,

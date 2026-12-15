@@ -21,7 +21,8 @@ List required module identifiers, conflicts, and the exclusive group, if any.
 
 List static platform command, application, or artifact identifiers. Confirm
 that no value contains executable or installation instructions and that
-artifact locators use only accepted roots and safe relative paths.
+artifact locators use only accepted roots and safe relative paths. A new artifact
+also needs an entry in the fixed list of ADR 0018.
 
 ## Managed home state
 

@@ -31,7 +31,8 @@ without invocation. Application prerequisites on Debian fail closed. Missing pre
 the module, kind, and identifier and must be provided outside this project.
 
 The command freshly rebuilds the selected-source render context and rendered
-targets. Autosuggestions revalidates its canonical contained artifact
+targets. Autosuggestions and syntax highlighting revalidate their canonical
+contained artifacts
 immediately before comparison and requires the same candidate used by that
 render. No context, rendered output, comparison result, cache, state, or plan is
 retained.

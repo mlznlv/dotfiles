@@ -123,6 +123,7 @@ dotfiles_render_selection_internal() (
     local local_artifact_total=0
     local local_artifact_listed=0
     local local_artifact_count
+    local local_fact_module local_fact_locator local_fact_path
     local local_index
     local local_source_file
     local local_target_file
@@ -307,10 +308,10 @@ dotfiles_render_selection_internal() (
     # reach the context.
     while IFS=$'\t' read -r local_a local_b local_c; do
         local_artifact_count=0
-        while IFS=$'\t' read -r local_kind local_extra local_source_file; do
-            [ "$local_kind" = "$local_a" ] && [ "$local_extra" = "$local_b" ] || continue
+        while IFS=$'\t' read -r local_fact_module local_fact_locator local_fact_path; do
+            [ "$local_fact_module" = "$local_a" ] && [ "$local_fact_locator" = "$local_b" ] || continue
             local_artifact_count=$((local_artifact_count + 1))
-            local_artifact_context="${local_artifact_context}${local_c} = $(dotfiles_render_toml_string "$local_source_file")"$'\n'
+            local_artifact_context="${local_artifact_context}${local_c} = $(dotfiles_render_toml_string "$local_fact_path")"$'\n'
         done <<< "$local_artifact_facts"
         if dotfiles_render_has_value "$local_a" "${local_resolved_modules[@]}" && [ "$local_artifact_count" -ne 1 ]; then
             printf 'error: module %s requires one canonical artifact fact\n' "$local_a" >&2
