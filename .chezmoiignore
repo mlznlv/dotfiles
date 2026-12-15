@@ -1,0 +1,4 @@
+# The managed-home source root is home/, which the dotfiles CLI passes to chezmoi.
+# Plain chezmoi pointed at the repository root must manage nothing, so that it
+# cannot copy repository files such as bin/ and docs/ into a home directory.
+**

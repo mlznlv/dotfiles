@@ -17,6 +17,7 @@ outside the repository and managed home sources.
 │   ├── catalog.toml
 │   ├── modules/{shell,prompt,vcs}/
 │   └── profiles/{shell,personal,development}/
+├── .chezmoiignore
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── workflows/
@@ -349,7 +350,9 @@ apply also compares the exact state identity, bytes, and effective selection
 across its two independently loaded passes.
 No Homebrew, mise, package-manager, or application-provider adapter is planned.
 
-`home/` is the chezmoi source root. `shell.zsh` alone owns
+`home/` is the chezmoi source root. The CLI passes it to chezmoi explicitly. The
+root `.chezmoiignore` excludes every path, so plain chezmoi pointed at the
+repository root manages nothing. `shell.zsh` alone owns
 `home/dot_zshrc.tmpl`; autosuggestions and Starship own their distinct tool
 configuration sources. Schema-1 module data selects paths below `home/`, but
 contains no file bodies or executable selection logic. Chezmoi remains

@@ -38,6 +38,10 @@ cd dotfiles
 There is no software installation or bootstrap command. Run the CLI directly
 from the repository root.
 
+Use `./bin/dotfiles apply`, not plain `chezmoi apply`. The repository root is not
+a chezmoi home source. If chezmoi uses this clone as its source directory, plain
+chezmoi commands manage no files.
+
 ## Five-minute check
 
 Confirm the version and validate the catalog:
