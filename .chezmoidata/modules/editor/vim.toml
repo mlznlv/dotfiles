@@ -1,0 +1,12 @@
+[dotfiles.modules."editor.vim"]
+schema = 1
+id = "editor.vim"
+name = "Vim"
+summary = "Small Vim defaults for quick edits"
+docs = "docs/modules/editor/vim.md"
+platforms = ["macos"]
+depends = []
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["vim"]
+home.chezmoi.sources = ["home/dot_vimrc"]

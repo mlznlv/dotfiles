@@ -88,6 +88,7 @@ MACOS_INVENTORY='Available profiles for macos:
 Available modules for macos:
   cli.fzf
   cli.zoxide
+  editor.vim
   prompt.starship
   runtime.mise
   shell.zsh

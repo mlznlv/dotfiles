@@ -15,7 +15,7 @@ outside the repository and managed home sources.
 .
 ├── .chezmoidata/
 │   ├── catalog.toml
-│   ├── modules/{cli,shell,prompt,runtime,vcs}/
+│   ├── modules/{cli,editor,shell,prompt,runtime,vcs}/
 │   └── profiles/{shell,personal,development}/
 ├── .chezmoiignore
 ├── .github/
@@ -32,7 +32,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
-│   ├── modules/{cli,shell/zsh,prompt,runtime,vcs}/
+│   ├── modules/{cli,editor,shell/zsh,prompt,runtime,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
 │   ├── architecture.md
@@ -43,6 +43,7 @@ outside the repository and managed home sources.
 │   ├── .chezmoitemplates/
 │   │   └── zsh-quote-literal
 │   ├── dot_config/{git/dotfiles-baseline.inc,mise/conf.d/dotfiles.toml,starship.toml,zsh/{aliases,autosuggestions,completion,history}.zsh}
+│   ├── dot_vimrc
 │   └── dot_zshrc.tmpl
 ├── lib/
 │   ├── catalog-records.tmpl
@@ -238,6 +239,8 @@ import.
 It covers their exact activations and order under
 [ADR 0018](adr/0018-extend-the-zsh-activation-order.md), and proves that existing
 compositions keep their bytes.
+`tests/tool-modules.sh` is the self-contained suite for standalone modules with one
+static file, such as `editor.vim`.
 `tests/remote-host-contract.sh` is the self-contained suite for
 `scripts/check-remote-host-contract.sh`, which enforces
 [ADR 0016](adr/0016-define-remote-development-host-contract.md).

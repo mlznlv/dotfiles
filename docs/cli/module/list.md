@@ -35,6 +35,7 @@ identifier order. `--platform macos` and `--all` print every module:
 ~~~text
 cli.fzf            fzf         Fuzzy search keys and completion for Zsh
 cli.zoxide         zoxide      Directory jumps by frequency for Zsh
+editor.vim         Vim         Small Vim defaults for quick edits
 prompt.starship    Starship    Cross-shell prompt renderer
 runtime.mise       mise        Version files of existing projects without automatic installs
 shell.zsh          Zsh         Interactive Zsh shell experience

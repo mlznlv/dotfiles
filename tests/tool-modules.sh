@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+
+# Standalone tool modules with one static file each: exact target, missing tool,
+# replaced user file, idempotency, and a load check with the real tool.
+set -u
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+PROJECT_ROOT=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd -P)
+TEST_PARENT=$(CDPATH= cd -- "${TMPDIR:-/tmp}" && pwd -P) || exit 1
+TEST_ROOT=$(mktemp -d "${TEST_PARENT%/}/dotfiles-tool-module-tests.XXXXXX") || exit 1
+trap 'rm -rf -- "$TEST_ROOT"' EXIT
+
+CLI="${PROJECT_ROOT}/bin/dotfiles"
+PROBE_BIN="${TEST_ROOT}/probe-bin"
+PROBE_LOG="${TEST_ROOT}/probe.log"
+REAL_CHEZMOI=$(command -v chezmoi) || exit 1
+REAL_VIM=$(command -v vim || true)
+SYSTEM_BIN="${TEST_ROOT}/system-bin"
+mkdir -p "$PROBE_BIN" "$SYSTEM_BIN" "${TEST_ROOT}/tmp"
+: > "$PROBE_LOG"
+# A private tool path without Vim, so that a missing command can be tested on
+# systems that ship it.
+for directory in /usr/bin /bin; do
+    for tool in "$directory"/*; do
+        case "${tool##*/}" in vi|vim|vimdiff|view|ex|rvim|rview) continue ;; esac
+        [ -e "${SYSTEM_BIN}/${tool##*/}" ] || ln -s "$tool" "${SYSTEM_BIN}/${tool##*/}"
+    done
+done
+printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$0" >> "$PROBE_LOG"' 'exit 97' > "$PROBE_BIN/vim"
+chmod +x "$PROBE_BIN/vim"
+export PROBE_LOG
+export DOTFILES_CHEZMOI_BIN=$REAL_CHEZMOI
+export PATH="${PROBE_BIN}:${SYSTEM_BIN}"
+export TMPDIR="${TEST_ROOT}/tmp"
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_DATA_DIRS DOTFILES_SHARE_ROOTS
+
+checks=0
+failures=0
+STATUS=0
+OUTPUT=
+CASE_HOME=
+pass() { checks=$((checks + 1)); }
+fail() {
+    checks=$((checks + 1))
+    failures=$((failures + 1))
+    printf 'FAIL: %s\n  status=%s output=%s\n' "$1" "$STATUS" "$OUTPUT" >&2
+}
+check_status() { if [ "$STATUS" -eq "$2" ]; then pass; else fail "$1 (expected $2)"; fi; }
+check_equal() { if [ "$2" = "$3" ]; then pass; else fail "$1: [$2] != [$3]"; fi; }
+check_contains() { case "$OUTPUT" in *"$2"*) pass ;; *) fail "$1" ;; esac; }
+new_case() { CASE_HOME="${TEST_ROOT}/homes/$1"; mkdir -p "$CASE_HOME"; }
+run_cli() {
+    OUTPUT=$(HOME="$CASE_HOME" "$CLI" "$@" 2>&1)
+    STATUS=$?
+}
+home_files() { (CDPATH= cd -- "$CASE_HOME" && find . -type f | LC_ALL=C sort | tr '\n' ' '); }
+
+# check_module <module> <target> <source> <missing message>
+check_module() {
+    local module=$1 target=$2 source=$3 missing=$4
+    new_case "${module}-fresh"
+    run_cli resolve --modules "$module" --platform macos
+    check_equal "$module is standalone" "$OUTPUT" "$module"
+    run_cli resolve --modules "$module" --platform debian
+    check_status "$module rejects Debian" 3
+    run_cli plan --modules "$module" --platform macos
+    check_contains "$module plans its file" "create ${module} chezmoi:target:${target}"
+    check_contains "$module plans one change" 'Plan: 1 configuration change for macos'
+    run_cli apply --modules "$module" --platform macos --yes
+    check_status "$module applies" 0
+    check_equal "$module creates only its file" "$(home_files)" "./${target} "
+    if cmp -s "${PROJECT_ROOT}/${source}" "${CASE_HOME}/${target}"; then pass; else fail "$module file matches its source"; fi
+    run_cli apply --modules "$module" --platform macos --yes
+    check_equal "$module converges" "$OUTPUT" 'No changes.'
+    printf 'user content\n' > "${CASE_HOME}/${target}"
+    run_cli plan --modules "$module" --platform macos
+    check_contains "$module plans to update a user file" "update ${module} chezmoi:target:${target}"
+    new_case "${module}-missing"
+    hide_tool "$module"
+    run_cli apply --modules "$module" --platform macos --yes
+    show_tool "$module"
+    check_status "$module without its tool stops before any change" 5
+    check_contains "$module names the missing tool" "$missing"
+    check_equal "$module without its tool creates nothing" "$(home_files)" ''
+}
+hide_tool() { case "$1" in editor.vim) mv "$PROBE_BIN/vim" "$PROBE_BIN/vim.hidden" ;; esac; }
+show_tool() { case "$1" in editor.vim) mv "$PROBE_BIN/vim.hidden" "$PROBE_BIN/vim" ;; esac; }
+
+check_module editor.vim .vimrc home/dot_vimrc 'module editor.vim requires command vim on macos'
+check_equal 'no tool ran' "$(cat "$PROBE_LOG")" ''
+
+# A real Vim loads the file without an error. The maps need the fzf commands.
+if [ -n "$REAL_VIM" ] && "$REAL_VIM" --version | grep -F '+eval' >/dev/null; then
+    run_vim() {
+        OUTPUT=$(HOME="$CASE_HOME" COLORTERM="$1" TERM=xterm "$REAL_VIM" -Nu "${PROJECT_ROOT}/home/dot_vimrc" \
+            -i NONE -n -es --cmd "$2" -c 'doautocmd VimEnter' \
+            -c 'call writefile([&number . &smartcase . &laststatus . &termguicolors, maparg(" f", "n"), v:errmsg], $HOME . "/state")' \
+            -c 'qall!' 2>&1 < /dev/null)
+        STATUS=$?
+        OUTPUT=$(cat "$CASE_HOME/state" 2>/dev/null)
+    }
+    new_case vim-runtime
+    run_vim '' ''
+    check_equal 'Vim loads the defaults without fzf' "$OUTPUT" $'1120'
+    run_vim truecolor 'command Files echo'
+    check_equal 'Vim maps fzf and uses 24-bit colors' "$OUTPUT" $'1121\n:Files<CR>'
+else
+    printf 'note: Vim with +eval is not installed; the load checks did not run\n'
+fi
+
+if [ "$failures" -ne 0 ]; then
+    printf '%s of %s tool module checks failed\n' "$failures" "$checks" >&2
+    exit 1
+fi
+printf '%s tool module checks passed\n' "$checks"
