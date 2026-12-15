@@ -26,8 +26,8 @@ loaded from or written to selection state.
 ## Behavior
 
 Planning validates the complete catalog and selected prerequisites before
-comparison. Command and artifact prerequisites are checked without invocation;
-application prerequisites continue to fail closed. Missing prerequisites name
+comparison. Command, artifact, and macOS application prerequisites are checked
+without invocation. Application prerequisites on Debian fail closed. Missing prerequisites name
 the module, kind, and identifier and must be provided outside this project.
 
 The command freshly rebuilds the selected-source render context and rendered

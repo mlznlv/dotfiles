@@ -40,7 +40,8 @@ present: shell.zsh command zsh
 missing: prompt.starship command starship — provide it outside this project
 ~~~
 
-Artifact results are preceded by an ordered `roots:` line. Explicit roots from
+Artifact and application results are preceded by an ordered `roots:` line. For
+artifacts, explicit roots from
 `DOTFILES_SHARE_ROOTS` precede XDG, validated `$HOME/.local/share`, and generic
 system roots. Invalid explicit roots fail the check; invalid ambient roots are
 reported and ignored. Paths at or below HOME are printed with `$HOME`.

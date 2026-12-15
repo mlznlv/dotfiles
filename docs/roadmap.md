@@ -277,7 +277,8 @@ own ownership and precedence rules.
 **Status:** In progress. [ADR 0015](adr/0015-define-macos-workstation-profiles.md)
 defines the first slice, and issue #50 delivered it: the macOS profiles
 `personal.workstation` and `development.workstation` and the standalone macOS
-module `vcs.git`. The rest of this phase remains planned.
+module `vcs.git`. Later increments added modules for Zsh, command-line tools, mise,
+Vim, and Ghostty.
 
 **Objective:** support the personal MacBook Air and developer Mac Pro roles
 through explicit profiles.
@@ -290,12 +291,18 @@ through explicit profiles.
   sets the default branch for new repositories. The user or provisioning adds
   the Git include; Dotfiles changes no global Git file.
 
-**Remaining planned scope:** curated configuration for CLI utilities, editors,
-terminals such as Ghostty and tmux, and runtimes; any shared setting needs its
-own use case and fixture. It also covers Zsh history, completion, aliases, syntax
-highlighting, and one user-owned include. [ADR 0018](adr/0018-extend-the-zsh-activation-order.md)
-defines their activation order. Broader role-specific documentation and platform
-tests follow the same rule.
+**Delivered module increments:**
+
+- Zsh history, completion, aliases, syntax highlighting, and one user-owned
+  include, in the activation order of
+  [ADR 0018](adr/0018-extend-the-zsh-activation-order.md).
+- `cli.fzf`, `cli.zoxide`, and `runtime.mise`.
+- `editor.vim` and `terminal.ghostty`, with macOS application checks under
+  [ADR 0019](adr/0019-define-macos-application-presence.md).
+
+**Remaining planned scope:** tmux and any further CLI, editor, or terminal
+configuration; any shared setting needs its own use case and fixture. Broader
+role-specific documentation and platform tests follow the same rule.
 
 **Deliverables:**
 

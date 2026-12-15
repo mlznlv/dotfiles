@@ -19,7 +19,8 @@ software.
 ## Decision
 
 On `macos`, an application identifier is the name of the application folder,
-including `.app`. An example is `Ghostty.app`. The schema-1 identifier rules stay
+including `.app`. An example is `Ghostty.app`. Catalog validation rejects a macOS
+identifier without `.app` with status `3`. The other schema-1 identifier rules stay
 unchanged, so a name with a space is not supported.
 
 The checker looks in two fixed folders, in this order:
@@ -36,9 +37,8 @@ The checker reads metadata only. It never opens the file, starts the application
 asks Spotlight or Launch Services, or reports the version. The output names the
 searched folders and abbreviates the home directory as `$HOME`.
 
-An identifier without `.app` on `macos`, and every application identifier on
-`debian`, still stops the complete check with status `4` before any result.
-A missing application behaves like a missing command: status `5`, the module and
+Every application identifier on `debian` still stops the complete check with
+status `4` before any result. A missing application behaves like a missing command: status `5`, the module and
 identifier in the message, and no plan or change.
 
 ## Consequences
@@ -50,6 +50,8 @@ identifier in the message, and no plan or change.
   as missing.
 - A different application with the same folder name is reported as present. The
   check proves presence, not identity.
+- `Visual Studio Code.app` contains spaces. A future `editor.vscode` module must
+  declare the `code` command instead, or needs a new decision.
 - Debian needs its own decision before a module can declare an application there.
 
 ## Alternatives considered

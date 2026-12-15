@@ -9,8 +9,9 @@
 ## Purpose and result
 
 `terminal.ghostty` gives the Ghostty terminal the same appearance on every Mac: a
-Catppuccin theme that follows the light or dark mode of the system, the JetBrains
-Mono font, balanced padding, and a steady block cursor.
+Catppuccin theme that follows the light or dark mode of the system, balanced
+padding, and a steady block cursor outside the shell prompt. The font stays the
+Ghostty default, JetBrains Mono, which the application includes.
 
 ## Dependencies and conflicts
 
@@ -41,7 +42,9 @@ error.
 ## Plan, apply, verification, and recovery
 
 Apply replaces an existing `config.ghostty` and keeps no backup. Move the settings
-that you want to keep to `local.ghostty` first.
+that you want to keep to `local.ghostty` first. Ghostty also still reads the older
+file name `~/.config/ghostty/config`, before the managed file. Move its settings
+too, and then remove it.
 
 ~~~console
 ./bin/dotfiles prerequisite check --modules terminal.ghostty --platform macos
@@ -56,7 +59,8 @@ file in place.
 
 Ghostty also reads
 `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` on macOS. If
-a managed setting has no effect, look for the same setting there.
+a managed setting has no effect, look for the same setting there and in
+`~/.config/ghostty/config`.
 
 ## Platform, security, and privacy notes
 
@@ -66,4 +70,6 @@ variable, or key binding, and contains no private data.
 ## Tests and known limitations
 
 Resolution, the standalone target, a present and a missing application, an
-existing file, and idempotency are covered with a placeholder application.
+existing file, and idempotency are covered with a placeholder application. Where
+Ghostty is installed, the tests validate the file with it, and skip the case of a
+missing application.

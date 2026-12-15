@@ -360,11 +360,8 @@ dotfiles_plan_selection_internal() {
             done <<< "${PREREQUISITE_MISSING_FACTS:-}"
             printf 'Provide the missing prerequisites outside this project, then run dotfiles %s again.\n' "$local_rerun_command" >&2
         elif [ "$local_status" -eq 4 ]; then
-            while IFS=$'\t' read -r local_module local_kind local_identifier local_extra; do
-                [ "$local_kind" = application ] || continue
-                printf 'error: module %s application %s cannot be checked on %s\n' "$local_module" "$local_identifier" "$local_platform" >&2
-                break
-            done <<< "$local_prerequisite_records"
+            # The checker names the module and the reason, and prints no path here.
+            grep '^error: ' "$DOTFILES_PLAN_ERROR_LOG" >&2
         else
             printf 'error: selected prerequisite data or local artifact roots are invalid\n' >&2
         fi

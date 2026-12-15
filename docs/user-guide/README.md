@@ -147,8 +147,7 @@ $ ./bin/dotfiles resolve \
     --platform macos
 ~~~
 
-The shell examples in this section are runnable. `terminal.ghostty` remains
-unreleased, so the optional-addition example is illustrative only.
+The examples in this section are runnable. `terminal.ghostty` supports only macOS.
 
 ## Preview another platform
 

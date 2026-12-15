@@ -1,14 +1,11 @@
 # Managed by dotfiles. Appearance only: no shell, command, or key binding.
 theme = dark:Catppuccin Mocha,light:Catppuccin Latte
 
-# Ghostty includes this font. Naming it keeps the result the same everywhere.
-font-family = JetBrains Mono
-
 window-padding-x = 8
 window-padding-y = 6
 window-padding-balance = true
 
-# Shell integration can still change the cursor at the prompt.
+# Shell integration shows a bar at the prompt. This is the cursor elsewhere.
 cursor-style = block
 cursor-style-blink = false
 

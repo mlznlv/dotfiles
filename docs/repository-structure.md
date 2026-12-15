@@ -304,8 +304,8 @@ release, reporting, or active triage consumer.
 
 Phase 3 is split into focused increments. The following layout implements the
 accepted ADR-0010 shell sources, read-only rendering, selected-target planning,
-and safe apply. Application checks remain a later increment; flag-based and
-interactive local selection are implemented in Phase 4.
+and safe apply. Flag-based and interactive local selection are implemented in
+Phase 4, and macOS application checks in Phase 6.
 
 ~~~text
 .chezmoidata/
@@ -343,9 +343,9 @@ tests/
 └── render.sh
 ~~~
 
-`lib/prerequisite-check.sh` contains released, read-only command and artifact
-presence checks. Applications currently fail closed. It never runs a
-prerequisite or installer. `lib/render.sh` builds the closed temporary context
+`lib/prerequisite-check.sh` contains released, read-only command, artifact, and
+macOS application presence checks. Applications on Debian fail closed. It never
+runs a prerequisite or installer. `lib/render.sh` builds the closed temporary context
 and asks chezmoi to render only selected targets into an isolated non-home
 directory. `lib/plan.sh` validates HOME and selected target paths, revalidates
 the current artifact fact, captures scoped Chezmoi status privately, and

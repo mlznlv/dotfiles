@@ -52,7 +52,7 @@ Discovery and resolution are available:
 ~~~
 
 Command and artifact prerequisite checks, read-only planning, and selected
-apply are available. Application checks remain unavailable.
+apply are available. The profile declares no application.
 
 The internal ADR-0010 renderer selects exactly
 `.zshrc`, `.config/zsh/autosuggestions.zsh`, and `.config/starship.toml`.
@@ -86,4 +86,4 @@ provider/prerequisite non-invocation, isolated presence fixtures, and
 macOS/Ubuntu CI cover the profile. The complete target and activation matrix,
 create/update/no-change plans, PTY confirmation, selected mutation, failure
 reporting, privacy, cleanup, and idempotency are tested on both platform inputs.
-Application checks, saving, and generalized recovery remain deferred.
+Generalized recovery remains deferred.

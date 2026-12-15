@@ -159,8 +159,8 @@ installation. A selected module may verify that its tool already exists, but it
 never installs, updates, or removes that tool.
 
 Dependencies express configuration requirements only. `prompt.starship` does
-not depend on `shell.zsh`; future `terminal.ghostty` and `editor.vscode` modules
-must not select a shell, prompt, multiplexer, terminal, or editor implicitly.
+not depend on `shell.zsh`. `terminal.ghostty` selects no shell, prompt, or
+multiplexer, and a future `editor.vscode` module must not do so either.
 Platform-specific prerequisites and templates stay inside the selected module.
 
 Use a profile when the only purpose is to group selectable modules. Do not

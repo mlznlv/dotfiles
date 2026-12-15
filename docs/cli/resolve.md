@@ -51,8 +51,7 @@ Add a module to a profile:
     --platform macos
 ~~~
 
-The shell identifiers are released. `terminal.ghostty` remains a planned
-example and is not available.
+`terminal.ghostty` supports only macOS.
 
 Use previously saved intent:
 

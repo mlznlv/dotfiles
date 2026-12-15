@@ -4,13 +4,16 @@
 
 prerequisite_sanitize_path() {
     local_path=$1
-    case ${HOME:-} in
+    local local_home=${HOME:-}
+    # A trailing slash in HOME must not keep the prefix from matching.
+    while case "$local_home" in ?*/) true ;; *) false ;; esac; do local_home=${local_home%/}; done
+    case "$local_home" in
         /*)
             case "$local_path" in
-                "$HOME") printf '$HOME\n' ;;
-                "$HOME"/*) printf '$HOME/%s\n' "${local_path#"$HOME"/}" ;;
+                "$local_home") printf '$HOME\n' ;;
+                "$local_home"/*) printf '$HOME/%s\n' "${local_path#"$local_home"/}" ;;
                 *)
-                    if command -v realpath >/dev/null 2>&1 && local_home_resolved=$(realpath "$HOME" 2>/dev/null) && local_path_resolved=$(realpath "$local_path" 2>/dev/null); then
+                    if command -v realpath >/dev/null 2>&1 && local_home_resolved=$(realpath "$local_home" 2>/dev/null) && local_path_resolved=$(realpath "$local_path" 2>/dev/null); then
                         case "$local_path_resolved" in
                             "$local_home_resolved") printf '$HOME\n' ;;
                             "$local_home_resolved"/*) printf '$HOME/%s\n' "${local_path_resolved#"$local_home_resolved"/}" ;;
@@ -213,17 +216,9 @@ prerequisite_check_records() {
     while IFS=$'\t' read -r local_module local_kind local_identifier; do
         [ -n "$local_module" ] || continue
         [ "$local_kind" = application ] || continue
-        case "${local_check_platform}:${local_identifier}" in
-            macos:?*.app) ;;
-            macos:*)
-                printf 'error: module %s application %s cannot be checked on macos: the identifier must end in .app\n' "$local_module" "$local_identifier" >&2
-                return 4
-                ;;
-            *)
-                printf 'error: module %s application %s cannot be checked on %s\n' "$local_module" "$local_identifier" "${local_check_platform:-an unknown platform}" >&2
-                return 4
-                ;;
-        esac
+        [ "$local_check_platform" != macos ] || continue
+        printf 'error: module %s application %s cannot be checked on %s\n' "$local_module" "$local_identifier" "${local_check_platform:-an unknown platform}" >&2
+        return 4
     done <<< "$local_records"
     if [ -z "$local_records" ]; then
         printf 'No prerequisites declared.\n'

@@ -21,6 +21,8 @@ mkdir -p "$PROBE_BIN" "$SYSTEM_BIN" "${TEST_ROOT}/tmp"
 : > "$PROBE_LOG"
 # A private tool path without Vim, so that a missing command can be tested on
 # systems that ship it.
+printf '%s\n' '#!/bin/sh' 'exit 97' > "$PROBE_BIN/zsh"
+chmod +x "$PROBE_BIN/zsh"
 for directory in /usr/bin /bin; do
     for tool in "$directory"/*; do
         case "${tool##*/}" in vi|vim|vimdiff|view|ex|rvim|rview) continue ;; esac
@@ -124,11 +126,48 @@ check_status 'an unreadable Info.plist still proves presence' 0
 check_contains 'a present application is named' 'present: shell.application application example.app'
 check_application debian
 check_status 'Debian cannot check applications' 4
-sed -i.bak 's/macos.applications = \["example.app"\]/macos.applications = ["com.example.app2"]/' "${FIXTURE}/.chezmoidata/modules/shell/application.toml"
-rm -f "${FIXTURE}/.chezmoidata/modules/shell/application.toml.bak"
+CASE_HOME="${CASE_HOME}/"
+rm -rf "${CASE_HOME}Applications"
 check_application macos
-check_status 'an identifier without .app cannot be checked' 4
-check_equal 'the rule is named before any result' "$OUTPUT" 'error: module shell.application application com.example.app2 cannot be checked on macos: the identifier must end in .app'
+check_contains 'a trailing slash in HOME does not reveal the path' 'user=$HOME/Applications;system=/Applications;'
+CASE_HOME=${CASE_HOME%/}
+run_cli_from "$FIXTURE" plan --modules shell.application --platform debian
+check_status 'a plan on Debian stops' 4
+check_contains 'a plan repeats the reason of the checker' 'error: module shell.application application example.app cannot be checked on debian'
+
+# An application in the system folder is found too. Any installed one will do.
+system_application=
+for directory in /Applications/*.app; do
+    case "${directory##*/}" in *[!A-Za-z0-9._-]*) continue ;; esac
+    [ -f "${directory}/Contents/Info.plist" ] || continue
+    system_application=${directory##*/}
+    break
+done
+application_manifest="${FIXTURE}/.chezmoidata/modules/shell/application.toml"
+set_application() {
+    awk -v value="$1" '/^prerequisites.macos.applications/ { print "prerequisites.macos.applications = [\"" value "\"]"; next } { print }' \
+        "$application_manifest" > "${application_manifest}.new" && mv "${application_manifest}.new" "$application_manifest"
+}
+if [ -n "$system_application" ]; then
+    set_application "$system_application"
+    check_application macos
+    check_status 'an application in the system folder is found' 0
+else
+    printf 'note: /Applications has no usable application; the system folder check did not run\n'
+fi
+set_application com.example.tool
+run_cli_from "$FIXTURE" catalog validate
+check_status 'a macOS identifier without .app is invalid catalog data' 3
+check_contains 'the invalid identifier is named' 'module shell.application macos applications contains application identifier without .app com.example.tool'
+
+# An application and an artifact together pass the recheck before comparison.
+new_case application-and-artifact
+prepare_home terminal.ghostty
+mkdir -p "${CASE_HOME}/.local/share/zsh-autosuggestions"
+: > "${CASE_HOME}/.local/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+run_cli apply --modules shell.zsh.autosuggestions,terminal.ghostty --platform macos --yes
+check_status 'an application and an artifact apply together' 0
+check_contains 'both modules are applied' 'Apply complete: 3 completed, 0 failed, 0 unattempted'
 check_equal 'no tool ran' "$(cat "$PROBE_LOG")" ''
 
 # A real Vim loads the file without an error. The maps need the fzf commands.
@@ -148,6 +187,21 @@ if [ -n "$REAL_VIM" ] && "$REAL_VIM" --version | grep -F '+eval' >/dev/null; the
     check_equal 'Vim maps fzf and uses 24-bit colors' "$OUTPUT" $'1121001\n:Files<CR>'
 else
     printf 'note: Vim with +eval is not installed; the load checks did not run\n'
+fi
+
+# A real Ghostty accepts the file. It writes over shared output, so it gets its own.
+REAL_GHOSTTY=/Applications/Ghostty.app/Contents/MacOS/ghostty
+if [ -x "$REAL_GHOSTTY" ]; then
+    new_case ghostty-runtime
+    mkdir -p "$CASE_HOME/.config/ghostty"
+    cp "${PROJECT_ROOT}/home/dot_config/ghostty/config.ghostty" "$CASE_HOME/.config/ghostty/config.ghostty"
+    env -i HOME="$CASE_HOME" PATH=/usr/bin:/bin "$REAL_GHOSTTY" +validate-config > "$CASE_HOME/messages" 2>&1
+    STATUS=$?
+    OUTPUT=$(cat "$CASE_HOME/messages")
+    check_status 'Ghostty accepts the configuration' 0
+    check_equal 'Ghostty reports no message' "$OUTPUT" ''
+else
+    printf 'note: Ghostty is not installed; its configuration was not validated\n'
 fi
 
 # A real Starship accepts every module name in the managed prompt configuration.
