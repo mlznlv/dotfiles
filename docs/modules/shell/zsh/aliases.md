@@ -44,10 +44,19 @@ them.
 
 ## Options
 
-There are no module options. To change a setting on one machine, select
-[`shell.zsh.local`](local.md) and set it in your own file, which Zsh reads later.
+There are no module options. To change an alias on one machine, select
+[`shell.zsh.local`](local.md) and define it again in your own file, which Zsh reads
+later. Before you define a function with the name of an alias, remove the alias on
+a separate line. Otherwise Zsh reports an error and ignores the rest of the file:
+
+~~~zsh
+unalias gco
+gco() { git checkout "$@"; }
+~~~
 
 ## Plan, apply, verification, and recovery
+
+Apply replaces an existing `~/.config/zsh/aliases.zsh` and keeps no backup.
 
 ~~~console
 ./bin/dotfiles resolve --modules shell.zsh.aliases --platform macos
