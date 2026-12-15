@@ -66,7 +66,7 @@ HEADER='# Managed by dotfiles. Keep core startup deliberately minimal.'
 SUGGEST_CONFIG='source -- "$HOME/.config/zsh/autosuggestions.zsh"'
 SUGGEST_ARTIFACT="source -- '${SHARE_ROOT}/zsh-autosuggestions/zsh-autosuggestions.zsh'"
 STARSHIP='eval "$(starship init zsh)"'
-LOCAL_LINES='if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+LOCAL_LINES='if [[ -f "$HOME/.config/zsh/local.zsh" && -r "$HOME/.config/zsh/local.zsh" ]]; then
   source -- "$HOME/.config/zsh/local.zsh"
 fi'
 

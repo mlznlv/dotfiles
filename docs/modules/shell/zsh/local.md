@@ -27,7 +27,7 @@ target. When it is selected, the Zsh-owned template adds this activation after
 Starship:
 
 ~~~zsh
-if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+if [[ -f "$HOME/.config/zsh/local.zsh" && -r "$HOME/.config/zsh/local.zsh" ]]; then
   source -- "$HOME/.config/zsh/local.zsh"
 fi
 ~~~
@@ -49,7 +49,9 @@ There are no module options. The path is fixed.
 The plan shows only `.zshrc`. To check the result, add `alias local-check='true'`
 to the file, open a new terminal, and run `whence -w local-check`.
 
-A missing file is not an error. If a mistake in the file breaks startup, run
+A missing file is not an error. The file runs after completion and the tool
+activations. `fpath` entries, and variables that a tool reads while it loads,
+belong in an earlier startup file such as `~/.zprofile`. If a mistake in the file breaks startup, run
 `zsh -f` to get a shell that reads no startup files, and correct the file.
 Deselecting the module removes the activation on the next apply and leaves the
 file in place.
