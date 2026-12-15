@@ -47,6 +47,9 @@ Manifests are grouped by category.
 │       ├── completion.toml
 │       ├── history.toml
 │       └── local.toml
+├── cli/
+│   ├── fzf.toml
+│   └── zoxide.toml
 ├── prompt/
 │   └── starship.toml
 ├── runtime/
@@ -67,6 +70,9 @@ docs/modules/
 │       ├── completion.md
 │       ├── history.md
 │       └── local.md
+├── cli/
+│   ├── fzf.md
+│   └── zoxide.md
 ├── prompt/
 │   └── starship.md
 ├── runtime/
@@ -81,6 +87,7 @@ The available pre-release modules are:
 - shell.zsh.autosuggestions, depending on shell.zsh
 - shell.zsh.aliases, shell.zsh.completion, shell.zsh.history, and
   shell.zsh.local, depending on shell.zsh and macOS-only
+- cli.fzf and cli.zoxide, depending on shell.zsh and macOS-only
 - prompt.starship
 - runtime.mise, standalone and macOS-only
 - vcs.git, standalone and macOS-only

@@ -1,0 +1,11 @@
+[dotfiles.modules."cli.fzf"]
+schema = 1
+id = "cli.fzf"
+name = "fzf"
+summary = "Fuzzy search keys and completion for Zsh"
+docs = "docs/modules/cli/fzf.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["fzf"]

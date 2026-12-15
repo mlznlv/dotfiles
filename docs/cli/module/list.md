@@ -33,6 +33,8 @@ The production catalog prints the released modules as tab-separated rows in
 identifier order. `--platform macos` and `--all` print every module:
 
 ~~~text
+cli.fzf            fzf         Fuzzy search keys and completion for Zsh
+cli.zoxide         zoxide      Directory jumps by frequency for Zsh
 prompt.starship    Starship    Cross-shell prompt renderer
 runtime.mise       mise        Version files of existing projects without automatic installs
 shell.zsh          Zsh         Interactive Zsh shell experience

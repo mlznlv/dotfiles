@@ -15,7 +15,7 @@ outside the repository and managed home sources.
 .
 ├── .chezmoidata/
 │   ├── catalog.toml
-│   ├── modules/{shell,prompt,runtime,vcs}/
+│   ├── modules/{cli,shell,prompt,runtime,vcs}/
 │   └── profiles/{shell,personal,development}/
 ├── .chezmoiignore
 ├── .github/
@@ -32,7 +32,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
-│   ├── modules/{shell/zsh,prompt,runtime,vcs}/
+│   ├── modules/{cli,shell/zsh,prompt,runtime,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
 │   ├── architecture.md

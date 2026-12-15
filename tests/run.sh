@@ -133,7 +133,7 @@ expected_with_terminal=$(printf '%s\n' \
 
 expect_exact "version is stable" 0 "dotfiles 0.1.0-dev" "$CLI" version
 expect_contains "help is available" 0 "Config set changes only private local selection state." "$CLI" help
-expect_exact "production catalog validates" 0 "catalog valid: 9 modules, 3 profiles" "$CLI" catalog validate
+expect_exact "production catalog validates" 0 "catalog valid: 11 modules, 3 profiles" "$CLI" catalog validate
 expect_contains "production module list exposes Zsh" 0 "shell.zsh" "$CLI" module list --platform macos
 expect_contains "production module list exposes Starship" 0 "prompt.starship" "$CLI" module list --platform debian
 expect_contains "production profile list exposes minimal shell" 0 "shell.minimal" "$CLI" profile list --platform debian

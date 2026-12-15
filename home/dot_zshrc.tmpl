@@ -16,6 +16,12 @@ source -- {{ template "zsh-quote-literal" .dotfiles_render.autosuggestions_artif
 {{ if and (has "shell.zsh" .dotfiles_render.modules) (has "runtime.mise" .dotfiles_render.modules) -}}
 eval "$(mise activate zsh)"
 {{ end -}}
+{{ if and (has "shell.zsh" .dotfiles_render.modules) (has "cli.fzf" .dotfiles_render.modules) -}}
+source <(fzf --zsh)
+{{ end -}}
+{{ if and (has "shell.zsh" .dotfiles_render.modules) (has "cli.zoxide" .dotfiles_render.modules) -}}
+eval "$(zoxide init zsh)"
+{{ end -}}
 {{ if and (has "shell.zsh" .dotfiles_render.modules) (has "prompt.starship" .dotfiles_render.modules) -}}
 eval "$(starship init zsh)"
 {{ end -}}

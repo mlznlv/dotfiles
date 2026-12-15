@@ -19,7 +19,7 @@ REAL_ZSH=$(command -v zsh || true)
 mkdir -p "$PROBE_BIN" "$SHARE_ROOT/zsh-autosuggestions" "${TEST_ROOT}/tmp"
 : > "$PROBE_LOG"
 : > "$SHARE_ROOT/zsh-autosuggestions/zsh-autosuggestions.zsh"
-for probe in zsh starship brew mise apt apt-get sudo curl git; do
+for probe in zsh starship fzf zoxide brew mise apt apt-get sudo curl git; do
     printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$0" >> "$PROBE_LOG"' 'exit 97' > "$PROBE_BIN/$probe"
     chmod +x "$PROBE_BIN/$probe"
 done
@@ -165,8 +165,39 @@ check_contains 'missing mise is named' 'module runtime.mise requires command mis
 check_equal 'missing mise creates nothing' "$(home_files)" ''
 mv "$PROBE_BIN/mise.hidden" "$PROBE_BIN/mise"
 
+# Modules with only an activation: one line, no target, and a named prerequisite.
+for name in fzf zoxide; do
+    module="cli.${name}"
+    case "$name" in
+        fzf) activation='source <(fzf --zsh)' ;;
+        zoxide) activation='eval "$(zoxide init zsh)"' ;;
+    esac
+    CASE_HOME="${TEST_ROOT}/homes/plan-${name}"
+    mkdir -p "$CASE_HOME"
+    run_cli resolve --modules "$module" --platform macos
+    check_equal "$module resolves its dependency" "$OUTPUT" "$(printf 'shell.zsh\n%s' "$module")"
+    run_cli resolve --modules "$module" --platform debian
+    check_status "$module rejects Debian" 3
+    run_cli plan --modules "$module" --platform macos
+    check_contains "$module plans one change" 'Plan: 1 configuration change for macos'
+    check_contains "$module plans .zshrc" 'create shell.zsh chezmoi:target:.zshrc'
+    apply_new "$name" --modules "$module"
+    check_equal "$module bytes" "${ZSHRC%x}" "${CORE_ZSHRC%x}${activation}"$'\n'
+    check_equal "$module creates only .zshrc" "$(home_files)" './.zshrc '
+    run_cli apply --modules "$module" --platform macos --yes
+    check_equal "$module converges" "$OUTPUT" 'No changes.'
+    mv "$PROBE_BIN/$name" "$PROBE_BIN/${name}.hidden"
+    CASE_HOME="${TEST_ROOT}/homes/missing-${name}"
+    mkdir -p "$CASE_HOME"
+    run_cli apply --modules "$module" --platform macos --yes
+    check_status "missing $name stops before any change" 5
+    check_contains "missing $name is named" "module ${module} requires command ${name} on macos"
+    check_equal "missing $name creates nothing" "$(home_files)" ''
+    mv "$PROBE_BIN/${name}.hidden" "$PROBE_BIN/$name"
+done
+
 # ADR 0018 order for every released integration.
-apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history,runtime.mise
+apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history,runtime.mise,cli.zoxide,cli.fzf
 previous=0
 while IFS= read -r activation; do
     count=$(grep -cFx -- "$activation" "$CASE_HOME/.zshrc")
@@ -182,6 +213,8 @@ source -- "\$HOME/.config/zsh/aliases.zsh"
 $SUGGEST_CONFIG
 $SUGGEST_ARTIFACT
 eval "\$(mise activate zsh)"
+source <(fzf --zsh)
+eval "\$(zoxide init zsh)"
 $STARSHIP
 ${LOCAL_LINES%%$'\n'*}
 ORDER
