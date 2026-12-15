@@ -1,0 +1,12 @@
+[dotfiles.modules."runtime.mise"]
+schema = 1
+id = "runtime.mise"
+name = "mise"
+summary = "Version files of existing projects without automatic installs"
+docs = "docs/modules/runtime/mise.md"
+platforms = ["macos"]
+depends = []
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["mise"]
+home.chezmoi.sources = ["home/dot_config/mise/conf.d/dotfiles.toml"]

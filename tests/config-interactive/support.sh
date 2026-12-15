@@ -86,7 +86,10 @@ MACOS_INVENTORY='Available profiles for macos:
   personal.workstation
   shell.minimal
 Available modules for macos:
+  cli.fzf
+  cli.zoxide
   prompt.starship
+  runtime.mise
   shell.zsh
   shell.zsh.aliases
   shell.zsh.autosuggestions

@@ -1,0 +1,11 @@
+[dotfiles.modules."cli.zoxide"]
+schema = 1
+id = "cli.zoxide"
+name = "zoxide"
+summary = "Directory jumps by frequency for Zsh"
+docs = "docs/modules/cli/zoxide.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["zoxide"]

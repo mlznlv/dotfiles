@@ -178,6 +178,8 @@ configuration coupling, never a convenient software bundle.
 | `shell.zsh.history`, `shell.zsh.completion`, `shell.zsh.aliases` | Manage one file of interactive Zsh settings each; explicitly depend on `shell.zsh` | Each other, or any tool that an alias or completion refers to |
 | `shell.zsh.local` | Let the managed `.zshrc` source one user-owned file; explicitly depends on `shell.zsh` | The file, its content, or any other fragment |
 | `prompt.starship` | Manage Starship configuration after verifying Starship | Zsh or any other shell |
+| `cli.fzf`, `cli.zoxide` | Let the managed `.zshrc` activate the tool after verifying it on macOS; explicitly depend on `shell.zsh` | Each other, tool installation, or tool data |
+| `runtime.mise` | Manage one mise settings file after verifying mise on macOS | Zsh, tool versions, the user's mise configuration, or any installation |
 | `vcs.git` | Manage one Git baseline fragment after verifying Git on macOS | Git installation, identity, signing, or any global Git file |
 | `terminal.ghostty` (future) | Manage selected Ghostty configuration after verifying Ghostty | Zsh, Starship, tmux, or VS Code |
 | `editor.vscode` (future) | Manage selected VS Code configuration after verifying VS Code | A terminal, shell, prompt, or extensions not explicitly modeled |
@@ -256,6 +258,8 @@ The accepted ownership boundary is exact:
 | `shell.zsh.aliases` | `.config/zsh/aliases.zsh` | Shared aliases only |
 | `shell.zsh.local` | None | The Zsh template sources one fixed user-owned file |
 | `prompt.starship` | `.config/starship.toml` | Shell-independent Starship configuration only |
+| `cli.fzf`, `cli.zoxide` | None | The Zsh template activates the selected tool |
+| `runtime.mise` | `.config/mise/conf.d/dotfiles.toml` | Shell-independent mise settings only |
 | `vcs.git` | `.config/git/dotfiles-baseline.inc` | One new-repository setting; the user adds the Git include |
 
 The Zsh-owned template compares only known validated module identifiers and
