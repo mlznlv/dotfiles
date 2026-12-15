@@ -22,16 +22,20 @@ Add one optional module, `shell.zsh.local`.
 
 - It depends on `shell.zsh` and declares the `zsh` command as its only
   prerequisite. It owns no rendered target.
-- When it is selected, the Zsh-owned template emits exactly this line:
+- When it is selected, the Zsh-owned template emits exactly these lines:
 
 ~~~zsh
-[[ -r "$HOME/.config/zsh/local.zsh" ]] && source -- "$HOME/.config/zsh/local.zsh"
+if [[ -r "$HOME/.config/zsh/local.zsh" ]]; then
+  source -- "$HOME/.config/zsh/local.zsh"
+fi
 ~~~
 
+- A missing file is not an error, and it leaves no failed exit status for the
+  first prompt.
 - The path is fixed. There is no option, glob, directory, or second file.
 - Selecting the module is the consent to source the file. No curated profile
   requests it. A saved profile or an explicit selection can.
-- The line comes after Starship activation. [ADR 0018](0018-extend-the-zsh-activation-order.md)
+- The activation comes after Starship activation. [ADR 0018](0018-extend-the-zsh-activation-order.md)
   defines its place among later modules.
 
 The user owns the file and its content. Dotfiles never creates, reads, parses,
