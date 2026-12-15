@@ -89,6 +89,7 @@ Available modules for macos:
   prompt.starship
   shell.zsh
   shell.zsh.autosuggestions
+  shell.zsh.local
   vcs.git'
 }
 
