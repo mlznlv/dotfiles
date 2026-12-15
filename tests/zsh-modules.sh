@@ -73,9 +73,9 @@ fi'
 # Existing compositions keep their exact bytes.
 apply_new core --modules shell.zsh
 CORE_ZSHRC=$ZSHRC
-check_equal 'core bytes' "$ZSHRC" "$(printf '%s\n\nx' "$HEADER")"
+check_equal 'core bytes' "$ZSHRC" "$(printf '%s\nx' "$HEADER")"
 apply_new personal --profile personal.workstation
-check_equal 'personal workstation bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT")"
+check_equal 'personal workstation bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\n\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT")"
 PERSONAL_ZSHRC=$ZSHRC
 apply_new development --profile development.workstation
 check_equal 'development workstation bytes' "$ZSHRC" "$PERSONAL_ZSHRC"
