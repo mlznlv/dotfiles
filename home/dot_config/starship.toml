@@ -1,2 +1,46 @@
 # Keep the initial prompt compact while relying on portable built-in modules.
 add_newline = false
+
+# Infrastructure and packaging context is noise in most folders, and some of it
+# names accounts or clusters in screenshots and recordings.
+[package]
+disabled = true
+
+[aws]
+disabled = true
+
+[gcloud]
+disabled = true
+
+[azure]
+disabled = true
+
+[kubernetes]
+disabled = true
+
+[openstack]
+disabled = true
+
+[docker_context]
+disabled = true
+
+[localip]
+disabled = true
+
+[nats]
+disabled = true
+
+[pulumi]
+disabled = true
+
+[terraform]
+disabled = true
+
+[netns]
+disabled = true
+
+[container]
+disabled = true
+
+[singularity]
+disabled = true
