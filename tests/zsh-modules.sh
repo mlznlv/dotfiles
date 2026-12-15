@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+
+# Optional Zsh integrations (ADRs 0017 and 0018): exact activations, their fixed
+# order, selected targets, and unchanged bytes for existing compositions.
+set -u
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+PROJECT_ROOT=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd -P)
+TEST_PARENT=$(CDPATH= cd -- "${TMPDIR:-/tmp}" && pwd -P) || exit 1
+TEST_ROOT=$(mktemp -d "${TEST_PARENT%/}/dotfiles-zsh-module-tests.XXXXXX") || exit 1
+trap 'rm -rf -- "$TEST_ROOT"' EXIT
+
+CLI="${PROJECT_ROOT}/bin/dotfiles"
+PROBE_BIN="${TEST_ROOT}/probe-bin"
+PROBE_LOG="${TEST_ROOT}/probe.log"
+SHARE_ROOT="${TEST_ROOT}/share"
+REAL_CHEZMOI=$(command -v chezmoi) || exit 1
+REAL_ZSH=$(command -v zsh || true)
+mkdir -p "$PROBE_BIN" "$SHARE_ROOT/zsh-autosuggestions" "${TEST_ROOT}/tmp"
+: > "$PROBE_LOG"
+: > "$SHARE_ROOT/zsh-autosuggestions/zsh-autosuggestions.zsh"
+for probe in zsh starship brew mise apt apt-get sudo curl git; do
+    printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$0" >> "$PROBE_LOG"' 'exit 97' > "$PROBE_BIN/$probe"
+    chmod +x "$PROBE_BIN/$probe"
+done
+export PROBE_LOG
+export DOTFILES_CHEZMOI_BIN=$REAL_CHEZMOI
+export DOTFILES_SHARE_ROOTS=$SHARE_ROOT
+export PATH="${PROBE_BIN}:/usr/bin:/bin"
+export TMPDIR="${TEST_ROOT}/tmp"
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_DATA_DIRS XDG_CACHE_HOME FPATH
+
+checks=0
+failures=0
+STATUS=0
+OUTPUT=
+CASE_HOME=
+pass() { checks=$((checks + 1)); }
+fail() {
+    checks=$((checks + 1))
+    failures=$((failures + 1))
+    printf 'FAIL: %s\n  status=%s output=%s\n' "$1" "$STATUS" "$OUTPUT" >&2
+}
+check_status() { if [ "$STATUS" -eq "$2" ]; then pass; else fail "$1 (expected $2)"; fi; }
+check_equal() { if [ "$2" = "$3" ]; then pass; else fail "$1: [$2] != [$3]"; fi; }
+check_contains() { case "$OUTPUT" in *"$2"*) pass ;; *) fail "$1" ;; esac; }
+check_lacks() { case "$OUTPUT" in *"$2"*) fail "$1" ;; *) pass ;; esac; }
+
+run_cli() {
+    OUTPUT=$(HOME="$CASE_HOME" "$CLI" "$@" 2>&1)
+    STATUS=$?
+}
+# Applies one selection to a new HOME. The trailing byte keeps final newlines.
+apply_new() {
+    local name=$1
+    shift
+    CASE_HOME="${TEST_ROOT}/homes/${name}"
+    mkdir -p "$CASE_HOME"
+    run_cli apply "$@" --platform macos --yes
+    check_status "$name applies" 0
+    ZSHRC=$(cat "$CASE_HOME/.zshrc" 2>/dev/null; printf x)
+}
+mode_of() {
+    if stat -f '%Lp' "$1" >/dev/null 2>&1; then stat -f '%Lp' "$1"; else stat -c '%a' "$1"; fi
+}
+# Starts the real Zsh without system startup files and reads the managed file.
+run_zsh() {
+    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc "source \"\$HOME/.zshrc\"; $1" 2>&1 < /dev/null)
+    STATUS=$?
+}
+home_files() { (CDPATH= cd -- "$CASE_HOME" && find . -type f | LC_ALL=C sort | tr '\n' ' '); }
+
+HEADER='# Managed by dotfiles. Keep core startup deliberately minimal.'
+SUGGEST_CONFIG='source -- "$HOME/.config/zsh/autosuggestions.zsh"'
+SUGGEST_ARTIFACT="source -- '${SHARE_ROOT}/zsh-autosuggestions/zsh-autosuggestions.zsh'"
+STARSHIP='eval "$(starship init zsh)"'
+LOCAL_LINES='if [[ -f "$HOME/.config/zsh/local.zsh" && -r "$HOME/.config/zsh/local.zsh" ]]; then
+  source -- "$HOME/.config/zsh/local.zsh"
+fi'
+
+# Existing compositions keep their exact bytes.
+apply_new core --modules shell.zsh
+CORE_ZSHRC=$ZSHRC
+check_equal 'core bytes' "$ZSHRC" "$(printf '%s\nx' "$HEADER")"
+apply_new personal --profile personal.workstation
+check_equal 'personal workstation bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\n\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT")"
+PERSONAL_ZSHRC=$ZSHRC
+apply_new development --profile development.workstation
+check_equal 'development workstation bytes' "$ZSHRC" "$PERSONAL_ZSHRC"
+apply_new minimal --profile shell.minimal
+check_equal 'minimal shell bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\n\n%s\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT" "$STARSHIP")"
+
+# shell.zsh.local adds one activation and no target.
+CASE_HOME="${TEST_ROOT}/homes/unused"
+mkdir -p "$CASE_HOME"
+run_cli resolve --modules shell.zsh.local --platform macos
+check_equal 'local include resolves its dependency' "$OUTPUT" "$(printf 'shell.zsh\nshell.zsh.local')"
+run_cli resolve --modules shell.zsh.local --platform debian
+check_status 'local include rejects Debian' 3
+check_contains 'local include names the unsupported platform' 'module shell.zsh.local does not support platform debian'
+for profile in shell.minimal personal.workstation development.workstation; do
+    run_cli resolve --profile "$profile" --platform macos
+    check_lacks "$profile does not request the local include" shell.zsh.local
+done
+run_cli plan --modules shell.zsh.local --platform macos
+check_contains 'local include plans one change' 'Plan: 1 configuration change for macos'
+check_contains 'local include plans .zshrc' 'create shell.zsh chezmoi:target:.zshrc'
+check_lacks 'local include plan hides the user file' local.zsh
+
+apply_new local --modules shell.zsh.local
+check_equal 'local include bytes' "${ZSHRC%x}" "${CORE_ZSHRC%x}${LOCAL_LINES}"$'\n'
+check_equal 'local include creates only .zshrc' "$(home_files)" './.zshrc '
+run_cli apply --modules shell.zsh.local --platform macos --yes
+check_equal 'local include converges' "$OUTPUT" 'No changes.'
+mkdir -p "$CASE_HOME/.config/zsh"
+printf 'private sentinel\n' > "$CASE_HOME/.config/zsh/local.zsh"
+run_cli apply --modules shell.zsh --platform macos --yes
+check_status 'deselecting the local include applies' 0
+check_equal 'deselecting removes the activation' "$(cat "$CASE_HOME/.zshrc"; printf x)" "$CORE_ZSHRC"
+check_equal 'deselecting keeps the user file' "$(cat "$CASE_HOME/.config/zsh/local.zsh")" 'private sentinel'
+check_lacks 'apply output hides the user file' sentinel
+
+# Modules with one managed file each: the file, its activation, and nothing else.
+for name in history completion aliases; do
+    module="shell.zsh.${name}"
+    target=".config/zsh/${name}.zsh"
+    activation="source -- \"\$HOME/${target}\""
+    CASE_HOME="${TEST_ROOT}/homes/plan-${name}"
+    mkdir -p "$CASE_HOME"
+    run_cli resolve --modules "$module" --platform macos
+    check_equal "$module resolves its dependency" "$OUTPUT" "$(printf 'shell.zsh\n%s' "$module")"
+    run_cli resolve --modules "$module" --platform debian
+    check_status "$module rejects Debian" 3
+    run_cli plan --modules "$module" --platform macos
+    check_contains "$module plans its file" "create ${module} chezmoi:target:${target}"
+    check_contains "$module plans two changes" 'Plan: 2 configuration changes for macos'
+    apply_new "$name" --modules "$module"
+    check_equal "$module bytes" "${ZSHRC%x}" "${CORE_ZSHRC%x}${activation}"$'\n'
+    check_equal "$module creates its file and .zshrc" "$(home_files)" "./${target} ./.zshrc "
+    check_equal "$module file matches its source" "$(cat "$CASE_HOME/$target")" "$(cat "${PROJECT_ROOT}/home/dot_config/zsh/${name}.zsh")"
+    run_cli apply --modules "$module" --platform macos --yes
+    check_equal "$module converges" "$OUTPUT" 'No changes.'
+done
+
+# ADR 0018 order for every released integration.
+apply_new ordered --modules shell.zsh.local,prompt.starship,shell.zsh.autosuggestions,shell.zsh.aliases,shell.zsh.completion,shell.zsh.history
+previous=0
+while IFS= read -r activation; do
+    count=$(grep -cFx -- "$activation" "$CASE_HOME/.zshrc")
+    check_equal "appears once: $activation" "$count" 1
+    line=$(grep -nFx -- "$activation" "$CASE_HOME/.zshrc" | head -n 1 | cut -d: -f1)
+    if [ "${line:-0}" -gt "$previous" ]; then pass; else fail "out of order: $activation"; fi
+    previous=${line:-0}
+done <<ORDER
+$HEADER
+source -- "\$HOME/.config/zsh/history.zsh"
+source -- "\$HOME/.config/zsh/completion.zsh"
+source -- "\$HOME/.config/zsh/aliases.zsh"
+$SUGGEST_CONFIG
+$SUGGEST_ARTIFACT
+$STARSHIP
+${LOCAL_LINES%%$'\n'*}
+ORDER
+
+check_equal 'no prerequisite, provider, or installer ran' "$(cat "$PROBE_LOG")" ''
+
+# A real Zsh, when installed, reads a present file and accepts a missing one.
+if [ -n "$REAL_ZSH" ]; then
+    apply_new runtime --modules shell.zsh.local
+    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc 'source "$HOME/.zshrc"; print -r -- "status=$?"' 2>&1)
+    STATUS=$?
+    check_equal 'a missing local file is not an error' "$OUTPUT" 'status=0'
+    mkdir -p "$CASE_HOME/.config/zsh"
+    printf 'LOCAL_VALUE=loaded\n' > "$CASE_HOME/.config/zsh/local.zsh"
+    OUTPUT=$(HOME="$CASE_HOME" "$REAL_ZSH" -fc 'source "$HOME/.zshrc"; print -r -- "$LOCAL_VALUE"' 2>&1)
+    STATUS=$?
+    check_equal 'a present local file is sourced' "$OUTPUT" loaded
+
+    # History: size, options, private mode, and an existing file that is kept.
+    apply_new runtime-history --modules shell.zsh.history
+    printf 'earlier command\n' > "$CASE_HOME/.zsh_history"
+    chmod 644 "$CASE_HOME/.zsh_history"
+    run_zsh 'print -r -- "$HISTSIZE $SAVEHIST $options[sharehistory] $options[extendedhistory] $options[histignorespace] $options[histignorealldups]"'
+    check_equal 'history settings' "$OUTPUT" '100000 100000 on on on on'
+    check_equal 'existing history becomes private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+    # An interactive shell saves the file, which must keep entries and timestamps.
+    printf ': 1700000001:1;echo first\n: 1700000002:0;echo second\n' > "$CASE_HOME/.zsh_history"
+    OUTPUT=$(printf 'true typed\nexit\n' | HOME="$CASE_HOME" "$REAL_ZSH" -is 2>&1)
+    STATUS=$?
+    check_equal 'an interactive shell keeps old entries and timestamps' "$(head -n 2 "$CASE_HOME/.zsh_history")" $': 1700000001:1;echo first\n: 1700000002:0;echo second'
+    check_equal 'an interactive shell saves its command with a timestamp' "$(grep -cE '^: [0-9]+:[0-9]+;true typed$' "$CASE_HOME/.zsh_history")" 1
+    rm -f "$CASE_HOME/.zsh_history"
+    (umask 000; run_zsh 'chmod() { :; }; true')
+    check_equal 'new history is private' "$(mode_of "$CASE_HOME/.zsh_history")" 600
+    rm -f "$CASE_HOME/.zsh_history"
+    mkdir "$CASE_HOME/shared"
+    chmod 755 "$CASE_HOME/shared"
+    ln -s shared "$CASE_HOME/.zsh_history"
+    run_zsh 'print -r -- "status=$?"'
+    check_equal 'a folder behind the history link keeps its mode' "$OUTPUT $(mode_of "$CASE_HOME/shared")" 'status=0 755'
+
+    # Completion: initialized once, cached per version, and no leaked variable.
+    apply_new runtime-completion --modules shell.zsh.completion
+    (umask 000; run_zsh 'true')
+    check_equal 'a new completion cache folder is private' "$(mode_of "$CASE_HOME/.cache/zsh")" 700
+    run_zsh 'print -r -- "$(( ${#_comps} > 0 )) ${+cache} $(bindkey "^[[Z") $(bindkey "^[[A")"'
+    check_equal 'completion state and keys' "$OUTPUT" '1 0 "^[[Z" reverse-menu-complete "^[[A" up-line-or-history'
+    check_equal 'completion cache' "$(find "$CASE_HOME/.cache/zsh" -name 'zcompdump-*' | wc -l | tr -d ' ')" 1
+
+    apply_new runtime-aliases --modules shell.zsh.aliases
+    run_zsh 'print -r -- "${#aliases[gswc]} $aliases[ll] $aliases[glog]"'
+    check_equal 'aliases are defined' "$OUTPUT" '13 ls -lah git log --graph --decorate --oneline --all'
+else
+    printf 'note: zsh is not installed; the startup checks did not run\n'
+fi
+
+if [ "$failures" -ne 0 ]; then
+    printf '%s of %s Zsh module checks failed\n' "$failures" "$checks" >&2
+    exit 1
+fi
+printf '%s Zsh module checks passed\n' "$checks"

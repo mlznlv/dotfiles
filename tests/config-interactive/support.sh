@@ -88,7 +88,11 @@ MACOS_INVENTORY='Available profiles for macos:
 Available modules for macos:
   prompt.starship
   shell.zsh
+  shell.zsh.aliases
   shell.zsh.autosuggestions
+  shell.zsh.completion
+  shell.zsh.history
+  shell.zsh.local
   vcs.git'
 }
 

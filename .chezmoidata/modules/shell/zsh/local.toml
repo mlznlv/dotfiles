@@ -1,0 +1,11 @@
+[dotfiles.modules."shell.zsh.local"]
+schema = 1
+id = "shell.zsh.local"
+name = "Zsh local include"
+summary = "One user-owned file for private Zsh settings"
+docs = "docs/modules/shell/zsh/local.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["zsh"]

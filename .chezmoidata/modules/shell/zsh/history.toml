@@ -1,0 +1,12 @@
+[dotfiles.modules."shell.zsh.history"]
+schema = 1
+id = "shell.zsh.history"
+name = "Zsh history"
+summary = "Large shared history without duplicates"
+docs = "docs/modules/shell/zsh/history.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["zsh"]
+home.chezmoi.sources = ["home/dot_config/zsh/history.zsh"]

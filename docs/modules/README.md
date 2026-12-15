@@ -1,8 +1,8 @@
 # Modules
 
 Modules are the smallest documented, selectable units of capability. This page
-defines their contract. The production catalog releases three shell modules and
-the macOS-only `vcs.git` module. Catalog entries below tests/fixtures are test
+defines their contract. The production catalog releases the modules
+[listed below](#catalog-layout). Catalog entries below tests/fixtures are test
 data, not product modules.
 
 Under the configuration-only contract accepted in ADR 0007, a module is one
@@ -42,7 +42,11 @@ Manifests are grouped by category.
 ├── shell/
 │   └── zsh/
 │       ├── zsh.toml
-│       └── autosuggestions.toml
+│       ├── aliases.toml
+│       ├── autosuggestions.toml
+│       ├── completion.toml
+│       ├── history.toml
+│       └── local.toml
 ├── prompt/
 │   └── starship.toml
 └── vcs/
@@ -56,7 +60,11 @@ docs/modules/
 ├── shell/
 │   └── zsh/
 │       ├── zsh.md
-│       └── autosuggestions.md
+│       ├── aliases.md
+│       ├── autosuggestions.md
+│       ├── completion.md
+│       ├── history.md
+│       └── local.md
 ├── prompt/
 │   └── starship.md
 └── vcs/
@@ -67,6 +75,8 @@ The available pre-release modules are:
 
 - shell.zsh
 - shell.zsh.autosuggestions, depending on shell.zsh
+- shell.zsh.aliases, shell.zsh.completion, shell.zsh.history, and
+  shell.zsh.local, depending on shell.zsh and macOS-only
 - prompt.starship
 - vcs.git, standalone and macOS-only
 
@@ -99,7 +109,8 @@ exclusive_group = "shell.primary"
 
 Schema 1 is the pre-release production contract. It includes static platform
 command, application, or artifact prerequisite identifiers and chezmoi source
-selections. Each production module declares its one ADR-0010-owned source. No
+selections. A production module declares the sources of the targets that it owns,
+or none when its complete effect is a Zsh activation (ADR 0018). No
 earlier integration iteration is a compatibility contract. See the [catalog
 contract](../catalog.md).
 

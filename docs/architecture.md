@@ -175,6 +175,8 @@ configuration coupling, never a convenient software bundle.
 | --- | --- | --- |
 | `shell.zsh` | Manage selected Zsh configuration after verifying Zsh | Starship, a terminal, an editor, or Zsh installation |
 | `shell.zsh.autosuggestions` | Manage the extension configuration; explicitly depends on `shell.zsh` | A package provider or unrelated shell tools |
+| `shell.zsh.history`, `shell.zsh.completion`, `shell.zsh.aliases` | Manage one file of interactive Zsh settings each; explicitly depend on `shell.zsh` | Each other, or any tool that an alias or completion refers to |
+| `shell.zsh.local` | Let the managed `.zshrc` source one user-owned file; explicitly depends on `shell.zsh` | The file, its content, or any other fragment |
 | `prompt.starship` | Manage Starship configuration after verifying Starship | Zsh or any other shell |
 | `vcs.git` | Manage one Git baseline fragment after verifying Git on macOS | Git installation, identity, signing, or any global Git file |
 | `terminal.ghostty` (future) | Manage selected Ghostty configuration after verifying Ghostty | Zsh, Starship, tmux, or VS Code |
@@ -249,6 +251,10 @@ The accepted ownership boundary is exact:
 | --- | --- | --- |
 | `shell.zsh` | `.zshrc` | All Zsh startup and optional integration activation |
 | `shell.zsh.autosuggestions` | `.config/zsh/autosuggestions.zsh` | Autosuggestions tool configuration only |
+| `shell.zsh.history` | `.config/zsh/history.zsh` | History settings only |
+| `shell.zsh.completion` | `.config/zsh/completion.zsh` | Completion and key bindings only |
+| `shell.zsh.aliases` | `.config/zsh/aliases.zsh` | Shared aliases only |
+| `shell.zsh.local` | None | The Zsh template sources one fixed user-owned file |
 | `prompt.starship` | `.config/starship.toml` | Shell-independent Starship configuration only |
 | `vcs.git` | `.config/git/dotfiles-baseline.inc` | One new-repository setting; the user adds the Git include |
 
