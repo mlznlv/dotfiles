@@ -1,0 +1,12 @@
+[dotfiles.modules."shell.zsh.syntax-highlighting"]
+schema = 1
+id = "shell.zsh.syntax-highlighting"
+name = "Zsh syntax highlighting"
+summary = "Colors for commands while you type them"
+docs = "docs/modules/shell/zsh/syntax-highlighting.md"
+platforms = ["macos"]
+depends = ["shell.zsh"]
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.commands = ["zsh"]
+prerequisites.macos.artifacts = ["share:zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"]

@@ -25,6 +25,7 @@ awk '
         allowed["modules"] = 1
         allowed["sources"] = 1
         allowed["autosuggestions_artifact"] = 1
+        allowed["syntax_highlighting_artifact"] = 1
     }
     /^\[dotfiles_render\]$/ {
         headers++
@@ -48,7 +49,7 @@ printf '%s\n' "$context" >> "$DOTFILES_CONTEXT_PATH_LOG"
 printf '%s %s\n' "$context_mode" "$directory_mode" >> "$DOTFILES_CONTEXT_MODE_LOG"
 {
     printf '%s\n' '---'
-    sed 's/^autosuggestions_artifact = .*/autosuggestions_artifact = "<redacted>"/' "$context"
+    sed 's/^\([a-z_]*_artifact\) = .*/\1 = "<redacted>"/' "$context"
 } >> "$DOTFILES_CONTEXT_SUMMARY_LOG"
 
 case ${DOTFILES_CHEZMOI_PROBE_MODE:-delegate} in

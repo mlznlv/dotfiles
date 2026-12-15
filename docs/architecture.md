@@ -176,6 +176,7 @@ configuration coupling, never a convenient software bundle.
 | `shell.zsh` | Manage selected Zsh configuration after verifying Zsh | Starship, a terminal, an editor, or Zsh installation |
 | `shell.zsh.autosuggestions` | Manage the extension configuration; explicitly depends on `shell.zsh` | A package provider or unrelated shell tools |
 | `shell.zsh.history`, `shell.zsh.completion`, `shell.zsh.aliases` | Manage one file of interactive Zsh settings each; explicitly depend on `shell.zsh` | Each other, or any tool that an alias or completion refers to |
+| `shell.zsh.syntax-highlighting` | Let the managed `.zshrc` source the verified plugin last; explicitly depends on `shell.zsh` | Plugin installation, its other files, or autosuggestions |
 | `shell.zsh.local` | Let the managed `.zshrc` source one user-owned file; explicitly depends on `shell.zsh` | The file, its content, or any other fragment |
 | `prompt.starship` | Manage Starship configuration after verifying Starship | Zsh or any other shell |
 | `cli.fzf`, `cli.zoxide` | Let the managed `.zshrc` activate the tool after verifying it on macOS; explicitly depend on `shell.zsh` | Each other, tool installation, or tool data |
@@ -243,7 +244,9 @@ read-only adapter; there is no public render command and no home mutation.
 A render invocation translates its explicit composition into a
 closed, temporary chezmoi override-data file containing only the platform,
 ordered resolved module identifiers, selected source identifiers, and the
-validated canonical autosuggestions artifact path required by the Zsh template.
+validated canonical artifact paths required by the Zsh template. Only the
+autosuggestions and syntax highlighting artifacts are allowed
+([ADR 0018](adr/0018-extend-the-zsh-activation-order.md)).
 The file is mode `0600`, removed on every exit path, and never saved as profile,
 catalog, plan, or authorization state.
 
@@ -256,6 +259,7 @@ The accepted ownership boundary is exact:
 | `shell.zsh.history` | `.config/zsh/history.zsh` | History settings only |
 | `shell.zsh.completion` | `.config/zsh/completion.zsh` | Completion and key bindings only |
 | `shell.zsh.aliases` | `.config/zsh/aliases.zsh` | Shared aliases only |
+| `shell.zsh.syntax-highlighting` | None | The Zsh template sources the verified plugin last |
 | `shell.zsh.local` | None | The Zsh template sources one fixed user-owned file |
 | `prompt.starship` | `.config/starship.toml` | Shell-independent Starship configuration only |
 | `cli.fzf`, `cli.zoxide` | None | The Zsh template activates the selected tool |
@@ -263,8 +267,8 @@ The accepted ownership boundary is exact:
 | `vcs.git` | `.config/git/dotfiles-baseline.inc` | One new-repository setting; the user adds the Git include |
 
 The Zsh-owned template compares only known validated module identifiers and
-never globs integration files. Autosuggestions uses only the current, fully
-resolved ADR 0008-contained artifact. Starship Zsh activation appears only when
+never globs integration files. Autosuggestions and syntax highlighting use only
+their current, fully resolved ADR 0008-contained artifacts. Starship Zsh activation appears only when
 both Zsh and Starship are in the resolved explicit composition. Omitting Zsh
 renders no `.zshrc`; a narrower Zsh render contains no stale optional
 activation and deletes no other output.

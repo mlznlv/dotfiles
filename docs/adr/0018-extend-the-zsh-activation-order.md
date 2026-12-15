@@ -103,8 +103,8 @@ from the `highlighters` folder beside it. Dotfiles does not check those files.
   order above.
 - Selecting both artifact modules plans and applies both activations.
 - If either artifact is missing, is not a contained regular file, or resolves to
-  another path after apply displays its plan, apply stops before it changes a
-  target. A content change at the same path is not detected, because ADR 0008
+  another path after apply displays its plan, apply stops before it writes
+  `.zshrc`. Other selected targets can already be complete then. A content change at the same path is not detected, because ADR 0008
   forbids reading the file.
 
 ## Consequences

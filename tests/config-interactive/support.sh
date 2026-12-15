@@ -96,6 +96,7 @@ Available modules for macos:
   shell.zsh.completion
   shell.zsh.history
   shell.zsh.local
+  shell.zsh.syntax-highlighting
   vcs.git'
 }
 

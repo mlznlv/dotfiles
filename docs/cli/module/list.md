@@ -43,6 +43,7 @@ shell.zsh.autosuggestions    Zsh autosuggestions    Interactive command suggesti
 shell.zsh.completion    Zsh completion    Native completion menu and key bindings
 shell.zsh.history    Zsh history    Large shared history without duplicates
 shell.zsh.local    Zsh local include    One user-owned file for private Zsh settings
+shell.zsh.syntax-highlighting    Zsh syntax highlighting    Colors for commands while you type them
 vcs.git            Git         Git baseline for new repositories
 ~~~
 

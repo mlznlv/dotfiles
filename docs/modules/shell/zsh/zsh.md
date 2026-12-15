@@ -26,8 +26,9 @@ to `.zshrc`.
 Accepted ADR 0010 makes this module the sole owner of `.zshrc` and all Zsh
 startup activation syntax. Its template enumerates only integrations in
 the resolved explicit composition—never glob a fragment directory. Starship
-activation requires both selected modules; autosuggestions activation requires
-its selected module and currently validated canonical artifact.
+activation requires both selected modules; autosuggestions and syntax
+highlighting require their selected module and currently validated canonical
+artifact.
 [ADR 0018](../../../adr/0018-extend-the-zsh-activation-order.md) fixes the order
 of every later integration. Core output is
 deliberately minimal and changes no login shell.
