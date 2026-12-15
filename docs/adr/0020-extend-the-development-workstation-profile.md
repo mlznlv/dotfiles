@@ -31,7 +31,9 @@ add ten modules by hand to get a complete shell.
 | Version control | `vcs.git` |
 
 `shell.zsh.local` is not part of the profile, because
-[ADR 0017](0017-allow-one-user-owned-zsh-include.md) requires an explicit choice.
+[ADR 0017](0017-allow-one-user-owned-zsh-include.md) requires an explicit choice. mise is listed openly, so the rule of
+[ADR 0014](0014-allow-standalone-optional-tool-modules.md) that no profile adds it
+implicitly still holds.
 `personal.workstation` and `shell.minimal` do not change.
 
 A new module does not join the profile automatically. Each addition needs a
@@ -43,8 +45,9 @@ reviewed change to this list.
 - The profile now needs every listed tool. If one is missing, the plan names it
   and stops before any change. Users who do not want a tool select the modules
   that they need and save that composition as their own profile.
-- Users of the earlier profile see more targets in the next plan. Apply replaces
-  existing files at those paths after confirmation and keeps no backup.
+- A stored selection of this profile follows the new list, so its next plan has
+  more targets and prerequisites. Apply replaces existing files at those paths
+  after confirmation and keeps no backup. A saved profile keeps its old list.
 - The earlier composition stays available as
   `--profile personal.workstation --add vcs.git`.
 

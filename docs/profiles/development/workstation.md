@@ -34,13 +34,31 @@ Read the page of each module first. These points matter most:
 
 - Apply replaces existing files at the listed targets and keeps no backup. Copy
   `.zshrc`, `.vimrc`, and the files below `.config` that you want to keep.
-- Create `~/.config/mise/config.toml` if it does not exist, and put `mise` on
-  `PATH` in `~/.zprofile`.
-- Name the folder of the two Zsh plugins in `DOTFILES_SHARE_ROOTS` if they are
-  outside the default share roots.
+- Put the folders of `mise`, `fzf`, `zoxide`, and `starship` on `PATH` in
+  `~/.zprofile`. Lines for `PATH` in the old `.zshrc` are lost, and each new shell
+  would report the missing commands.
+- Create `~/.config/mise/config.toml` if it does not exist.
+- If the two Zsh plugins are outside the default share roots, export their real
+  folders in `DOTFILES_SHARE_ROOTS`, separated by `:`. Links into other folders
+  are not accepted, as the
+  [syntax highlighting page](../../modules/shell/zsh/syntax-highlighting.md#prerequisites-and-managed-configuration)
+  explains. Put the line in `~/.zprofile`, because later plans need it too.
 - Every listed tool must be installed. To leave one out, select the other modules
   and save them as your own profile with
   [`profile save`](../../cli/profile/save.md).
+
+## If you already use this profile
+
+The first version requested only `shell.zsh`, `shell.zsh.autosuggestions`, and
+`vcs.git`.
+
+- A selection that you stored with `config set --profile development.workstation`
+  follows the new list. The next apply also replaces your `.vimrc`,
+  `starship.toml`, and `config.ghostty`, and needs the new tools.
+- A profile that you stored with `profile save` keeps its old modules.
+
+To keep the earlier result, run
+`./bin/dotfiles config set --profile personal.workstation --add vcs.git`.
 
 ## Resolved dependencies
 

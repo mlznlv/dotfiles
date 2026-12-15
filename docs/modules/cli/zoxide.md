@@ -32,6 +32,9 @@ eval "$(zoxide init zsh)"
 The line comes after `shell.zsh.completion`, because zoxide registers its
 completions only when the completion system is active.
 
+The command must be on `PATH` before `.zshrc` runs. Add its folder in your
+`~/.zprofile`, because apply replaces `.zshrc` and the `PATH` lines in it.
+
 ## Options
 
 There are no module options. Export environment variables

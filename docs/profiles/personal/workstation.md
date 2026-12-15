@@ -37,7 +37,7 @@ shell.zsh.autosuggestions
 Add any released macOS-compatible module that does not conflict or share an
 exclusive group, such as [`vcs.git`](../../modules/vcs/git.md) or
 `prompt.starship`. [`development.workstation`](../development/workstation.md)
-requests the complete set of macOS modules.
+requests every released macOS module except `shell.zsh.local`.
 
 ## Selection and planning
 

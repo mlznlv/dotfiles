@@ -332,7 +332,6 @@ check_equal 'development profile creates only its targets' "$(home_files)" "$(pr
     .config/ghostty/config.ghostty .config/git/dotfiles-baseline.inc .config/mise/conf.d/dotfiles.toml .config/starship.toml \
     .config/zsh/aliases.zsh .config/zsh/autosuggestions.zsh .config/zsh/completion.zsh .config/zsh/history.zsh .vimrc .zshrc \
     Applications/Ghostty.app/Contents/Info.plist)"
-check_lacks 'development profile does not request the local include' shell.zsh.local
 check_equal 'development profile activates everything except the local include' "$(grep -v '^$' "$CASE_HOME/.zshrc")" "$(printf '%s\n' "$HEADER" \
     'source -- "$HOME/.config/zsh/history.zsh"' 'source -- "$HOME/.config/zsh/completion.zsh"' 'source -- "$HOME/.config/zsh/aliases.zsh"' \
     "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT" 'eval "$(mise activate zsh)"' 'source <(fzf --zsh)' 'eval "$(zoxide init zsh)"' "$STARSHIP" "$HIGHLIGHT_ARTIFACT")"

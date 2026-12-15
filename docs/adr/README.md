@@ -53,6 +53,8 @@ ADRs 0017 and 0018 supersede only ADR 0010's activation order, shell source
 mappings, and artifact path rule. They add a user-owned include and fixed
 positions for later Zsh integrations. ADR 0014 defines standalone tool modules.
 
+ADR 0020 supersedes only the module list of `development.workstation` in ADR 0015.
+
 ADR 0011 defines a CLI-owned active-selection file and the Phase 4 command,
 precedence, safety, inspection, and cache boundaries. Its acceptance introduces
 no released behavior; focused implementation increments must still ship.

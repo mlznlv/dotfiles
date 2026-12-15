@@ -286,7 +286,7 @@ through explicit profiles.
 **Delivered initial slice:**
 
 - `personal.workstation` requests `shell.zsh` and `shell.zsh.autosuggestions`.
-- `development.workstation` requests the same modules plus `vcs.git`.
+- `development.workstation` first requested the same modules plus `vcs.git`.
 - `vcs.git` manages one fragment, `~/.config/git/dotfiles-baseline.inc`, that
   sets the default branch for new repositories. The user or provisioning adds
   the Git include; Dotfiles changes no global Git file.
