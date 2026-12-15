@@ -40,6 +40,8 @@ There are no module options. To change a setting on one machine, select
 
 ## Plan, apply, verification, and recovery
 
+Apply replaces an existing `~/.config/zsh/completion.zsh` and keeps no backup.
+
 ~~~console
 ./bin/dotfiles resolve --modules shell.zsh.completion --platform macos
 ./bin/dotfiles plan --modules shell.zsh.completion --platform macos
@@ -55,7 +57,9 @@ it again.
 
 ## Platform, security, and privacy notes
 
-This release supports macOS. `compinit` keeps its security check: if a
+This release supports macOS. A new cache folder is private to you, because Zsh
+runs the cache as code. The module does not change an existing folder. `compinit`
+keeps its security check: if a
 completion folder is writable by other users, Zsh asks before it loads functions
 from it. Correct the folder permissions that `compaudit` lists.
 
