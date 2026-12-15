@@ -7,8 +7,8 @@ discovery commands, resolver, command/artifact prerequisite checks, and
 isolated selected-source renderer and planner are released. Safe selected
 configuration apply, flag-based and terminal-only interactive local selection,
 saved-selection consumption, effective-selection inspection, and narrow
-local-selection diagnosis are also released. Application checks remain
-planned. [ADR 0011](adr/0011-define-local-configuration-workflow.md) defines
+local-selection diagnosis are also released. Application checks are released for
+macOS. [ADR 0011](adr/0011-define-local-configuration-workflow.md) defines
 the accepted and fully implemented Phase 4 local-selection architecture.
 
 [ADR 0007](adr/0007-define-configuration-only-modules.md) defines the
@@ -183,7 +183,7 @@ configuration coupling, never a convenient software bundle.
 | `editor.vim` | Manage one `.vimrc` after verifying Vim on macOS | A shell, a terminal, or any Vim plugin |
 | `runtime.mise` | Manage one mise settings file after verifying mise on macOS | Zsh, tool versions, the user's mise configuration, or any installation |
 | `vcs.git` | Manage one Git baseline fragment after verifying Git on macOS | Git installation, identity, signing, or any global Git file |
-| `terminal.ghostty` (future) | Manage selected Ghostty configuration after verifying Ghostty | Zsh, Starship, tmux, or VS Code |
+| `terminal.ghostty` | Manage the Ghostty appearance after verifying Ghostty on macOS | Zsh, Starship, tmux, or VS Code |
 | `editor.vscode` (future) | Manage selected VS Code configuration after verifying VS Code | A terminal, shell, prompt, or extensions not explicitly modeled |
 | `multiplexer.tmux` (future) | Manage selected tmux configuration after verifying tmux | A terminal, shell, or remote-access client |
 
@@ -194,7 +194,8 @@ explicit dependency before planning.
 
 The replacement for provider-install requests is static, platform-specific
 prerequisite data. Command names are checked for presence without running them.
-Application identifiers use a generic platform presence interface. Artifact
+Application identifiers use a generic platform presence interface, which
+[ADR 0019](adr/0019-define-macos-application-presence.md) defines for macOS. Artifact
 locators use a validated root and relative path and are checked for regular-file
 presence without opening, reading, sourcing, or executing the file. Values
 cannot contain arguments, unsafe paths, URLs, shell syntax, hooks, executable
@@ -210,8 +211,9 @@ released checker implements this contract for selected artifact prerequisites.
 
 The released prerequisite command, renderer, planner, and apply path check only
 resolved selected modules for the target platform. External commands are
-located through absolute PATH entries; applications fail closed until their
-platform semantics are accepted. Prerequisite validation is a plan and apply
+located through absolute PATH entries. macOS applications are located in two
+fixed folders; on other platforms, applications fail closed until their semantics
+are accepted. Prerequisite validation is a plan and apply
 precondition. A missing tool produces an error naming the module, prerequisite
 kind, and identifier, with guidance to provide it outside this project. No
 actionable plan or configuration mutation is produced.
@@ -266,6 +268,7 @@ The accepted ownership boundary is exact:
 | `cli.fzf`, `cli.zoxide` | None | The Zsh template activates the selected tool |
 | `editor.vim` | `.vimrc` | Shell-independent Vim defaults only |
 | `runtime.mise` | `.config/mise/conf.d/dotfiles.toml` | Shell-independent mise settings only |
+| `terminal.ghostty` | `.config/ghostty/config.ghostty` | Shell-independent Ghostty appearance only |
 | `vcs.git` | `.config/git/dotfiles-baseline.inc` | One new-repository setting; the user adds the Git include |
 
 The Zsh-owned template compares only known validated module identifiers and
@@ -389,3 +392,4 @@ in [repository structure](repository-structure.md), and delivery order in the
 - [ADR 0015: Define macOS workstation profiles](adr/0015-define-macos-workstation-profiles.md)
 - [ADR 0017: Allow one user-owned Zsh include](adr/0017-allow-one-user-owned-zsh-include.md)
 - [ADR 0018: Extend the Zsh activation order](adr/0018-extend-the-zsh-activation-order.md)
+- [ADR 0019: Define macOS application presence](adr/0019-define-macos-application-presence.md)

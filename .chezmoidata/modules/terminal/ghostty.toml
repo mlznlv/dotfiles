@@ -1,0 +1,12 @@
+[dotfiles.modules."terminal.ghostty"]
+schema = 1
+id = "terminal.ghostty"
+name = "Ghostty"
+summary = "Shared appearance for the Ghostty terminal"
+docs = "docs/modules/terminal/ghostty.md"
+platforms = ["macos"]
+depends = []
+conflicts = []
+exclusive_group = ""
+prerequisites.macos.applications = ["Ghostty.app"]
+home.chezmoi.sources = ["home/dot_config/ghostty/config.ghostty"]

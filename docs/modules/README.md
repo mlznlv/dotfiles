@@ -57,6 +57,8 @@ Manifests are grouped by category.
 │   └── starship.toml
 ├── runtime/
 │   └── mise.toml
+├── terminal/
+│   └── ghostty.toml
 └── vcs/
     └── git.toml
 ~~~
@@ -83,6 +85,8 @@ docs/modules/
 │   └── starship.md
 ├── runtime/
 │   └── mise.md
+├── terminal/
+│   └── ghostty.md
 └── vcs/
     └── git.md
 ~~~
@@ -98,6 +102,7 @@ The available pre-release modules are:
 - editor.vim, standalone and macOS-only
 - prompt.starship
 - runtime.mise, standalone and macOS-only
+- terminal.ghostty, standalone and macOS-only
 - vcs.git, standalone and macOS-only
 
 Their metadata and dependencies are available for discovery and resolution.

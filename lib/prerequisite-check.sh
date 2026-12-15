@@ -186,17 +186,44 @@ prerequisite_render_path_safe() {
     ! printf '%s' "$local_path" | LC_ALL=C grep '[[:cntrl:]]' >/dev/null 2>&1
 }
 
+# Application folders on macOS, one tab-separated label and path per line
+# (ADR 0019).
+prerequisite_application_folders() {
+    if prerequisite_valid_root "${HOME:-}"; then
+        printf 'user\t%s/Applications\n' "${HOME%/}"
+    fi
+    printf 'system\t/Applications\n'
+}
+
+prerequisite_application_present() {
+    local_application=$1
+    while IFS=$'\t' read -r local_label local_folder; do
+        [ ! -f "${local_folder}/${local_application}/Contents/Info.plist" ] || return 0
+    done < <(prerequisite_application_folders)
+    return 1
+}
+
+# Arguments: catalog prerequisite records and the target platform.
 prerequisite_check_records() {
     local_records=$1
+    local_check_platform=${2:-}
     PREREQUISITE_ARTIFACT_FACTS=
     PREREQUISITE_ARTIFACT_FACTS_INVALID=0
     PREREQUISITE_MISSING_FACTS=
     while IFS=$'\t' read -r local_module local_kind local_identifier; do
         [ -n "$local_module" ] || continue
-        if [ "$local_kind" = application ]; then
-            printf 'error: module %s application %s cannot be checked: application prerequisite checking is not implemented\n' "$local_module" "$local_identifier" >&2
-            return 4
-        fi
+        [ "$local_kind" = application ] || continue
+        case "${local_check_platform}:${local_identifier}" in
+            macos:?*.app) ;;
+            macos:*)
+                printf 'error: module %s application %s cannot be checked on macos: the identifier must end in .app\n' "$local_module" "$local_identifier" >&2
+                return 4
+                ;;
+            *)
+                printf 'error: module %s application %s cannot be checked on %s\n' "$local_module" "$local_identifier" "${local_check_platform:-an unknown platform}" >&2
+                return 4
+                ;;
+        esac
     done <<< "$local_records"
     if [ -z "$local_records" ]; then
         printf 'No prerequisites declared.\n'
@@ -208,6 +235,13 @@ prerequisite_check_records() {
         [ -n "$local_module" ] || continue
         case "$local_kind" in
             command) prerequisite_command_present "$local_identifier" && local_present=1 || local_present=0 ;;
+            application)
+                printf 'roots: %s application %s — %s\n' "$local_module" "$local_identifier" "$(
+                    prerequisite_application_folders | while IFS=$'\t' read -r local_label local_folder; do
+                        printf '%s=%s;' "$local_label" "$(prerequisite_sanitize_path "$local_folder")"
+                    done)"
+                prerequisite_application_present "$local_identifier" && local_present=1 || local_present=0
+                ;;
             artifact)
                 printf 'roots: %s artifact %s — %s\n' "$local_module" "$local_identifier" "$(printf '%s' "$PREREQUISITE_ROOT_LABELS" | tr '\n' ';')"
                 if local_resolved_artifact=$(prerequisite_artifact_resolve "$local_identifier"); then
@@ -253,7 +287,7 @@ prerequisite_recheck_artifacts() (
     local local_rendered_facts=$1
     local local_recheck_records
     local_recheck_records=$(run_catalog prerequisites "$5" 0 "" "$2" "$3" "$4") || return $?
-    prerequisite_check_records "$local_recheck_records" > "$6" 2> "$7" || return $?
+    prerequisite_check_records "$local_recheck_records" "$5" > "$6" 2> "$7" || return $?
     [ "$PREREQUISITE_ARTIFACT_FACTS_INVALID" -eq 0 ] &&
         [ "$PREREQUISITE_ARTIFACT_FACTS" = "$local_rendered_facts" ] || return 3
 )

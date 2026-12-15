@@ -13,8 +13,8 @@ and applying an explicit dotfiles composition. For exact syntax, use the
 > install packages.
 >
 > The production catalog exposes the minimal shell composition. Prerequisite
-> identifiers use schema 1. Command and artifact presence checks are available;
-> application checks remain unavailable. Apply manages configuration only and
+> identifiers use schema 1. Command and artifact presence checks are available, and
+> application checks are available on macOS. Apply manages configuration only and
 > never installs software.
 
 ## Before you start
@@ -56,7 +56,7 @@ Confirm the version and validate the catalog:
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 13 modules, 3 profiles
+catalog valid: 14 modules, 3 profiles
 ~~~
 
 The counts cover every released module and curated profile. The profiles are

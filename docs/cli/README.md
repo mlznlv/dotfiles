@@ -13,8 +13,8 @@ Run commands from the repository root with `./bin/dotfiles`.
 > The production catalog contains the [released modules](../modules/README.md)
 > and three profiles: `shell.minimal` on macOS and Debian-family
 > Linux, plus the macOS-only `personal.workstation` and
-> `development.workstation`. Command and artifact prerequisite checks are available; application
-> checks remain deferred. Configuration planning and selected apply are
+> `development.workstation`. Command and artifact prerequisite checks are
+> available, and application checks are available on macOS. Configuration planning and selected apply are
 > available. Flag-based and terminal-only interactive local selection are
 > available, and the four Phase 3 consumers use saved intent only when an
 > explicit base is omitted. Effective-selection inspection and narrow
@@ -27,7 +27,7 @@ $ ./bin/dotfiles help
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 13 modules, 3 profiles
+catalog valid: 14 modules, 3 profiles
 ~~~
 
 Catalog-backed commands, including planning, require
@@ -167,7 +167,7 @@ Use `--all` with a list command to disable platform filtering. Do not combine
 | `0` | Success, including an empty list |
 | `2` | Invalid command syntax |
 | `3` | Missing or unsafe local selection, invalid catalog/composition/platform/destination/prerequisite data/ownership, or an unsafe comparison result |
-| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, or application checking is required |
+| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, or an application prerequisite cannot be checked on the platform |
 | `5` | A selected prerequisite is missing or a Chezmoi comparison failed |
 | `6` | A selected target failed during Chezmoi apply or post-write verification |
 | `129`, `130`, `143` | Handled HUP, INT, or TERM interruption |

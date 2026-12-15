@@ -279,7 +279,7 @@ dotfiles_render_selection_internal() (
     else
         return $?
     fi
-    if prerequisite_check_records "$local_prerequisite_records" >"${local_private}/prerequisites.log" 2>"$local_error_file"; then
+    if prerequisite_check_records "$local_prerequisite_records" "$local_platform" >"${local_private}/prerequisites.log" 2>"$local_error_file"; then
         :
     else
         local_status=$?

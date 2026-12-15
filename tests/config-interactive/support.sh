@@ -98,6 +98,7 @@ Available modules for macos:
   shell.zsh.history
   shell.zsh.local
   shell.zsh.syntax-highlighting
+  terminal.ghostty
   vcs.git'
 }
 

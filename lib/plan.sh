@@ -348,7 +348,7 @@ dotfiles_plan_selection_internal() {
     if ! declare -F prerequisite_check_records >/dev/null 2>&1; then
         source "$PREREQUISITE_PROGRAM"
     fi
-    if prerequisite_check_records "$local_prerequisite_records" > "${local_private}/prerequisites.log" 2> "$DOTFILES_PLAN_ERROR_LOG"; then
+    if prerequisite_check_records "$local_prerequisite_records" "$local_platform" > "${local_private}/prerequisites.log" 2> "$DOTFILES_PLAN_ERROR_LOG"; then
         :
     else
         local_status=$?

@@ -93,8 +93,9 @@ selected configuration, without installing or converging software.
 6. **Prerequisite validation (partially complete):** implemented generic,
    read-only command and artifact checks for selected shell compositions with
    actionable errors, deterministic ADR 0008 discovery, and no invocation.
-   Application checks remain fail-closed and deferred. Depends on the schema
-   migration and accepted ADR 0008.
+   Application checks were deferred to Phase 6, where
+   [ADR 0019](adr/0019-define-macos-application-presence.md) defines them for
+   macOS. Depends on the schema migration and accepted ADR 0008.
 7. **Selection-aware shell rendering gate (complete):** accepted ADR 0010
    with ephemeral render data, exact shell-target ownership, deterministic
    optional activation, artifact-path privacy, and non-destructive deselection
