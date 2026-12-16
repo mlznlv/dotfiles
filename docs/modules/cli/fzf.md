@@ -38,6 +38,9 @@ source <(fzf --zsh)
 The line comes after `shell.zsh.completion`, so fzf keeps normal completion for
 Tab without `**`.
 
+The command must be on `PATH` before `.zshrc` runs. Add its folder in your
+`~/.zprofile`, because apply replaces `.zshrc` and the `PATH` lines in it.
+
 ## Options
 
 There are no module options. Export environment variables such as

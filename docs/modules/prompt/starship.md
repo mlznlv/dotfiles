@@ -36,6 +36,9 @@ When both modules are in one resolved explicit composition, the Zsh-owned
 template emits exactly one static `starship init zsh` activation. The internal
 renderer produces these targets only in isolated output.
 
+With Zsh, `starship` must be on `PATH` before `.zshrc` runs. Add its folder in your
+`~/.zprofile`, because apply replaces `.zshrc` and the `PATH` lines in it.
+
 ## Options
 
 There are no module options. To use another configuration on one machine, export

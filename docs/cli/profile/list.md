@@ -33,7 +33,7 @@ The production catalog prints the released profiles as tab-separated rows in
 identifier order. `--platform macos` and `--all` print all three:
 
 ~~~text
-development.workstation    Development workstation    The shared shell and a Git baseline
+development.workstation    Development workstation    Complete shell, tools, editor, terminal, and Git baseline
 personal.workstation       Personal workstation       Interactive Zsh with command suggestions
 shell.minimal              Minimal shell              Zsh, autosuggestions, and Starship
 ~~~

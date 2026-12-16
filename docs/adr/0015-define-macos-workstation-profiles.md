@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-05
 - Supersedes: None
-- Superseded by: None
+- Superseded by: ADR 0020 (the module list of `development.workstation` only)
 
 ## Context
 

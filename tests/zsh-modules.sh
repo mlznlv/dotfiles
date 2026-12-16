@@ -21,7 +21,7 @@ mkdir -p "$PROBE_BIN" "$SHARE_ROOT/zsh-autosuggestions" "$SHARE_ROOT/zsh-syntax-
 : > "$SHARE_ROOT/zsh-autosuggestions/zsh-autosuggestions.zsh"
 HIGHLIGHT_DIRECTORY="$SHARE_ROOT/zsh-syntax-highlighting"
 : > "$HIGHLIGHT_DIRECTORY/zsh-syntax-highlighting.zsh"
-for probe in zsh starship fzf zoxide brew mise apt apt-get sudo curl git; do
+for probe in zsh starship fzf zoxide vim brew mise apt apt-get sudo curl git; do
     printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$0" >> "$PROBE_LOG"' 'exit 97' > "$PROBE_BIN/$probe"
     chmod +x "$PROBE_BIN/$probe"
 done
@@ -88,8 +88,8 @@ check_equal 'core bytes' "$ZSHRC" "$(printf '%s\nx' "$HEADER")"
 apply_new personal --profile personal.workstation
 check_equal 'personal workstation bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\n\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT")"
 PERSONAL_ZSHRC=$ZSHRC
-apply_new development --profile development.workstation
-check_equal 'development workstation bytes' "$ZSHRC" "$PERSONAL_ZSHRC"
+apply_new personal-git --profile personal.workstation --add vcs.git
+check_equal 'personal workstation with Git bytes' "$ZSHRC" "$PERSONAL_ZSHRC"
 apply_new minimal --profile shell.minimal
 check_equal 'minimal shell bytes' "$ZSHRC" "$(printf '%s\n%s\n%s\n\n%s\nx' "$HEADER" "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT" "$STARSHIP")"
 
@@ -320,6 +320,32 @@ ${LOCAL_LINES%%$'\n'*}
 $HIGHLIGHT_ARTIFACT
 ORDER
 check_equal 'highlighting is the last line' "$(tail -n 1 "$CASE_HOME/.zshrc")" "$HIGHLIGHT_ARTIFACT"
+
+# The development profile (ADR 0020): every requested module, and nothing else.
+CASE_HOME="${TEST_ROOT}/homes/development"
+mkdir -p "${CASE_HOME}/Applications/Ghostty.app/Contents"
+: > "${CASE_HOME}/Applications/Ghostty.app/Contents/Info.plist"
+run_cli apply --profile development.workstation --platform macos --yes
+check_status 'development profile applies' 0
+check_contains 'development profile plans ten targets' 'Plan: 10 configuration changes for macos'
+check_equal 'development profile creates only its targets' "$(home_files)" "$(printf './%s ' \
+    .config/ghostty/config.ghostty .config/git/dotfiles-baseline.inc .config/mise/conf.d/dotfiles.toml .config/starship.toml \
+    .config/zsh/aliases.zsh .config/zsh/autosuggestions.zsh .config/zsh/completion.zsh .config/zsh/history.zsh .vimrc .zshrc \
+    Applications/Ghostty.app/Contents/Info.plist)"
+check_equal 'development profile activates everything except the local include' "$(grep -v '^$' "$CASE_HOME/.zshrc")" "$(printf '%s\n' "$HEADER" \
+    'source -- "$HOME/.config/zsh/history.zsh"' 'source -- "$HOME/.config/zsh/completion.zsh"' 'source -- "$HOME/.config/zsh/aliases.zsh"' \
+    "$SUGGEST_CONFIG" "$SUGGEST_ARTIFACT" 'eval "$(mise activate zsh)"' 'source <(fzf --zsh)' 'eval "$(zoxide init zsh)"' "$STARSHIP" "$HIGHLIGHT_ARTIFACT")"
+run_cli apply --profile development.workstation --platform macos --yes
+check_equal 'development profile converges' "$OUTPUT" 'No changes.'
+mv "$PROBE_BIN/zoxide" "$PROBE_BIN/zoxide.hidden"
+CASE_HOME="${TEST_ROOT}/homes/development-missing"
+mkdir -p "${CASE_HOME}/Applications/Ghostty.app/Contents"
+: > "${CASE_HOME}/Applications/Ghostty.app/Contents/Info.plist"
+run_cli apply --profile development.workstation --platform macos --yes
+check_status 'development profile without one tool stops' 5
+check_contains 'development profile names the missing tool' 'module cli.zoxide requires command zoxide on macos'
+check_equal 'development profile without one tool changes nothing' "$(home_files)" './Applications/Ghostty.app/Contents/Info.plist '
+mv "$PROBE_BIN/zoxide.hidden" "$PROBE_BIN/zoxide"
 
 check_equal 'no prerequisite, provider, or installer ran' "$(cat "$PROBE_LOG")" ''
 

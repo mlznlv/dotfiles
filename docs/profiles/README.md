@@ -40,16 +40,14 @@ The released profiles are:
   shell.zsh.autosuggestions, and prompt.starship.
 - [personal.workstation](personal/workstation.md), containing shell.zsh and
   shell.zsh.autosuggestions on macOS.
-- [development.workstation](development/workstation.md), containing the same
-  modules plus vcs.git on macOS, under
-  [ADR 0015](../adr/0015-define-macos-workstation-profiles.md).
+- [development.workstation](development/workstation.md), containing the complete
+  shell, command-line tools, mise, Starship, Vim, Ghostty, and Git modules on
+  macOS, under [ADR 0020](../adr/0020-extend-the-development-workstation-profile.md).
 
 Later curated profiles can represent:
 
 - Broader personal MacBook Air settings for browsing, routines, and homelab
   access.
-- Broader developer Mac Pro settings, such as terminal, editor, and runtime
-  configuration.
 - A Debian-family remote development guest.
 - A general homelab server.
 - Narrow security-lab and hypervisor-host targets.

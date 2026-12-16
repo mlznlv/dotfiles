@@ -2,7 +2,7 @@
 schema = 1
 id = "development.workstation"
 name = "Development workstation"
-summary = "The shared shell and a Git baseline"
+summary = "Complete shell, tools, editor, terminal, and Git baseline"
 docs = "docs/profiles/development/workstation.md"
 platforms = ["macos"]
-modules = ["shell.zsh", "shell.zsh.autosuggestions", "vcs.git"]
+modules = ["shell.zsh", "shell.zsh.history", "shell.zsh.completion", "shell.zsh.aliases", "shell.zsh.autosuggestions", "shell.zsh.syntax-highlighting", "runtime.mise", "cli.fzf", "cli.zoxide", "prompt.starship", "editor.vim", "terminal.ghostty", "vcs.git"]
