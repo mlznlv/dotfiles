@@ -18,7 +18,7 @@ Check the following and report only what fails. Say plainly when something
 passes rather than padding the report.
 
 **Branch policy.** Work belongs on a branch taken from the current `master` and
-targeted at `master`, using the `agent/<description>` form and deleted after
+targeted at `master`, using the `<type>/<description>` form and deleted after
 merge. `legacy` is never modified or targeted. There is no integration branch:
 report any branch taken from or aimed at `next`, which is retired, or at
 `legacy`.

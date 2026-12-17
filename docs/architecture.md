@@ -394,3 +394,4 @@ in [repository structure](repository-structure.md), and delivery order in the
 - [ADR 0018: Extend the Zsh activation order](adr/0018-extend-the-zsh-activation-order.md)
 - [ADR 0019: Define macOS application presence](adr/0019-define-macos-application-presence.md)
 - [ADR 0020: Extend the development workstation profile](adr/0020-extend-the-development-workstation-profile.md)
+- [ADR 0021: Name branches and commits by change type](adr/0021-name-branches-and-commits-by-change-type.md)

@@ -7,7 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `master` is the active, stable, and only integration branch. Create every branch
 from its latest commit and target every pull request at `master`.
 
-Task branches use the `agent/<description>` form and are deleted after merge.
+Task branches use the `<type>/<description>` form and are deleted after merge.
+Commit subjects and pull request titles follow Conventional Commits, and
+nothing names the AI tools used ([ADR 0021](docs/adr/0021-name-branches-and-commits-by-change-type.md)).
 `legacy` is a read-only recovery snapshot that is never modified or targeted.
 There is no separate integration branch: a change is integrated when its pull
 request merges into `master`, after the repository owner's explicit review.

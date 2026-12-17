@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-08
 - Supersedes: None
-- Superseded by: None
+- Superseded by: ADR 0021 (the task branch form only)
 
 ## Context
 
