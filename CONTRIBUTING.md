@@ -11,7 +11,8 @@ Follow the roadmap in dependency order. Do not implement work before its archite
 - `legacy` is a read-only recovery snapshot. Never modify it or target it with
   pull requests.
 
-Task branches use the `agent/<description>` form and are deleted after merge.
+Task branches use the `<type>/<description>` form from
+[Commits and branches](#commits-and-branches) and are deleted after merge.
 
 The legacy branch may be removed after the new implementation has passed its
 recovery window and no rollback need remains.
@@ -43,7 +44,22 @@ Catalog and CLI changes require chezmoi. Validate them with:
 bash scripts/check.sh
 ~~~
 
-Use conventional commit prefixes where practical, such as docs, feat, fix, test, and chore.
+## Commits and branches
+
+- Write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+  `<type>[(<scope>)][!]: <description>`, in English and the imperative mood, without a trailing
+  period, at most 72 characters. Use `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`,
+  `ci`, `chore`, `style` or `revert`. Mark a breaking change with `!` and a `BREAKING CHANGE:`
+  footer.
+- Name a branch `<type>/<short-kebab-description>` with the same types, for example
+  `fix/quota-reset-parsing`.
+- Title a pull request like a commit subject: a squash merge turns the title into the commit.
+- Leave out every trace of the AI tools used: no `Co-Authored-By` trailer, author or
+  "Generated with" line that names a model or an assistant, in commits or pull requests.
+- Delete a branch once its pull request is merged. Never rewrite history that is already on the
+  default branch.
+
+ADR 0021 records this decision.
 
 ## Verification checkpoint
 

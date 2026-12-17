@@ -282,7 +282,7 @@ stable top-level entrypoints.
 | `legacy` | Read-only recovery snapshot | None; never a pull-request target |
 
 Work branches start from the latest `master` and target `master`, use the
-`agent/<description>` form, and are deleted after merge. Each pull request is
+`<type>/<description>` form, and are deleted after merge. Each pull request is
 integrated by the repository owner's explicit review and approval.
 
 ## GitHub labels
