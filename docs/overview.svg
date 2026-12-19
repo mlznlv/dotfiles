@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="112" viewBox="0 0 840 112" role="img" aria-labelledby="title">
+  <title id="title">Select · Profile or module → Preview · Affected files → Apply · After confirmation</title>
+  <rect width="840" height="112" rx="14" fill="#101D2D"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(28 56)">
+      <rect y="-25" width="50" height="50" rx="14" fill="#6FE1CB" opacity=".10"/>
+      <path transform="translate(9 -16)" d="M3 7h8m6 0h12M3 16h16m6 0h4M3 25h3m6 0h17M17 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M25 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 25a3 3 0 1 1-6 0 3 3 0 1 1 6 0" stroke="#6FE1CB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="66" y="-3" fill="#F5F8FC" font-size="21" font-weight="700">Select</text>
+      <text x="66" y="20" fill="#BBCBDD" font-size="16">Profile or module</text>
+      <path d="M231 0h19m-6-6 6 6-6 6" fill="none" stroke="#69849B" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(306 56)">
+      <rect y="-25" width="50" height="50" rx="14" fill="#6FE1CB" opacity=".10"/>
+      <path transform="translate(9 -16)" d="M6 3h14l6 6v20H6z M19 3v7h7M11 14h6m-3-3v6m-3 6h9" stroke="#6FE1CB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="66" y="-3" fill="#F5F8FC" font-size="21" font-weight="700">Preview</text>
+      <text x="66" y="20" fill="#BBCBDD" font-size="16">Affected files</text>
+      <path d="M231 0h19m-6-6 6 6-6 6" fill="none" stroke="#69849B" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(584 56)">
+      <rect y="-25" width="50" height="50" rx="14" fill="#6FE1CB" opacity=".10"/>
+      <path transform="translate(9 -16)" d="M27 14v2a12 12 0 1 1-9-11M11 15l5 5L29 6" stroke="#6FE1CB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="66" y="-3" fill="#F5F8FC" font-size="21" font-weight="700">Apply</text>
+      <text x="66" y="20" fill="#BBCBDD" font-size="16">After confirmation</text>
+    </g>
+  </g>
+</svg>
