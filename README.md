@@ -1,23 +1,29 @@
-# dotfiles
+# Dotfiles
 
-A modular, reproducible, and security-conscious configuration layer for macOS
-and Debian-family Linux.
+Choose the shell settings you want on macOS or Debian-family Linux.
+Preview each file change before applying it with chezmoi.
 
-> [!IMPORTANT]
-> The read-only schema-1 shell catalog, resolver, command/artifact prerequisite
-> checks, isolated selected-source renderer, and configuration plan are
-> available. Safe selected configuration apply and both flag-based and
-> terminal-only interactive local selection are also available. Resolution,
-> prerequisite checks, planning, and apply consume that saved intent when an
-> explicit base is omitted. Read-only effective-selection inspection and
-> narrow local-selection diagnosis are available. No public render command or
-> software installation behavior exists.
+[User guide](docs/user-guide/README.md) · [Profiles](docs/profiles/README.md) · [Modules](docs/modules/README.md) · [Command reference](docs/cli/README.md)
+
+![Select a profile or module, preview the file changes and confirm before applying.](docs/overview.svg)
 
 ## Start here
 
-The [user guide](docs/user-guide/README.md) provides the shortest setup and
-composition workflow. Use the [command guide](docs/cli/README.md) for exact
-syntax and examples.
+With Bash and [chezmoi](https://www.chezmoi.io/) installed, run these read-only
+commands from the repository root. Start with one module to see the smallest plan.
+
+~~~sh
+./bin/dotfiles profile list
+./bin/dotfiles plan --modules shell.zsh
+~~~
+
+The plan lists the affected paths without printing file contents. If a
+prerequisite is missing, install it separately and run the plan again.
+
+> [!IMPORTANT]
+> To apply the example above, use `./bin/dotfiles apply --modules shell.zsh`
+> and confirm the plan. Always use the project CLI for these files. Avoid
+> running `chezmoi apply` directly. Dotfiles never installs software.
 
 ## Goals
 
