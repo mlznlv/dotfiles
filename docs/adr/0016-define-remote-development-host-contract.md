@@ -143,7 +143,7 @@ qualify:
 
 - `.ssh` and everything below it
 - `.profile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.bashrc`
-- `.zshenv`, `.zprofile`, `.zlogin`, `.zlogout`, `.login`, `.cshrc`
+- `.zshenv`, `.zprofile`, `.zlogin`, `.zlogout`, `.login`, `.cshrc`, `.tcshrc`
 - `.k5login`, `.rhosts`, `.shosts`
 - `.pam_environment`, `.gnupg`
 - `.config/systemd`, `.config/environment.d`, `.local/share/systemd/user`
