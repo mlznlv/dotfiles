@@ -43,7 +43,8 @@ the terminal. Add `set mouse=a` to your own file to turn it on.
 
 ## Plan, apply, verification, and recovery
 
-Apply replaces an existing `.vimrc` and keeps no backup. Copy yours first.
+Apply replaces an existing `.vimrc` and
+[keeps a copy](../../cli/apply.md#copies-of-replaced-files) of the old file.
 
 Vim reads only the first user vimrc that it finds. After apply, it ignores an
 existing `~/.vim/vimrc` or `~/.config/vim/vimrc`, although the plan shows only a

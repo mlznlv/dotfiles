@@ -74,10 +74,12 @@ configuration_command() {
             "$DOTFILES_EFFECTIVE_ADDITIONAL" "$DOTFILES_SELECTION_PLATFORM"
         return $?
     fi
-    if [ ! -f "$APPLY_PROGRAM" ]; then
+    if [ ! -f "$APPLY_PROGRAM" ] || [ ! -f "$PRESERVE_PROGRAM" ]; then
         printf 'error: configuration apply implementation is missing\n' >&2
         return 4
     fi
+    # shellcheck source=../lib/preserve.sh
+    source "$PRESERVE_PROGRAM"
     # shellcheck source=../lib/apply.sh
     source "$APPLY_PROGRAM"
     dotfiles_apply_selection "$DOTFILES_SELECTION_EXPLICIT_BASE" \

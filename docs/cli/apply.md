@@ -54,6 +54,33 @@ changed destination base bytes must also match their displayed-plan private
 snapshot. Any deletion, unsafe replacement, corruption, selection change, or
 other drift fails before Chezmoi mutation and asks the user to rerun.
 
+## Copies of replaced files
+
+After confirmation and before the first replacement, apply copies the current
+bytes of every `update` target to a new directory for this run:
+
+~~~text
+$HOME/.config/dotfiles/replaced/<UTC timestamp>.<random suffix>/<target>
+~~~
+
+The root is `$XDG_CONFIG_HOME` instead of `$HOME/.config` when that variable is
+set. Directories use mode `0700` and files `0600`. Apply compares every copy with
+the file that it will replace, then reports the count and location. A run
+without an `update` target makes no copy and prints no such line.
+
+If a copy cannot be made or does not match, apply replaces nothing, prints
+`error: existing files could not be preserved; no changes were applied`, and
+exits 4. Missing directories are created, but unsafe state storage is refused:
+the root and its `dotfiles` directory must be real directories that you own,
+outside the repository, and `dotfiles` and `replaced` must have mode `0700`. An
+update therefore fails when `~/.config` is a symbolic
+link, even if only `.zshrc` changes.
+
+Apply never deletes, restores, or exports copies. See the
+[user guide](../user-guide/README.md#recover-a-replaced-file) for recovery and
+removal, and [ADR 0022](../adr/0022-preserve-replaced-files-on-apply.md) for the
+proposed contract.
+
 ## Mutation boundary
 
 Chezmoi is invoked once per changed target in displayed order. Each invocation
@@ -90,6 +117,22 @@ Plan: 1 configuration change for macos
    network: no; privilege: none
 
 Software installation: none
+Apply complete: 1 completed, 0 failed, 0 unattempted
+~~~
+
+Replacing an existing file:
+
+~~~console
+$ ./bin/dotfiles apply --modules shell.zsh --platform debian --yes
+Prerequisites: satisfied
+Plan: 1 configuration change for debian
+
+1. update shell.zsh chezmoi:target:.zshrc
+   source: home/dot_zshrc.tmpl
+   network: no; privilege: none
+
+Software installation: none
+Preserved: 1 file in $HOME/.config/dotfiles/replaced/20260102T030405Z.a1B2c3
 Apply complete: 1 completed, 0 failed, 0 unattempted
 ~~~
 
@@ -134,9 +177,14 @@ Completed targets are not rolled back. Correct the prerequisite, destination,
 or external failure and run a new `dotfiles plan` or `dotfiles apply`
 invocation. The new invocation recomputes current state, omits already
 converged targets, and never replays the earlier plan. No removal, repair,
-automatic retry, backup, or broad recovery action is performed.
+automatic retry, restore, or broad recovery action is performed. Copies made
+before the failure remain, including copies of unattempted targets.
 
-All Chezmoi output, raw paths, destination base snapshots, rendered files, plan
+An edit by another process between the final check and the write by Chezmoi can
+be replaced without a copy.
+
+Except for the [copies of replaced files](#copies-of-replaced-files), all
+Chezmoi output, raw paths, destination base snapshots, rendered files, plan
 authority, cache, state, and errors remain in mode-restricted temporary storage
 and are removed on success, no-change, cancellation, failure, and handled
 signals.
@@ -148,7 +196,7 @@ signals.
 | `0` | Applied successfully, cancelled before mutation, or already converged |
 | `2` | Invalid syntax or non-interactive changes without `--yes` |
 | `3` | Invalid catalog, composition, platform, prerequisite data, ownership, destination, unsafe target, malformed state, or confirmation-time drift |
-| `4` | Required internal component or Chezmoi is unavailable |
+| `4` | Required internal component or Chezmoi is unavailable, or existing files could not be preserved; no managed file changed |
 | `5` | Selected prerequisite, artifact recheck, render, or comparison failed before mutation |
 | `6` | Chezmoi apply or post-target verification failed after mutation began |
 | `129`, `130`, `143` | Handled HUP, INT, or TERM interruption |

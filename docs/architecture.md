@@ -329,7 +329,11 @@ configuration, custom tools, prompts, externals, scripts, recursion, and
 unselected targets excluded. Apply rechecks destination safety immediately
 before each invocation, including equality with the fresh base snapshot for an
 update, and verifies the resulting regular file byte-for-byte against the fresh
-render before counting it completed. Autosuggestions is revalidated again
+render before counting it completed. Before the first replacement, it copies the
+current bytes of every update target to user-only local state and verifies each
+copy; a failure stops apply with no managed file changed
+([ADR 0022](adr/0022-preserve-replaced-files-on-apply.md), proposed).
+Autosuggestions is revalidated again
 immediately before the Zsh-owned `.zshrc` target. The first failure stops later
 invocations and reports completed, failed, and unattempted targets without
 rollback. Repeated apply converges idempotently.
@@ -341,7 +345,9 @@ state, generic prerequisite presence, and current selected destination state.
 The planner disables local chezmoi configuration and custom diff behavior. It
 has no custom state database. The schema-1 active-selection file is a narrow
 CLI-owned intent document, not managed-home or plan state. `config set` and
-`config interactive` are its only writers. The five selection-consuming
+`config interactive` are its only writers. Apply adds copies of replaced files
+below `replaced/` in the same state directory. They are recovery data for the
+user, and no command reads them back. The five selection-consuming
 commands are strict read-only consumers only when an explicit base is omitted;
 doctor is an always-local narrow diagnostic. Disposable generated caches must
 not become authority.
@@ -352,6 +358,8 @@ not become authority.
   are removed before the planner returns.
 - The persistent active-selection document is mode `0600` below a mode-`0700`
   dedicated directory and contains only canonical selection intent.
+- Copies of replaced files are mode `0600` below mode-`0700` directories, can
+  hold private content, and are never printed, exported, or deleted by the CLI.
 - Displayed-plan authority, apply output, fresh render data, cache, and
   apply-private state remain mode-restricted and are removed on success,
   cancellation, failure, and handled signals.

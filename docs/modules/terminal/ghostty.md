@@ -41,8 +41,9 @@ error.
 
 ## Plan, apply, verification, and recovery
 
-Apply replaces an existing `config.ghostty` and keeps no backup. Move the settings
-that you want to keep to `local.ghostty` first. Ghostty also still reads the older
+Apply replaces an existing `config.ghostty` and
+[keeps a copy](../../cli/apply.md#copies-of-replaced-files) of the old file. Move
+the settings that you want to keep to `local.ghostty` first. Ghostty also still reads the older
 file name `~/.config/ghostty/config`, before the managed file. Move its settings
 too, and then remove it.
 

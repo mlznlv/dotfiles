@@ -271,6 +271,10 @@ dotfiles_apply_recompute_and_apply() {
     : > "$DOTFILES_APPLY_ERROR_LOG" || return 4
     : > "$DOTFILES_APPLY_RECHECK_LOG" || return 4
 
+    # All copies exist and match before the first replacement. Status 7 is
+    # internal: stderr is private here, so the caller reports the failure.
+    dotfiles_preserve_replaced "$local_plan_records" "$local_base_snapshot" || return 7
+
     while IFS=$'\t' read -r local_module local_action local_source local_target local_extra; do
         [ -n "$local_module" ] || continue
         local_index=$((local_index + 1))
@@ -449,6 +453,10 @@ dotfiles_apply_selection() {
         4) printf 'error: configuration apply foundation became unavailable after confirmation\n' >&2 ;;
         5) printf 'error: selected prerequisites, artifact, render, or comparison changed after confirmation; rerun dotfiles apply\n' >&2 ;;
         6|129|130|143) ;;
+        7)
+            printf 'error: existing files could not be preserved; no changes were applied\n' >&2
+            return 4
+            ;;
         *) printf 'error: configuration apply failed before mutation\n' >&2 ;;
     esac
     return "$local_status"

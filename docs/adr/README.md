@@ -36,6 +36,7 @@ supersedes an earlier one instead of rewriting history.
 | [0019](0019-define-macos-application-presence.md) | Accepted | Define macOS application presence |
 | [0020](0020-extend-the-development-workstation-profile.md) | Accepted | Extend the development workstation profile |
 | [0021](0021-name-branches-and-commits-by-change-type.md) | Accepted | Name branches and commits by change type |
+| [0022](0022-preserve-replaced-files-on-apply.md) | Proposed | Preserve replaced files on apply |
 
 ADR 0007 partially supersedes ADRs 0004 and 0006. Their unaffected safety
 decisions and immutable historical text remain accepted.
@@ -57,6 +58,9 @@ positions for later Zsh integrations. ADR 0014 defines standalone tool modules.
 ADR 0020 supersedes only the module list of `development.workstation` in ADR 0015.
 
 ADR 0021 supersedes only the task branch form of ADR 0012.
+
+ADR 0022 proposes copies of replaced files. It adds to ADRs 0006 and 0011 and
+supersedes neither.
 
 ADR 0011 defines a CLI-owned active-selection file and the Phase 4 command,
 precedence, safety, inspection, and cache boundaries. Its acceptance introduces

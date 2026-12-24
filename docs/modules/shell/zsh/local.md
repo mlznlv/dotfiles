@@ -58,8 +58,9 @@ file in place.
 
 ## Move an existing configuration
 
-Apply replaces the complete `.zshrc` and keeps no backup. Before the first
-apply, copy your `.zshrc` and move the settings that you want to keep to
+Apply replaces the complete `.zshrc` and
+[keeps a copy](../../../cli/apply.md#copies-of-replaced-files) of the old file.
+Before the first apply, move the settings that you want to keep to
 `~/.config/zsh/local.zsh`. Remove them from that file when a module covers them.
 
 ## Platform, security, and privacy notes
