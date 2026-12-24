@@ -50,6 +50,8 @@ path, artifact root, or temporary path.
 
 Changed steps sort by normalized target and module. An absent target is
 `create`; a differing regular file is `update`; an unchanged target is omitted.
+Apply [keeps a copy](apply.md#copies-of-replaced-files) of each `update` target
+before it replaces it.
 The planner never invents delete, remove, deactivate, install, repair, or
 provider effects. If all selected targets match, it prints exactly
 `No changes.`

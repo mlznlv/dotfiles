@@ -233,6 +233,43 @@ written bytes, and stops at the first failure. A second identical apply prints
 exactly `No changes.` without prompting. Omitted module files are not inspected,
 reported, removed, or cleaned.
 
+### Recover a replaced file
+
+A plan step marked `update` replaces an existing file. Before the first
+replacement, apply copies the current bytes of all these files and reports where:
+
+~~~text
+Preserved: 1 file in $HOME/.config/dotfiles/replaced/20260102T030405Z.a1B2c3
+~~~
+
+The directory contains each file under its path relative to HOME. The root is
+`$XDG_CONFIG_HOME` when that variable is set. To compare a copy, and then to put
+it back, use the reported directory:
+
+~~~console
+run="$HOME/.config/dotfiles/replaced/20260102T030405Z.a1B2c3"
+diff "$run/.zshrc" ~/.zshrc
+cp "$run/.zshrc" ~/.zshrc
+~~~
+
+The next apply of the same selection replaces the file again and makes a new
+copy. To keep a setting, move it to a file that Dotfiles does not manage, such as
+the include of [`shell.zsh.local`](../modules/shell/zsh/local.md).
+
+Copies are readable only by you, but they can contain secrets from the old files.
+Dotfiles never deletes them. List the runs, then remove a directory that you no
+longer need:
+
+~~~console
+ls "$HOME/.config/dotfiles/replaced"
+rm -r "$HOME/.config/dotfiles/replaced/20260102T030405Z.a1B2c3"
+~~~
+
+Copies have mode `0600`, not the mode of the old file. Do not edit a target while
+apply runs: an edit immediately before the write can be replaced without a copy.
+If apply cannot make the copies, it changes nothing. See
+[apply](../cli/apply.md#copies-of-replaced-files) for the storage requirements.
+
 ## Save local selection
 
 For a guided workflow, start with terminal stdin and choose from the compatible
@@ -370,7 +407,8 @@ Available commands do not:
 - Remove, prune, clean, or roll back configuration.
 
 Only `apply` writes managed home configuration, and only after printing and
-recomputing the selected plan with exact intent. `config set` and
+recomputing the selected plan with exact intent. It also writes the copies of
+replaced files. `config set` and
 `config interactive` write only the CLI-owned active-selection file and
 necessary owned configuration directories. Selection consumers read that file
 strictly and never rewrite it. `config inspect` and `config doctor` are also

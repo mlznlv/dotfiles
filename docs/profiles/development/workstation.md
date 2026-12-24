@@ -32,8 +32,9 @@ extends the first version from
 
 Read the page of each module first. These points matter most:
 
-- Apply replaces existing files at the listed targets and keeps no backup. Copy
-  `.zshrc`, `.vimrc`, and the files below `.config` that you want to keep.
+- Apply replaces existing files at the listed targets and
+  [keeps copies](../../cli/apply.md#copies-of-replaced-files) of the old files. Move
+  the settings that you want to keep before you apply.
 - Put the folders of `mise`, `fzf`, `zoxide`, and `starship` on `PATH` in
   `~/.zprofile`. Lines for `PATH` in the old `.zshrc` are lost, and each new shell
   would report the missing commands.
