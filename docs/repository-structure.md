@@ -73,6 +73,7 @@ outside the repository and managed home sources.
 │   ├── prerequisite-check.sh
 │   └── render.sh
 ├── scripts/
+│   ├── check-branch-policy.sh
 │   ├── check-maintainability.sh
 │   ├── check-remote-host-contract.sh
 │   ├── maintainability/
@@ -97,6 +98,7 @@ outside the repository and managed home sources.
 │   │   ├── convergence-and-scope.sh
 │   │   ├── recomputation-and-failures.sh
 │   │   └── signals-privacy-and-cleanup.sh
+│   ├── branch-policy.sh
 │   ├── config-consumption.sh
 │   ├── config-consumption/
 │   │   ├── support.sh
