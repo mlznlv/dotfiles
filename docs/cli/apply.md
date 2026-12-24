@@ -79,7 +79,7 @@ link, even if only `.zshrc` changes.
 Apply never deletes, restores, or exports copies. See the
 [user guide](../user-guide/README.md#recover-a-replaced-file) for recovery and
 removal, and [ADR 0022](../adr/0022-preserve-replaced-files-on-apply.md) for the
-proposed contract.
+contract.
 
 ## Mutation boundary
 

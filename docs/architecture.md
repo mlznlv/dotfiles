@@ -332,7 +332,7 @@ update, and verifies the resulting regular file byte-for-byte against the fresh
 render before counting it completed. Before the first replacement, it copies the
 current bytes of every update target to user-only local state and verifies each
 copy; a failure stops apply with no managed file changed
-([ADR 0022](adr/0022-preserve-replaced-files-on-apply.md), proposed).
+([ADR 0022](adr/0022-preserve-replaced-files-on-apply.md)).
 Autosuggestions is revalidated again
 immediately before the Zsh-owned `.zshrc` target. The first failure stops later
 invocations and reports completed, failed, and unattempted targets without
