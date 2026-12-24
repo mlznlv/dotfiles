@@ -390,7 +390,8 @@ for mutating in \
     './bin/dotfiles profile save' \
     './bin/dotfiles profile import' \
     './bin/dotfiles config set' \
-    './bin/dotfiles config interactive'; do
+    './bin/dotfiles config interactive' \
+    './bin/dotfiles backup prune'; do
     if printf '%s\n' "$allowed" | grep -Fq -- "$mutating"; then
         fail "mutating command is not allowed: ${mutating}"
     else

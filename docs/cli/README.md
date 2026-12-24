@@ -6,7 +6,8 @@ explicitly apply selected home configuration. Only `apply` mutates managed
 home targets, and it first copies the files that it replaces to CLI-owned local
 state; `config set` and `config interactive` change only the CLI-owned
 local selection file, and `profile save` and `profile import` add only CLI-owned
-saved profiles. No command installs software.
+saved profiles. `backup prune` deletes only older runs of those copies, after
+confirmation. No command installs software.
 
 Run commands from the repository root with `./bin/dotfiles`.
 
@@ -58,6 +59,8 @@ Catalog-backed commands, including planning, require
 | Check selected prerequisites | `dotfiles prerequisite check ...` | [prerequisite check](prerequisite/check.md) |
 | Build a read-only configuration plan | `dotfiles plan ...` | [plan](plan.md) |
 | Recompute, confirm, and apply selected configuration | `dotfiles apply ...` | [apply](apply.md) |
+| List copies of replaced files | `dotfiles backup list` | [backup list](backup/list.md) |
+| Delete old copies of replaced files | `dotfiles backup prune --keep <n>` | [backup prune](backup/prune.md) |
 
 ## Typical workflow
 
@@ -167,8 +170,8 @@ Use `--all` with a list command to disable platform filtering. Do not combine
 | --- | --- |
 | `0` | Success, including an empty list |
 | `2` | Invalid command syntax |
-| `3` | Missing or unsafe local selection, invalid catalog/composition/platform/destination/prerequisite data/ownership, or an unsafe comparison result |
-| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, an application prerequisite cannot be checked on the platform, or apply could not preserve existing files |
+| `3` | Missing or unsafe local selection, invalid catalog/composition/platform/destination/prerequisite data/ownership, an unsafe comparison result, or unsafe storage for copies of replaced files |
+| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, an application prerequisite cannot be checked on the platform, apply could not preserve existing files, or backup prune could not fully remove a run |
 | `5` | A selected prerequisite is missing or a Chezmoi comparison failed |
 | `6` | A selected target failed during Chezmoi apply or post-write verification |
 | `129`, `130`, `143` | Handled HUP, INT, or TERM interruption |
@@ -235,6 +238,13 @@ cannot. Make that root and its `dotfiles` directory real directories that you
 own, set `dotfiles` and `replaced` to mode `0700`, check the free space, and
 rerun. See [apply](apply.md#copies-of-replaced-files).
 
+### Copies of replaced files accumulate
+
+Run `backup list` to see each run, then `backup prune --keep <n>` to keep the
+newest `<n>` and delete the rest after confirmation. Entries with an unexpected
+name, owner, or mode are counted and never deleted; inspect them with `ls -la`.
+See [backup prune](backup/prune.md).
+
 ## Safety
 
 The CLI reads catalog data, basic operating-system facts, PATH and artifact
@@ -246,6 +256,9 @@ or invoke prerequisites, use the network, request elevated privileges, call
 software providers, or display destination or state contents. Apply delegates
 only confirmed, freshly verified selected files to Chezmoi, keeps user-only
 copies of the files that it replaces, and performs no rollback or removal.
+`backup list` is read-only and prints no file content or raw private path.
+`backup prune` deletes only confirmed older run directories of those copies and
+never follows a symbolic link.
 
 For an end-to-end introduction, read the [user guide](../user-guide/README.md).
 Future commands are tracked in the [roadmap](../roadmap.md). Contributors adding

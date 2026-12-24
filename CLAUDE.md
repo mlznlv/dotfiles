@@ -56,10 +56,10 @@ Catalog commands need `chezmoi` on `PATH`; `help` and `version` do not.
 
 ## Architecture
 
-`bin/dotfiles` is a 134-line bootstrap that resolves the repository root and
+`bin/dotfiles` is a 145-line bootstrap that resolves the repository root and
 loads `lib/cli.sh`, which is a facade over `lib/cli/`. Execution concerns live
-in `lib/plan.sh`, `lib/render.sh`, `lib/apply.sh`, `lib/preserve.sh`, and
-`lib/prerequisite-check.sh`; local selection state lives behind
+in `lib/plan.sh`, `lib/render.sh`, `lib/apply.sh`, `lib/preserve.sh`,
+`lib/backup.sh`, and `lib/prerequisite-check.sh`; local selection state lives behind
 `lib/config-state.sh` and `lib/config-state/`, and saved profiles behind
 `lib/saved-profile.sh` and `lib/saved-profile/`.
 
@@ -146,7 +146,7 @@ rules; read them before restructuring anything.
   missing prerequisite, and an apply failure. `docs/cli/README.md` owns the
   table. Errors go to stderr.
 - **Read-only commands stay read-only.** `resolve`, `plan`, `prerequisite
-  check`, `config inspect`, and `config doctor` must not mutate. Suites assert
+  check`, `config inspect`, `config doctor`, and `backup list` must not mutate. Suites assert
   that no provider, pager, editor, network, or privilege helper is invoked.
 - Shell runs under `set -u` and not `set -e`. Functions return numeric status
   and callers propagate it explicitly.
@@ -186,7 +186,7 @@ full gate, which is far too slow for an edit-time check. It does not see a file
 rewritten through Bash.
 
 The [repository permission rules](CONTRIBUTING.md#repository-automation) allow
-read-only commands and deny `profile save`, `profile import`, and the other
-mutating commands. `profile export` asks for approval.
+read-only commands and deny `profile save`, `profile import`, `backup prune`, and
+the other mutating commands. `profile export` and `backup list` ask for approval.
 To apply real home configuration deliberately, opt in through the untracked
 `.claude/settings.local.json`.

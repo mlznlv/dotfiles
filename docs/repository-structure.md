@@ -55,6 +55,7 @@ outside the repository and managed home sources.
 │   │   ├── resolution.awk
 │   │   └── output.awk
 │   ├── apply.sh
+│   ├── backup.sh
 │   ├── cli.sh
 │   ├── cli/
 │   │   ├── common.sh
@@ -89,6 +90,7 @@ outside the repository and managed home sources.
 │   ├── helpers/
 │   │   ├── chezmoi-{apply,plan,render}-probe.sh
 │   │   ├── apply-confirmation-hook.sh
+│   │   ├── backup-rm-probe.sh
 │   │   ├── interactive-state-hook.sh
 │   │   ├── preservation-cp-probe.sh
 │   │   ├── pty-confirm.py
@@ -100,6 +102,7 @@ outside the repository and managed home sources.
 │   │   ├── convergence-and-scope.sh
 │   │   ├── recomputation-and-failures.sh
 │   │   └── signals-privacy-and-cleanup.sh
+│   ├── backup.sh
 │   ├── branch-policy.sh
 │   ├── config-consumption.sh
 │   ├── config-consumption/
@@ -245,6 +248,10 @@ It covers their exact activations and order under
 compositions keep their bytes.
 `tests/tool-modules.sh` is the self-contained suite for standalone modules with one
 static file, such as `editor.vim` and `terminal.ghostty`.
+`tests/backup.sh` is the self-contained suite for `backup list` and
+`backup prune` under [ADR 0023](adr/0023-list-and-prune-preserved-copies.md). It
+builds runs by hand below a private `XDG_CONFIG_HOME` and uses
+`tests/helpers/backup-rm-probe.sh` to fail or interrupt one removal.
 `tests/remote-host-contract.sh` is the self-contained suite for
 `scripts/check-remote-host-contract.sh`, which enforces
 [ADR 0016](adr/0016-define-remote-development-host-contract.md).
@@ -362,6 +369,9 @@ across its two independently loaded passes.
 `lib/preserve.sh` copies the snapshots of all update targets to the CLI-owned
 state directory before apply replaces the first one. It loads the state facade
 only when a target will be replaced.
+`lib/backup.sh` lists those runs and deletes older ones for `backup list` and
+`backup prune`. It reads the same state directory through the state facade,
+creates nothing, and deletes only valid run directories.
 No Homebrew, mise, package-manager, or application-provider adapter is planned.
 
 `home/` is the chezmoi source root. The CLI passes it to chezmoi explicitly when

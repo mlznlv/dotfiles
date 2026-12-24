@@ -1,4 +1,4 @@
-# Source-only resolve, prerequisite, plan, and apply command adapters.
+# Source-only resolve, prerequisite, plan, apply, and backup command adapters.
 
 resolve_command() {
     parse_consuming_selection_options resolve 0 "$@"
@@ -94,4 +94,53 @@ plan_command() {
 
 apply_command() {
     configuration_command apply "$@"
+}
+
+backup_require_program() {
+    config_require_state_program || return $?
+    if [ ! -f "$BACKUP_PROGRAM" ]; then
+        printf 'error: replaced-file copy implementation is missing\n' >&2
+        return 4
+    fi
+    # shellcheck source=../lib/backup.sh
+    source "$BACKUP_PROGRAM"
+}
+
+backup_list_command() {
+    [ "$#" -eq 0 ] || usage_error "backup list takes no arguments"
+    backup_require_program || return $?
+    dotfiles_backup_list
+}
+
+# Rejects every syntax error before any state is read.
+backup_prune_command() {
+    local local_keep=
+    local local_keep_seen=0
+    local local_yes=0
+    local local_count_pattern='^(0|[123456789][0123456789]{0,8})$'
+
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --keep)
+                [ "$local_keep_seen" -eq 0 ] || usage_error "backup prune accepts --keep once"
+                [ "$#" -ge 2 ] || usage_error "backup prune --keep requires a number"
+                local_keep=$2
+                local_keep_seen=1
+                shift 2
+                ;;
+            --yes)
+                [ "$local_yes" -eq 0 ] || usage_error "backup prune accepts --yes once"
+                local_yes=1
+                shift
+                ;;
+            *)
+                usage_error "unknown backup prune option $1"
+                ;;
+        esac
+    done
+    [ "$local_keep_seen" -eq 1 ] || usage_error "backup prune requires --keep <n>"
+    [[ $local_keep =~ $local_count_pattern ]] ||
+        usage_error "backup prune --keep requires 0 or a whole number of at most 9 digits"
+    backup_require_program || return $?
+    dotfiles_backup_prune "$local_keep" "$local_yes"
 }

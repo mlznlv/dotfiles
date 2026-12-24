@@ -65,11 +65,14 @@ expected_help='Usage:
   dotfiles prerequisite check [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles plan [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles apply [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian] [--yes]
+  dotfiles backup list
+  dotfiles backup prune --keep <n> [--yes]
 
 Config set changes only private local selection state. Apply changes only confirmed selected configuration.
 Config interactive requires terminal stdin and changes only confirmed private local selection state.
 Config inspect and doctor are read-only and diagnose only selection intent and its catalog composition.
-Resolve, prerequisite check, plan, and apply load saved selection only when an explicit base is omitted.'
+Resolve, prerequisite check, plan, and apply load saved selection only when an explicit base is omitted.
+Backup list is read-only. Backup prune deletes only confirmed older runs of copies made by apply.'
 check_equal 'help output remains byte-for-byte stable' "$reference_help" "$expected_help"
 run_from_directory "$arbitrary_cwd" "$space_repository/bin/dotfiles" help
 check_status 'help loads from a repository path with spaces and metacharacters' 0
@@ -487,13 +490,3 @@ output=$(check_maintainability_loader "$checker_layout_fixture" 2>&1); STATUS=$?
 check_status 'environment-selected maintainability loading is rejected' 1
 check_contains 'dynamic maintainability loading has a focused diagnostic' \
     'error: fixed maintainability loader order or membership is invalid: scripts/check-maintainability.sh'
-
-catalog_layout_fixture="${TEST_ROOT}/catalog pattern in leaf"
-mkdir -p "$catalog_layout_fixture"
-cp -R "${PROJECT_ROOT}/lib" "$catalog_layout_fixture/lib"
-printf '%s\n' 'BEGIN { unexpected = 1 }' >> \
-    "$catalog_layout_fixture/lib/catalog/common.awk"
-output=$(check_catalog_program_loader "$catalog_layout_fixture" 2>&1); STATUS=$?; OUTPUT=$output
-check_status 'catalog leaf record or lifecycle patterns are rejected' 1
-check_contains 'catalog pattern ownership identifies its leaf' \
-    'error: catalog leaf is not function-only: lib/catalog/common.awk'

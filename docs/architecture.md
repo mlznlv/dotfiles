@@ -347,7 +347,9 @@ has no custom state database. The schema-1 active-selection file is a narrow
 CLI-owned intent document, not managed-home or plan state. `config set` and
 `config interactive` are its only writers. Apply adds copies of replaced files
 below `replaced/` in the same state directory. They are recovery data for the
-user, and no command reads them back. The five selection-consuming
+user. `backup list` only reports their count and size, and `backup prune`
+deletes older runs after confirmation
+([ADR 0023](adr/0023-list-and-prune-preserved-copies.md)). The five selection-consuming
 commands are strict read-only consumers only when an explicit base is omitted;
 doctor is an always-local narrow diagnostic. Disposable generated caches must
 not become authority.
@@ -359,7 +361,8 @@ not become authority.
 - The persistent active-selection document is mode `0600` below a mode-`0700`
   dedicated directory and contains only canonical selection intent.
 - Copies of replaced files are mode `0600` below mode-`0700` directories, can
-  hold private content, and are never printed, exported, or deleted by the CLI.
+  hold private content, and are never printed or exported. Only a confirmed
+  `backup prune` deletes them, and only valid run directories.
 - Displayed-plan authority, apply output, fresh render data, cache, and
   apply-private state remain mode-restricted and are removed on success,
   cancellation, failure, and handled signals.

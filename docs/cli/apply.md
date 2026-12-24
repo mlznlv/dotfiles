@@ -76,9 +76,10 @@ outside the repository, and `dotfiles` and `replaced` must have mode `0700`. An
 update therefore fails when `~/.config` is a symbolic
 link, even if only `.zshrc` changes.
 
-Apply never deletes, restores, or exports copies. See the
-[user guide](../user-guide/README.md#recover-a-replaced-file) for recovery and
-removal, and [ADR 0022](../adr/0022-preserve-replaced-files-on-apply.md) for the
+Apply never deletes, restores, or exports copies. Use
+[backup list](backup/list.md) and [backup prune](backup/prune.md) to see them and
+delete old runs. See the
+[user guide](../user-guide/README.md#recover-a-replaced-file) for recovery, and [ADR 0022](../adr/0022-preserve-replaced-files-on-apply.md) for the
 contract.
 
 ## Mutation boundary
