@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
-"""Run a command with terminal stdin and answer its apply confirmation."""
+"""Run a command with terminal stdin and answer its confirmation prompt.
+
+The prompt defaults to apply's; DOTFILES_PTY_CONFIRM_PROMPT selects another.
+"""
 
 import os
 import select
@@ -10,7 +13,11 @@ import termios
 import time
 
 
-PROMPT = b"Apply this configuration? Type yes to continue:\n"
+PROMPT = (
+    os.environ.get("DOTFILES_PTY_CONFIRM_PROMPT", "Apply this configuration? Type yes to continue:")
+    .encode("utf-8")
+    + b"\n"
+)
 
 
 def main() -> int:

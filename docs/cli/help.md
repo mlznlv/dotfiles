@@ -22,7 +22,7 @@ Run it from the repository root:
 
 All three forms print the same human-readable output, including `config set`,
 `config interactive`, `config inspect`, `config doctor`, `prerequisite check`,
-`plan`, and `apply`. The command does not read the catalog, local selection
+`plan`, `apply`, `backup list`, and `backup prune`. The command does not read the catalog, local selection
 state, or machine facts.
 
 ## Exit codes

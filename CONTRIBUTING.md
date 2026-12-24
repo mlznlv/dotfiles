@@ -194,8 +194,9 @@ test shell recursively but executes only stable top-level runners.
 
 The repository ships Claude Code configuration in `.claude/`. It allows
 read-only CLI commands and denies `apply`, `profile save`, `profile import`,
-`config set`, `config interactive`, and direct calls to `chezmoi`, `brew`, or
-`mise`. `profile export` is neither allowed nor denied, so it asks for approval.
+`config set`, `config interactive`, `backup prune`, and direct calls to
+`chezmoi`, `brew`, or `mise`. `profile export` and `backup list` are neither
+allowed nor denied, so they ask for approval.
 The CLI invokes chezmoi as a subprocess. The permission rules apply to commands
 Claude calls directly. A direct `chezmoi execute-template` call can run
 arbitrary commands through the `output` template function.

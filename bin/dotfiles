@@ -17,6 +17,7 @@ RENDER_PROGRAM="${PROJECT_ROOT}/lib/render.sh"
 PLAN_PROGRAM="${PROJECT_ROOT}/lib/plan.sh"
 PRESERVE_PROGRAM="${PROJECT_ROOT}/lib/preserve.sh"
 APPLY_PROGRAM="${PROJECT_ROOT}/lib/apply.sh"
+BACKUP_PROGRAM="${PROJECT_ROOT}/lib/backup.sh"
 CONFIG_STATE_PROGRAM="${PROJECT_ROOT}/lib/config-state.sh"
 SAVED_PROFILE_PROGRAM="${PROJECT_ROOT}/lib/saved-profile.sh"
 CLI_PROGRAM="${PROJECT_ROOT}/lib/cli.sh"
@@ -122,6 +123,16 @@ main() {
             ;;
         apply)
             apply_command "$@"
+            ;;
+        backup)
+            [ "$#" -gt 0 ] || usage_error "backup requires a subcommand"
+            subcommand=$1
+            shift
+            case "$subcommand" in
+                list) backup_list_command "$@" ;;
+                prune) backup_prune_command "$@" ;;
+                *) usage_error "unknown backup subcommand $subcommand" ;;
+            esac
             ;;
         *)
             usage_error "unknown command $command_name"

@@ -83,3 +83,13 @@ OUTPUT=$output
 check_status 'duplicate production function definitions are rejected' 1
 check_equal 'duplicate function diagnostic identifies both relative owners' "$output" \
     'error: duplicate production function same_owner: bin/dotfiles,lib/example.sh'
+
+catalog_layout_fixture="${TEST_ROOT}/catalog pattern in leaf"
+mkdir -p "$catalog_layout_fixture"
+cp -R "${PROJECT_ROOT}/lib" "$catalog_layout_fixture/lib"
+printf '%s\n' 'BEGIN { unexpected = 1 }' >> \
+    "$catalog_layout_fixture/lib/catalog/common.awk"
+output=$(check_catalog_program_loader "$catalog_layout_fixture" 2>&1); STATUS=$?; OUTPUT=$output
+check_status 'catalog leaf record or lifecycle patterns are rejected' 1
+check_contains 'catalog pattern ownership identifies its leaf' \
+    'error: catalog leaf is not function-only: lib/catalog/common.awk'

@@ -174,6 +174,7 @@ maintainability.sh
 render.sh
 plan.sh
 apply.sh
+backup.sh
 zsh-modules.sh
 tool-modules.sh'
     actual=$(sed -n 's#^bash "${PROJECT_ROOT}/tests/\([^"/]*\.sh\)"$#\1#p' "$check_script")

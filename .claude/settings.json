@@ -27,6 +27,7 @@
       "Bash(./bin/dotfiles profile import *)",
       "Bash(./bin/dotfiles config set *)",
       "Bash(./bin/dotfiles config interactive *)",
+      "Bash(./bin/dotfiles backup prune *)",
       "Bash(chezmoi *)",
       "Bash(brew *)",
       "Bash(mise *)"
