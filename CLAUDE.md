@@ -56,9 +56,9 @@ Catalog commands need `chezmoi` on `PATH`; `help` and `version` do not.
 
 ## Architecture
 
-`bin/dotfiles` is a 133-line bootstrap that resolves the repository root and
+`bin/dotfiles` is a 134-line bootstrap that resolves the repository root and
 loads `lib/cli.sh`, which is a facade over `lib/cli/`. Execution concerns live
-in `lib/plan.sh`, `lib/render.sh`, `lib/apply.sh`, and
+in `lib/plan.sh`, `lib/render.sh`, `lib/apply.sh`, `lib/preserve.sh`, and
 `lib/prerequisite-check.sh`; local selection state lives behind
 `lib/config-state.sh` and `lib/config-state/`, and saved profiles behind
 `lib/saved-profile.sh` and `lib/saved-profile/`.
@@ -115,7 +115,7 @@ this is not a per-file allowlist.
 Split a responsibility into a narrow module before it approaches its limit.
 Never meet a budget by combining statements, deleting diagnostics or comments,
 weakening error handling, renaming an extension, or generating source.
-`lib/apply.sh` is currently at 488 of 500.
+`lib/apply.sh` is currently at 463 of 500.
 
 `CONTRIBUTING.md` and `docs/repository-structure.md` are canonical for these
 rules; read them before restructuring anything.

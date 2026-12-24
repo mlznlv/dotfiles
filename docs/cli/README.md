@@ -3,7 +3,8 @@
 Use the CLI to inspect and validate the catalog, preview a module composition,
 save or inspect local selection intent, diagnose its narrow health, or
 explicitly apply selected home configuration. Only `apply` mutates managed
-home targets; `config set` and `config interactive` change only the CLI-owned
+home targets, and it first copies the files that it replaces to CLI-owned local
+state; `config set` and `config interactive` change only the CLI-owned
 local selection file, and `profile save` and `profile import` add only CLI-owned
 saved profiles. No command installs software.
 
@@ -167,7 +168,7 @@ Use `--all` with a list command to disable platform filtering. Do not combine
 | `0` | Success, including an empty list |
 | `2` | Invalid command syntax |
 | `3` | Missing or unsafe local selection, invalid catalog/composition/platform/destination/prerequisite data/ownership, or an unsafe comparison result |
-| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, or an application prerequisite cannot be checked on the platform |
+| `4` | A required component or safe local-state read/update is unavailable, a post-rename result is uncertain, an application prerequisite cannot be checked on the platform, or apply could not preserve existing files |
 | `5` | A selected prerequisite is missing or a Chezmoi comparison failed |
 | `6` | A selected target failed during Chezmoi apply or post-write verification |
 | `129`, `130`, `143` | Handled HUP, INT, or TERM interruption |
@@ -226,6 +227,14 @@ unattempted. Completed targets are not rolled back. Correct the failure and
 rerun `plan` or `apply`; the new invocation recomputes current state and omits
 targets that already converged.
 
+### Apply cannot preserve existing files
+
+Apply copies the files that it replaces to `dotfiles/replaced` below
+`$XDG_CONFIG_HOME` or `$HOME/.config`, and stops before any change when it
+cannot. Make that root and its `dotfiles` directory real directories that you
+own, set `dotfiles` and `replaced` to mode `0700`, check the free space, and
+rerun. See [apply](apply.md#copies-of-replaced-files).
+
 ## Safety
 
 The CLI reads catalog data, basic operating-system facts, PATH and artifact
@@ -235,8 +244,8 @@ doctor are strict, non-mutating, and never print state contents or raw private
 roots. Doctor diagnoses no broader system or home health. The CLI does not open
 or invoke prerequisites, use the network, request elevated privileges, call
 software providers, or display destination or state contents. Apply delegates
-only confirmed, freshly verified selected files to Chezmoi and performs no
-rollback or removal.
+only confirmed, freshly verified selected files to Chezmoi, keeps user-only
+copies of the files that it replaces, and performs no rollback or removal.
 
 For an end-to-end introduction, read the [user guide](../user-guide/README.md).
 Future commands are tracked in the [roadmap](../roadmap.md). Contributors adding

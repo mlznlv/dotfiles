@@ -72,6 +72,7 @@ outside the repository and managed home sources.
 │   │   └── writer.sh
 │   ├── plan.sh
 │   ├── prerequisite-check.sh
+│   ├── preserve.sh
 │   └── render.sh
 ├── scripts/
 │   ├── check-branch-policy.sh
@@ -90,6 +91,7 @@ outside the repository and managed home sources.
 │   │   ├── chezmoi-{apply,plan,render}-probe.sh
 │   │   ├── apply-confirmation-hook.sh
 │   │   ├── interactive-state-hook.sh
+│   │   ├── preservation-cp-probe.sh
 │   │   ├── pty-confirm.py
 │   │   └── pty-interactive.py
 │   ├── apply.sh
@@ -256,8 +258,8 @@ static file, such as `editor.vim` and `terminal.ghostty`.
   state safety, and verified-reader drift and privacy.
 - `config-inspection/` covers exact output, composition, state safety, and
   descriptor/read drift and privacy.
-- `apply/` covers syntax/confirmation, convergence/scope, recomputation and
-  partial failure, and signals, privacy, and cleanup.
+- `apply/` covers syntax/confirmation, convergence/scope, recomputation,
+  partial failure, and copies of replaced files, and signals, privacy, and cleanup.
 
 Within each matching directory, `support.sh` owns only that suite's assertion,
 fixture, command, snapshot, root-allocation, and failure-hook helpers. It is
@@ -358,6 +360,9 @@ after exact confirmation, delegates one changed target at a time to Chezmoi,
 and verifies each resulting file before reporting completion. Saved-intent
 apply also compares the exact state identity, bytes, and effective selection
 across its two independently loaded passes.
+`lib/preserve.sh` copies the snapshots of all update targets to the CLI-owned
+state directory before apply replaces the first one. It loads the state facade
+only when a target will be replaced.
 No Homebrew, mise, package-manager, or application-provider adapter is planned.
 
 `home/` is the chezmoi source root. The CLI passes it to chezmoi explicitly when

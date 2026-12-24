@@ -40,7 +40,8 @@ There are no module options. To change a setting on one machine, select
 
 ## Plan, apply, verification, and recovery
 
-Apply replaces an existing `~/.config/zsh/completion.zsh` and keeps no backup.
+Apply replaces an existing `~/.config/zsh/completion.zsh` and
+[keeps a copy](../../../cli/apply.md#copies-of-replaced-files) of the old file.
 
 ~~~console
 ./bin/dotfiles resolve --modules shell.zsh.completion --platform macos

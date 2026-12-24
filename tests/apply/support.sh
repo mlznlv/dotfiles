@@ -85,6 +85,8 @@ apply_initialize() {
     export GIT_PAGER="${PROBE_BIN}/less"
     export CHEZMOI_PAGER="${PROBE_BIN}/less"
     export PYTHONDONTWRITEBYTECODE=1
+    # Preserved copies must stay below each fixture HOME, never in real state.
+    unset XDG_CONFIG_HOME
 
     SOURCE_DIR=$PROJECT_ROOT
     CHEZMOI_BIN=$REAL_CHEZMOI
@@ -230,6 +232,41 @@ run_apply_tty() {
     STATUS=$?
     HOME_AFTER=$(home_snapshot "$local_home")
     INVOCATIONS_AFTER=$(line_count "$APPLY_INVOCATION_LOG")
+}
+
+# Expects a failed preservation: one exact error, no Chezmoi apply, and
+# unchanged target bytes. Later arguments are home-relative targets whose
+# original bytes were saved below "${TEST_ROOT}/originals".
+check_preservation_failure() {
+    local local_name=$1
+    local local_home=$2
+    local local_error local_target
+    shift 2
+    INVOCATIONS_BEFORE=$(line_count "$APPLY_INVOCATION_LOG")
+    OUTPUT=$(HOME="$local_home" "${PROJECT_ROOT}/bin/dotfiles" apply \
+        --modules shell.zsh,prompt.starship --platform debian --yes 2> "${TEST_ROOT}/preservation.stderr")
+    STATUS=$?
+    INVOCATIONS_AFTER=$(line_count "$APPLY_INVOCATION_LOG")
+    local_error=$(<"${TEST_ROOT}/preservation.stderr")
+    check_not_contains "${local_name} reports no preserved copies" 'Preserved:'
+    check_equal "${local_name} status" "$STATUS" 4
+    check_equal "${local_name} prints exactly one error" "$local_error" \
+        'error: existing files could not be preserved; no changes were applied'
+    check_equal "${local_name} invokes no apply" "$INVOCATIONS_AFTER" "$INVOCATIONS_BEFORE"
+    for local_target in "$@"; do
+        check_same_bytes "${local_name} leaves ${local_target} unchanged" \
+            "${TEST_ROOT}/originals/${local_target}" "${local_home}/${local_target}"
+    done
+}
+
+check_same_bytes() {
+    if cmp -s "$2" "$3"; then
+        pass "$1"
+    else
+        STATUS=1
+        OUTPUT='files differ or are missing'
+        fail "$1"
+    fi
 }
 
 check_private_output() {
