@@ -15,23 +15,22 @@ does the `shell.minimal` profile. The Phase 6 slice in [ADR 0015](0015-define-ma
 `vcs.git` open for another platform.
 
 The first-party Homelab development runner is the reference consumer. This ADR
-uses it only as sanitized requirement evidence. The evidence comes from its
-public design documents, not from a provisioned host:
+uses it only as sanitized requirement evidence. The evidence was reviewed from
+the private provisioning configuration of an existing guest. It shows what
+provisioning defines, not the result of a Dotfiles run on that guest:
 
 - The guest is an Ubuntu Server 24.04 LTS cloud-init VM. It is headless and
   reached over SSH with public-key login.
 - Provisioning installs the machine baseline, including a pinned toolchain and
   Git, and owns users, services, SSH daemon drop-ins, `sudoers`, and Docker.
-- Agent jobs run as per-role system accounts with no password, a `nologin`
-  shell, and no SSH access. Each run gets a fresh workspace as `HOME` and an
-  allowlisted environment. Logins live in provisioning-owned directories
-  outside any home that Dotfiles could manage.
-- The provisioning documents do not list Chezmoi or a Dotfiles checkout in the
-  guest baseline.
+- Automated jobs run in a service account without SSH access.
+- Provisioning defines a separate human account.
+- Provisioning supplies Chezmoi and a Dotfiles checkout only to automated jobs,
+  not to the human account.
 
 Three conclusions follow. Agent jobs need no Dotfiles configuration, and their
-accounts must not receive any. The only reusable per-user need demonstrated is
-the Git baseline for a human operator account. A mistake in a login or
+accounts must not receive any. The only reusable per-user need identified is
+the Git baseline for a human account. A mistake in a login or
 access-control file can refuse the next connection to a host that has no local
 console.
 
@@ -51,7 +50,7 @@ the [catalog contract](../catalog.md), and the [profile contract](../profiles/RE
 
 Dotfiles runs as the human account it configures. It never needs privilege
 escalation, never writes another account's home, and is never applied to a
-service or agent role account. It manages no agent-specific configuration. The
+service or agent account. It manages no agent-specific configuration. The
 only agent-related requirement it states is generic: nothing it manages may
 need a terminal, prompt, or print output when a shell starts non-interactively.
 
@@ -61,10 +60,11 @@ need a terminal, prompt, or print output when a shell starts non-interactively.
 | --- | --- |
 | Git baseline | Selected. Qualify the existing `vcs.git` for `debian` unchanged. |
 | OpenSSH server | Rejected. The daemon configuration is system-level and provisioning owns it. |
-| OpenSSH client | Deferred. A future module may own one fragment below `~/.ssh/config.d` only if a user-owned include activates it. It never owns `~/.ssh/config`, keys, `known_hosts`, or `authorized_keys`, and contains no endpoints or identities. |
+| OpenSSH client | Deferred. A future module may own one fragment below `~/.ssh/config.d` only if a user-owned include activates it. It never owns `~/.ssh/config`, keys, `known_hosts`, or `authorized_keys`, and contains no endpoints or identities. It also needs the ADR required by [Connectivity safety](#connectivity-safety). |
 | Tailscale | Rejected. Its state, identity, and daemon are machine-level, and the client has no reusable per-user file. |
 | tmux | Deferred. It is optional for human troubleshooting. It becomes a standalone module under [ADR 0014](0014-allow-standalone-optional-tool-modules.md) once a shared setting has a use case and a fixture. |
-| Shell | Not selected. Zsh is not part of the runner baseline, and its module replaces `~/.zshrc`. Dotfiles manages no Bash startup file. |
+| Shell: `prompt.starship`, `shell.zsh`, and every `shell.zsh.*` module | Deferred. Zsh is not the login shell of the human account. `shell.zsh` also replaces `~/.zshrc`, and no reusable need is shown. Dotfiles manages no Bash startup file. |
+| Other Phase 6 modules: `cli.fzf`, `cli.zoxide`, `runtime.mise`, `editor.vim`, and `terminal.ghostty` | Deferred. They stay macOS-only, because no reusable need on a remote host is shown. |
 | Operations and containers | Rejected for now. Docker access is root-equivalent, daemon configuration is provisioning, and per-user Docker configuration holds registry credentials. |
 | Agent-friendly configuration | None. No Claude or Codex policy, and no module for non-interactive tools beyond the generic rule above. |
 
@@ -89,7 +89,8 @@ released modules as they are.
   `shell.minimal`. Their `.zshrc` and `~/.config` targets are not
   connectivity-sensitive, so the guard accepts them.
 - Removing `debian` from them would change released behavior, tests, and
-  documentation outside this ADR. The owner may still choose it in #52.
+  documentation outside this ADR. Such a change needs a separate issue and is
+  not part of #52.
 
 ### Initial selection
 
@@ -168,8 +169,14 @@ fragment, so none of them is lockout-relevant today.
 
 - Hold a second authenticated session, or console access, before any apply
   that touches a connectivity-sensitive target.
-- Roll back by removing the managed target. Deselecting a module retains its
-  target under the existing apply behavior.
+- To roll back, first deselect the module, because the next apply would
+  otherwise write the file again. Deselecting a module retains its target under
+  the existing apply behavior, so then undo the change by hand:
+  - If apply created the file, remove it.
+  - If apply replaced the file, copy the preserved version back and restore the
+    required mode, because [ADR 0022](0022-preserve-replaced-files-on-apply.md)
+    keeps only the bytes. The user guide shows how to
+    [recover a replaced file](../user-guide/README.md#recover-a-replaced-file).
 - SSH daemon, firewall, and Tailscale changes stay outside Dotfiles and carry
   provisioning's own preview and recovery.
 
@@ -203,17 +210,19 @@ Issue #52 qualifies `vcs.git` for `debian`, updates its page, and adds the
 repository checks above. Issue #53 adds `development.remote`, its page, and the
 compatibility matrix. Neither needs a further architecture decision. Optional
 follow-ups, each needing a demonstrated need and a fixture, are tmux, the SSH
-client fragment, and `server.general`.
+client fragment, and `server.general`. The SSH client fragment also needs the
+ADR required by [Connectivity safety](#connectivity-safety).
 
 ### External dependency
 
-The guest needs Chezmoi and a Dotfiles checkout before any apply. The
-provisioning documents do not list them today, so provisioning must supply them
-or the owner must install them for the operator account.
+The human account needs Chezmoi and its own Dotfiles checkout before any apply.
+Copies that serve automated jobs do not meet this need. Provisioning must supply
+both. If the owner installs them by hand, that is a manual provisioning step
+outside Dotfiles.
 
 ## Consequences
 
-The remote contract is small. Dotfiles configures the operator account only,
+The remote contract is small. Dotfiles configures the human account only,
 and agent jobs are unaffected. Linux reuses the Git module instead of cloning
 it, so a change to the fragment reaches both platforms. The first profile has a
 single module, which keeps the name available for later reusable additions.
@@ -237,8 +246,7 @@ container modules remain unmet by design, and the roadmap records that.
   access path and carries endpoints or identities.
 - **Add a Kali platform now.** No Kali-specific difference exists. A second key
   would duplicate data and add an inference surface.
-- **Configure agent role accounts.** Those accounts are ephemeral, have no
-  login shell, and are owned by provisioning. Managing them would encode agent
-  policy in this repository.
+- **Configure agent accounts.** Those accounts have no SSH access and belong to
+  the private runtime. Managing them would encode agent policy in this repository.
 - **Clone the Git module for Linux.** A separate module would own the same
   fragment under two identifiers and violate single ownership.

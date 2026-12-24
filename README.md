@@ -107,9 +107,10 @@ complete: explicit composition, prerequisites, isolated rendering,
 deterministic planning, safe idempotent selected apply, and flag-based and
 terminal-only interactive local selection, saved-selection consumption,
 inspection, and diagnosis are established. Phase 4 is complete. Local saved
-profiles can be exported and imported. The first Phase 6 slice adds the macOS
-`personal.workstation` and `development.workstation` profiles. Later increments
-add Zsh, command-line, runtime, editor, and terminal modules for macOS.
+profiles can be exported and imported. Phase 6 is complete. It added the macOS
+`personal.workstation` and `development.workstation` profiles, and Git, Zsh,
+command-line, runtime, editor, and terminal modules for macOS. Apply now keeps a
+copy of each file that it replaces.
 Repository-shared profiles, remote hosts, and a stable release remain later
 [roadmap](docs/roadmap.md) increments.
 
