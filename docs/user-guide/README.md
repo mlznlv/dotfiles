@@ -257,13 +257,21 @@ copy. To keep a setting, move it to a file that Dotfiles does not manage, such a
 the include of [`shell.zsh.local`](../modules/shell/zsh/local.md).
 
 Copies are readable only by you, but they can contain secrets from the old files.
-Dotfiles never deletes them. List the runs, then remove a directory that you no
-longer need:
+Apply never deletes them. List the runs, then keep the newest ones and delete the
+rest:
 
 ~~~console
-ls "$HOME/.config/dotfiles/replaced"
-rm -r "$HOME/.config/dotfiles/replaced/20260102T030405Z.a1B2c3"
+$ ./bin/dotfiles backup list
+Preserved copies in $HOME/.config/dotfiles/replaced, newest first:
+  20260102T030405Z.a1B2c3  2026-01-02 03:04:05 UTC  1 file, 912 bytes
+$ ./bin/dotfiles backup prune --keep 1
+Nothing to delete: 1 run, keeping the newest 1.
 ~~~
+
+`backup prune` shows the runs that it will delete and asks for `yes`. It deletes
+only valid run directories, and counts and leaves alone anything else in that
+directory. You can still remove a run by hand with `rm -r`. See
+[backup prune](../cli/backup/prune.md).
 
 Copies have mode `0600`, not the mode of the old file. Do not edit a target while
 apply runs: an edit immediately before the write can be replaced without a copy.

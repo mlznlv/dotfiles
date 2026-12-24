@@ -23,11 +23,14 @@ Usage:
   dotfiles prerequisite check [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles plan [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian]
   dotfiles apply [--profile <profile-id> | --modules <id,id>] [--add <id,id>] [--platform macos|debian] [--yes]
+  dotfiles backup list
+  dotfiles backup prune --keep <n> [--yes]
 
 Config set changes only private local selection state. Apply changes only confirmed selected configuration.
 Config interactive requires terminal stdin and changes only confirmed private local selection state.
 Config inspect and doctor are read-only and diagnose only selection intent and its catalog composition.
 Resolve, prerequisite check, plan, and apply load saved selection only when an explicit base is omitted.
+Backup list is read-only. Backup prune deletes only confirmed older runs of copies made by apply.
 EOF
 }
 usage_error() {
