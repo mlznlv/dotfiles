@@ -195,7 +195,7 @@ applications, remote access, or broad configuration sets.
 **Depends on:** phase 3.
 
 Phase 5 delivered portable import and export for saved profiles. Phase 6
-continues the workstation work. Generated-cache reset requires an accepted
+delivered the workstation work. Generated-cache reset requires an accepted
 persistent consumer and a bounded allowlist.
 
 ## Cross-phase maintenance gate: Production shell decomposition
@@ -274,7 +274,7 @@ own ownership and precedence rules.
 
 ## Phase 6: Personal and developer workstations
 
-**Status:** In progress. [ADR 0015](adr/0015-define-macos-workstation-profiles.md)
+**Status:** Complete. [ADR 0015](adr/0015-define-macos-workstation-profiles.md)
 defines the first slice, and issue #50 delivered it: the macOS profiles
 `personal.workstation` and `development.workstation` and the standalone macOS
 module `vcs.git`. Later increments added modules for Zsh, command-line tools, mise,
@@ -301,10 +301,14 @@ through explicit profiles.
   [ADR 0019](adr/0019-define-macos-application-presence.md).
 - `development.workstation` requests these modules, except the user-owned include,
   under [ADR 0020](adr/0020-extend-the-development-workstation-profile.md).
+- Apply keeps a copy of each file that it replaces, under
+  [ADR 0022](adr/0022-preserve-replaced-files-on-apply.md). `backup list` and
+  `backup prune` manage those copies under
+  [ADR 0023](adr/0023-list-and-prune-preserved-copies.md).
 
-**Remaining planned scope:** tmux and any further CLI, editor, or terminal
-configuration; any shared setting needs its own use case and fixture. Broader
-role-specific documentation and platform tests follow the same rule.
+**Not delivered in this phase:** tmux and any further CLI, editor, or terminal
+configuration. Each shared setting needs its own issue, use case, and fixture.
+Broader role-specific documentation and platform tests follow the same rule.
 
 **Deliverables:**
 
@@ -312,7 +316,7 @@ role-specific documentation and platform tests follow the same rule.
 - Curated configuration modules for CLI, version-control, editors, terminals,
   and runtimes.
 - Chezmoi-managed configuration and static prerequisite validation for
-  explicitly selected tools such as Ghostty and tmux.
+  explicitly selected tools such as Ghostty.
 - Role-specific documentation and platform tests.
 
 **Acceptance criteria:**
