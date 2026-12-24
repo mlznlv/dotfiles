@@ -157,6 +157,10 @@ rules; read them before restructuring anything.
   `docs/adr/` are normative; a durable or cross-cutting decision needs a new ADR
   (copy `docs/adr/0000-template.md`). Never silently reverse an accepted ADR —
   supersede it.
+- Smaller choices go in the [decision log](docs/decision-log/README.md). An author
+  who settles a question that the issue left open adds an entry in the same pull
+  request. A reviewer checks that the question was really open, that the options
+  are genuine and that the reason holds.
 - Documentation, fixtures, and tests ship in the same change as the behavior.
 - Distinguish planned from released behavior.
 - Keep the configuration-only boundary in

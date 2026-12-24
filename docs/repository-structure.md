@@ -32,6 +32,7 @@ outside the repository and managed home sources.
 │   ├── adr/
 │   ├── cli/
 │   │   └── config/{doctor,inspect,interactive,set}.md
+│   ├── decision-log/
 │   ├── modules/{cli,editor,shell/zsh,prompt,runtime,terminal,vcs}/
 │   ├── profiles/
 │   ├── user-guide/
