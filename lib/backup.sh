@@ -225,8 +225,8 @@ dotfiles_backup_delete_runs() {
             return 3
         fi
         shift
-        DOTFILES_BACKUP_PENDING="$*"
         DOTFILES_BACKUP_CURRENT=$local_name
+        DOTFILES_BACKUP_PENDING="$*"
         DOTFILES_BACKUP_STARTED=1
         local_failed=0
         rm -r -- "$local_path" < /dev/null 2>/dev/null || local_failed=1
@@ -266,9 +266,12 @@ dotfiles_backup_prune() {
     DOTFILES_BACKUP_CURRENT=
     DOTFILES_BACKUP_PENDING=
     DOTFILES_BACKUP_STARTED=0
-    trap 'dotfiles_backup_handle_signal 129; exit 129' HUP
-    trap 'dotfiles_backup_handle_signal 130; exit 130' INT
-    trap 'dotfiles_backup_handle_signal 143; exit 143' TERM
+    # A trap that runs inside a redirected function inherits the redirection, so
+    # the record goes to copies of the original descriptors.
+    exec 3>&1 4>&2
+    trap 'dotfiles_backup_handle_signal >&3 2>&4; exit 129' HUP
+    trap 'dotfiles_backup_handle_signal >&3 2>&4; exit 130' INT
+    trap 'dotfiles_backup_handle_signal >&3 2>&4; exit 143' TERM
     dotfiles_backup_load || return $?
 
     local_total=$(dotfiles_backup_run_count)

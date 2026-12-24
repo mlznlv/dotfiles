@@ -70,8 +70,8 @@ No other command deletes copies. Apply never prunes.
 ## Exit codes
 
 - `0` — the runs were deleted, nothing was to be deleted, or you cancelled.
-- `2` — the syntax or the `--keep` value is invalid, or `--yes` is missing
-  without a terminal. Nothing is read or deleted.
+- `2` — the syntax or the `--keep` value is invalid, and nothing is read; or `--yes` is missing
+  without a terminal, after the plan is printed. Nothing is deleted.
 - `3` — the storage directories are unsafe, or a run changed before deletion.
 - `4` — a required component or tool is unavailable, the directory could not
   be read, or a run could not be fully removed.

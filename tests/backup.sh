@@ -404,23 +404,39 @@ Not deleted: ${R4}"
 check_equal 'TERM error is exact' "$(cat "${TEST_ROOT}/stderr")" 'error: backup prune was interrupted'
 check_present 'TERM leaves later runs' "${REPLACED}/${R3}/.zshrc"
 
-# A signal during the check that precedes the first removal.
-make_four_runs
-OUTPUT=$(bash -uc '
-    . "$1/lib/backup.sh"
-    dotfiles_backup_storage_status() { kill -TERM "$$"; }
-    DOTFILES_BACKUP_DIRECTORY=$2 DOTFILES_BACKUP_CURRENT= DOTFILES_BACKUP_PENDING= DOTFILES_BACKUP_STARTED=0
-    trap "dotfiles_backup_handle_signal; exit 143" TERM
-    shift 2
-    dotfiles_backup_delete_runs "$@"
-' bash "$PROJECT_ROOT" "$REPLACED" "$R1" "$R2" 2> "${TEST_ROOT}/stderr" < /dev/null)
-STATUS=$?
-check_status 'TERM before the first removal exits 143' 143
-check_equal 'TERM before the first removal reports each run' "$OUTPUT" "Not deleted: ${R1}
+# A signal during the check before the first removal, also where that check
+# discards its own output or errors.
+for step in 'storage_status 1' 'run_stats 1' 'storage_status 2'; do
+    make_four_runs
+    OUTPUT=$(bash -uc '
+        . "$1/lib/backup.sh"
+        DOTFILES_CONFIG_ROOT_LABEL=root
+        dotfiles_backup_require_tools() { :; }
+        dotfiles_backup_load() {
+            DOTFILES_BACKUP_DIRECTORY=$replaced
+            DOTFILES_BACKUP_UNEXPECTED=0
+            DOTFILES_BACKUP_RUNS=$runs
+        }
+        dotfiles_backup_run_is_valid() { :; }
+        dotfiles_backup_run_stats() { :; }
+        dotfiles_backup_storage_status() { :; }
+        replaced=$2 runs="$5 2 44
+$4 2 44"
+        case $3 in
+            "storage_status 1") dotfiles_backup_storage_status() { kill -TERM "$$"; } ;;
+            "storage_status 2") dotfiles_backup_storage_status() { { kill -TERM "$$"; :; } 2>/dev/null; } ;;
+            "run_stats 1") dotfiles_backup_run_stats() { kill -TERM "$$"; } ;;
+        esac
+        dotfiles_backup_prune 0 1
+    ' bash "$PROJECT_ROOT" "$REPLACED" "$step" "$R1" "$R2" 2> "${TEST_ROOT}/stderr" < /dev/null)
+    STATUS=$?
+    check_status "TERM in ${step} exits 143" 143
+    check_equal "TERM in ${step} reports each run" "$(printf '%s\n' "$OUTPUT" | grep deleted:)" "Not deleted: ${R1}
 Not deleted: ${R2}"
-check_equal 'TERM before the first removal says so' "$(cat "${TEST_ROOT}/stderr")" \
-    'error: backup prune was interrupted; nothing was deleted'
-check_present 'TERM before the first removal deletes nothing' "${REPLACED}/${R1}/.zshrc"
+    check_equal "TERM in ${step} says that nothing was deleted" "$(cat "${TEST_ROOT}/stderr")" \
+        'error: backup prune was interrupted; nothing was deleted'
+    check_present "TERM in ${step} deletes nothing" "${REPLACED}/${R1}/.zshrc"
+done
 check_private 'failed and interrupted prune'
 
 if [ "$failures" -ne 0 ]; then
