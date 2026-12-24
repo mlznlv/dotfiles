@@ -94,6 +94,13 @@ A durable or cross-cutting decision requires an ADR. Copy the [ADR template](doc
 
 Do not silently reverse an accepted ADR. Add a new ADR that supersedes it.
 
+## Decision log
+
+The [decision log](docs/decision-log/README.md) records smaller choices that do not need an ADR. Its README explains when an entry is needed and how to add one.
+
+- An author who settles a question that the issue left open adds an entry in the same pull request.
+- A reviewer checks that the question was really open, that the options are genuine and that the reason holds.
+
 ## Modules
 
 A module contribution must include:
