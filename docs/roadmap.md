@@ -333,15 +333,33 @@ Broader role-specific documentation and platform tests follow the same rule.
 
 **Status:** In progress. [ADR 0016](adr/0016-define-remote-development-host-contract.md)
 defines the contract. It selects only the Git baseline qualified for `debian`
-and a `development.remote` profile. It rejects or defers OpenSSH, Tailscale,
-tmux, shell, operations, and container modules until a demonstrated need and a
-fixture exist, so the deliverables below describe the candidate scope, not a
-commitment.
+and a `development.remote` profile. Both are delivered. The run on an isolated
+guest is still pending. The deliverables below describe the candidate scope, not
+a commitment.
 
-**Delivered initial slice:** issue #52 qualified the existing `vcs.git` for
-`debian`, with the same fragment as on macOS. There is no remote-only module.
-The `development.remote` profile and the compatibility matrix are still planned
-in issue #53.
+**Delivered initial slice:**
+
+- Issue #52 qualified the existing `vcs.git` for `debian`, with the same fragment
+  as on macOS. There is no remote-only module.
+- Issue #53 added the [`development.remote`](profiles/development/remote.md)
+  profile, which requests only `vcs.git`, and its compatibility matrix. A test
+  fails when a remote profile reaches a module that breaks the headless rules.
+
+**Pending:** a recorded run on an isolated guest. Until then, the matrix calls
+every Debian-family member `declared` and none `evidenced`.
+
+**Deferred:** a focused issue can propose each of these with evidence of a need.
+
+- The `server.general` profile, until a module with a server-only need is accepted.
+- tmux.
+- The OpenSSH client, which also needs its own ADR.
+- `prompt.starship`, `shell.zsh`, and every `shell.zsh.*` module in remote
+  profiles.
+- `cli.fzf`, `cli.zoxide`, `runtime.mise`, `editor.vim`, and `terminal.ghostty`,
+  which stay macOS-only.
+
+**Rejected:** the OpenSSH server, Tailscale, and operations and container modules.
+A module for one of them needs a later ADR that supersedes the decision.
 
 **Objective:** support Ubuntu, Kali, and other Debian-family homelab guests.
 

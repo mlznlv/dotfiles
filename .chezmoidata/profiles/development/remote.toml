@@ -1,0 +1,8 @@
+[dotfiles.profiles."development.remote"]
+schema = 1
+id = "development.remote"
+name = "Remote development"
+summary = "Git baseline for a headless development host"
+docs = "docs/profiles/development/remote.md"
+platforms = ["debian"]
+modules = ["vcs.git"]

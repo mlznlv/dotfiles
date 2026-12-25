@@ -1,8 +1,9 @@
 # Profiles
 
 Profiles are transparent, named compositions of module identifiers. This page
-defines their contract. The production catalog releases `shell.minimal` and the
-macOS-only `personal.workstation` and `development.workstation`. Catalog
+defines their contract. The production catalog releases `shell.minimal`, the
+macOS-only `personal.workstation` and `development.workstation`, and
+`development.remote` for Debian-family hosts. Catalog
 entries below tests/fixtures are test data, not curated profiles.
 
 ## Composition types
@@ -30,6 +31,7 @@ Profiles are grouped by intent.
 ├── personal/
 │   └── workstation.toml
 ├── development/
+│   ├── remote.toml
 │   └── workstation.toml
 └── homelab/
 ~~~
@@ -43,13 +45,15 @@ The released profiles are:
 - [development.workstation](development/workstation.md), containing the complete
   shell, command-line tools, mise, Starship, Vim, Ghostty, and Git modules on
   macOS, under [ADR 0020](../adr/0020-extend-the-development-workstation-profile.md).
+- [development.remote](development/remote.md), containing the Git module for
+  headless Debian-family hosts, under
+  [ADR 0016](../adr/0016-define-remote-development-host-contract.md).
 
 Later curated profiles can represent:
 
 - Broader personal MacBook Air settings for browsing, routines, and homelab
   access.
-- A Debian-family remote development guest.
-- A general homelab server.
+- A general homelab server, once a module with a server-only need is accepted.
 - Narrow security-lab and hypervisor-host targets.
 
 These are explicit choices, not automatic experience levels.

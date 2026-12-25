@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 
 # Regression suite for the remote-host contract (ADR 0016). It covers
-# scripts/check-remote-host-contract.sh and detect_platform in lib/cli/common.sh.
+# scripts/check-remote-host-contract.sh, detect_platform in lib/cli/common.sh, and
+# the headless rule for remote profiles.
 
 set -u
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 PROJECT_ROOT=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd -P)
 GUARD="${PROJECT_ROOT}/scripts/check-remote-host-contract.sh"
+CLI="${PROJECT_ROOT}/bin/dotfiles"
 ADR=docs/adr/0016-define-remote-development-host-contract.md
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-remote-contract.XXXXXX") || exit 1
 trap 'rm -rf "$WORK"' EXIT
@@ -219,6 +221,82 @@ for name in debian ubuntu kali; do
     expect_detection 3 'error: unsupported operating system' "$name" fedora
 done
 expect_detection 3 'error: unsupported operating system' debian missing
+
+# A remote profile must not reach a module that breaks the headless rules. The
+# catalog has no marker for a remote profile, so every profile that supports
+# debian counts as one, except shell.minimal, which the ADR exempts by name.
+# Each profile is resolved, so a dependency cannot hide a module.
+HEADLESS_FORBIDDEN='shell.zsh shell.zsh.autosuggestions prompt.starship'
+
+# check_headless <source-root>: report every violation, not only the first.
+check_headless() {
+    headless_status=0
+    remote_seen=no
+    listed=$(DOTFILES_SOURCE_DIR="$1" "$CLI" profile list --platform debian) || return 1
+    while IFS=$'\t' read -r profile _; do
+        [ "$profile" != shell.minimal ] || continue
+        [ "$profile" != development.remote ] || remote_seen=yes
+        if ! resolved=$(DOTFILES_SOURCE_DIR="$1" "$CLI" resolve --profile "$profile" --platform debian); then
+            printf 'profile %s does not resolve on debian\n' "$profile"
+            headless_status=1
+            continue
+        fi
+        for forbidden in $HEADLESS_FORBIDDEN; do
+            if printf '%s\n' "$resolved" | grep -Fxq -- "$forbidden"; then
+                printf 'profile %s reaches %s, which breaks the headless rules\n' "$profile" "$forbidden"
+                headless_status=1
+            fi
+        done
+    done <<< "$listed"
+    if [ "$remote_seen" = no ]; then
+        printf 'development.remote is not listed for debian\n'
+        headless_status=1
+    fi
+    return "$headless_status"
+}
+
+# replace_line <root> <manifest> <old-line> <new-line>: fail when nothing matches,
+# so a changed manifest cannot turn a fixture into a copy of production.
+replace_line() {
+    manifest="${WORK}/$1/.chezmoidata/$2"
+    if ! grep -Fxq -- "$3" "$manifest"; then
+        failures=$((failures + 1))
+        printf 'not ok: fixture %s has no line: %s\n' "$1" "$3" >&2
+        return
+    fi
+    awk -v old="$3" -v new="$4" '$0 == old { $0 = new } { print }' "$manifest" >"${WORK}/manifest"
+    cp "${WORK}/manifest" "$manifest"
+}
+
+expect pass "production remote profiles are headless" check_headless "$PROJECT_ROOT"
+
+# The fixtures name the modules again, so removing one from the list above fails.
+REMOTE=profiles/development/remote.toml
+for forbidden in shell.zsh shell.zsh.autosuggestions prompt.starship; do
+    new_root "headless-${forbidden}"
+    replace_line "headless-${forbidden}" "$REMOTE" 'modules = ["vcs.git"]' "modules = [\"vcs.git\", \"${forbidden}\"]"
+    reject "remote profile requesting ${forbidden}" \
+        "profile development.remote reaches ${forbidden}, which breaks" check_headless "${WORK}/headless-${forbidden}"
+done
+
+new_root headless-dependency
+replace_line headless-dependency modules/vcs/git.toml 'depends = []' 'depends = ["shell.zsh"]'
+reject "remote profile reaching shell.zsh through a dependency" \
+    'profile development.remote reaches shell.zsh, which breaks' check_headless "${WORK}/headless-dependency"
+
+# A profile added later is covered without a change to this test.
+new_root headless-later
+sed -e 's/development\.remote/x.y/g' -e 's|development/remote|x/y|' -e 's/"vcs\.git"/"prompt.starship"/' \
+    "${PROJECT_ROOT}/.chezmoidata/${REMOTE}" >"${WORK}/later.toml"
+mkdir "${WORK}/headless-later/.chezmoidata/profiles/x"
+cp "${WORK}/later.toml" "${WORK}/headless-later/.chezmoidata/profiles/x/y.toml"
+reject "later debian profile requesting prompt.starship" \
+    'profile x.y reaches prompt.starship, which breaks' check_headless "${WORK}/headless-later"
+
+new_root headless-missing
+rm "${WORK}/headless-missing/.chezmoidata/${REMOTE}"
+reject "catalog without the remote profile" \
+    'development.remote is not listed for debian' check_headless "${WORK}/headless-missing"
 
 if [ "$failures" -ne 0 ]; then
     printf '%s of %s remote-host contract checks failed\n' "$failures" "$checks" >&2

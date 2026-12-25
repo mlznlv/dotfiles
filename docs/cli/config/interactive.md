@@ -30,6 +30,7 @@ For the released Debian shell profile, a session begins like this:
 ~~~console
 $ ./bin/dotfiles config interactive --platform debian
 Available profiles for debian:
+  development.remote
   shell.minimal
 Available modules for debian:
   prompt.starship

@@ -13,9 +13,10 @@ Run commands from the repository root with `./bin/dotfiles`.
 
 > [!NOTE]
 > The production catalog contains the [released modules](../modules/README.md)
-> and three profiles: `shell.minimal` on macOS and Debian-family
-> Linux, plus the macOS-only `personal.workstation` and
-> `development.workstation`. Command and artifact prerequisite checks are
+> and four profiles: `shell.minimal` on macOS and Debian-family
+> Linux, the macOS-only `personal.workstation` and
+> `development.workstation`, and `development.remote` for Debian-family
+> hosts. Command and artifact prerequisite checks are
 > available, and application checks are available on macOS. Configuration planning and selected apply are
 > available. Flag-based and terminal-only interactive local selection are
 > available, and the four Phase 3 consumers use saved intent only when an
@@ -29,7 +30,7 @@ $ ./bin/dotfiles help
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 14 modules, 3 profiles
+catalog valid: 14 modules, 4 profiles
 ~~~
 
 Catalog-backed commands, including planning, require

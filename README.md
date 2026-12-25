@@ -111,7 +111,9 @@ profiles can be exported and imported. Phase 6 is complete. It added the macOS
 `personal.workstation` and `development.workstation` profiles, and Git, Zsh,
 command-line, runtime, editor, and terminal modules for macOS. Apply now keeps a
 copy of each file that it replaces.
-Repository-shared profiles, remote hosts, and a stable release remain later
+Phase 7 is in progress. It added the Git module for Debian-family Linux and the
+`development.remote` profile for headless hosts. No run on a real remote guest is
+recorded yet. Repository-shared profiles and a stable release remain later
 [roadmap](docs/roadmap.md) increments.
 
 Development integrates directly into `master`, the active, stable, and only
