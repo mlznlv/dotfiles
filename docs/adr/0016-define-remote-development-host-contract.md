@@ -1,6 +1,6 @@
 # ADR 0016: Define the remote development host contract
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Supersedes: None
 - Superseded by: None
