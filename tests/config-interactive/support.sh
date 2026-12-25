@@ -75,6 +75,7 @@ modules = ["prompt.starship"]
 additional_modules = []'
 
 PROFILE_INVENTORY='Available profiles for debian:
+  development.remote
   shell.minimal
 Available modules for debian:
   prompt.starship

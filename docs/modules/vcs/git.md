@@ -19,9 +19,10 @@ for Debian-family remote hosts.
 ## Dependencies and conflicts
 
 The module is standalone. It has no dependencies, no declared conflicts, and no
-exclusive group. The [`development.workstation`](../../profiles/development/workstation.md)
-profile requests it, and you can select it alone or add it to another
-composition.
+exclusive group. The macOS profile
+[`development.workstation`](../../profiles/development/workstation.md) and the
+Debian-family profile [`development.remote`](../../profiles/development/remote.md)
+request it. You can also select it alone or add it to another composition.
 
 ## Prerequisites and managed configuration
 

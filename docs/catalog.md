@@ -54,6 +54,7 @@ data namespace.
 │       └── git.toml
 └── profiles/
     ├── development/
+    │   ├── remote.toml
     │   └── workstation.toml
     ├── personal/
     │   └── workstation.toml
@@ -71,8 +72,8 @@ The identifier determines the only valid path. For example:
 - vcs.git maps to .chezmoidata/modules/vcs/git.toml and docs/modules/vcs/git.md.
 - shell.minimal maps to .chezmoidata/profiles/shell/minimal.toml.
 - personal.workstation maps to .chezmoidata/profiles/personal/workstation.toml
-  and docs/profiles/personal/workstation.md, and development.workstation maps
-  to the matching paths below development.
+  and docs/profiles/personal/workstation.md, and development.workstation and
+  development.remote map to the matching paths below development.
 
 The `shell.zsh` namespace mapping is intrinsic to its identifier and applies
 even when no descendant module is present. Adding or removing another catalog

@@ -56,12 +56,13 @@ Confirm the version and validate the catalog:
 $ ./bin/dotfiles version
 dotfiles 0.1.0-dev
 $ ./bin/dotfiles catalog validate
-catalog valid: 14 modules, 3 profiles
+catalog valid: 14 modules, 4 profiles
 ~~~
 
 The counts cover every released module and curated profile. The profiles are
-`shell.minimal` and the macOS-only `personal.workstation` and
-`development.workstation`. Run `module list --all` to see the modules.
+`shell.minimal`, the macOS-only `personal.workstation` and
+`development.workstation`, and `development.remote` for Debian-family hosts. Run
+`module list --all` to see the modules.
 
 ## Discover what is available
 
@@ -93,7 +94,8 @@ Inspect one released identifier with `show`:
 
 These identifiers are released and can be inspected directly. On macOS you can
 also inspect macOS-only modules such as `editor.vim`, and the profiles
-`personal.workstation` and `development.workstation`.
+`personal.workstation` and `development.workstation`. For a headless
+Debian-family host, see [`development.remote`](../profiles/development/remote.md).
 
 ## Preview a composition
 
@@ -286,6 +288,7 @@ released identifiers:
 ~~~console
 $ ./bin/dotfiles config interactive --platform debian
 Available profiles for debian:
+  development.remote
   shell.minimal
 Available modules for debian:
   prompt.starship

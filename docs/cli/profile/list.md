@@ -30,16 +30,18 @@ Do not combine `--platform` and `--all`.
 ~~~
 
 The production catalog prints the released profiles as tab-separated rows in
-identifier order. `--platform macos` and `--all` print all three:
+identifier order. `--all` prints all four:
 
 ~~~text
+development.remote         Remote development         Git baseline for a headless development host
 development.workstation    Development workstation    Complete shell, tools, editor, terminal, and Git baseline
 personal.workstation       Personal workstation       Interactive Zsh with command suggestions
 shell.minimal              Minimal shell              Zsh, autosuggestions, and Starship
 ~~~
 
-The workstation profiles support only macOS, so `--platform debian` prints only
-`shell.minimal`.
+The workstation profiles support only macOS, and `development.remote` supports
+only Debian-family Linux. So `--platform macos` omits `development.remote`, and
+`--platform debian` prints only `development.remote` and `shell.minimal`.
 
 ## Exit codes
 

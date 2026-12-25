@@ -133,7 +133,7 @@ expected_with_terminal=$(printf '%s\n' \
 
 expect_exact "version is stable" 0 "dotfiles 0.1.0-dev" "$CLI" version
 expect_contains "help is available" 0 "Config set changes only private local selection state." "$CLI" help
-expect_exact "production catalog validates" 0 "catalog valid: 14 modules, 3 profiles" "$CLI" catalog validate
+expect_exact "production catalog validates" 0 "catalog valid: 14 modules, 4 profiles" "$CLI" catalog validate
 expect_contains "production module list exposes Zsh" 0 "shell.zsh" "$CLI" module list --platform macos
 expect_contains "production module list exposes Starship" 0 "prompt.starship" "$CLI" module list --platform debian
 expect_contains "production profile list exposes minimal shell" 0 "shell.minimal" "$CLI" profile list --platform debian
@@ -160,8 +160,17 @@ summary: Complete shell, tools, editor, terminal, and Git baseline
 platforms: macos
 modules: shell.zsh,shell.zsh.history,shell.zsh.completion,shell.zsh.aliases,shell.zsh.autosuggestions,shell.zsh.syntax-highlighting,runtime.mise,cli.fzf,cli.zoxide,prompt.starship,editor.vim,terminal.ghostty,vcs.git
 docs: docs/profiles/development/workstation.md" "$CLI" profile show development.workstation
+expect_exact "remote development requests exactly the Git baseline" 0 \
+    "id: development.remote
+name: Remote development
+summary: Git baseline for a headless development host
+platforms: debian
+modules: vcs.git
+docs: docs/profiles/development/remote.md" "$CLI" profile show development.remote
 expect_exact "personal workstation resolves on macOS" 0 "$expected_personal" "$CLI" resolve --profile personal.workstation --platform macos
 expect_exact "development workstation resolves on macOS" 0 "$expected_development" "$CLI" resolve --profile development.workstation --platform macos
+expect_exact "remote development resolves on Debian" 0 "vcs.git" "$CLI" resolve --profile development.remote --platform debian
+expect_exact "remote development rejects macOS" 3 "error: profile development.remote does not support platform macos" "$CLI" resolve --profile development.remote --platform macos
 expect_exact "Git resolves independently on macOS" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform macos
 expect_exact "Git resolves independently on Debian" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform debian
 expect_exact "Git adds to the personal workstation" 0 "$expected_personal_git" "$CLI" resolve --profile personal.workstation --add vcs.git --platform macos
@@ -174,6 +183,8 @@ expect_not_contains "Debian module list omits Vim" "editor.vim" "$CLI" module li
 expect_contains "macOS profile list exposes personal workstation" 0 "personal.workstation" "$CLI" profile list --platform macos
 expect_contains "macOS profile list exposes development workstation" 0 "development.workstation" "$CLI" profile list --platform macos
 expect_contains "macOS profile list keeps minimal shell" 0 "shell.minimal" "$CLI" profile list --platform macos
+expect_contains "Debian profile list exposes remote development" 0 "development.remote" "$CLI" profile list --platform debian
+expect_not_contains "macOS profile list omits remote development" "development.remote" "$CLI" profile list --platform macos
 expect_not_contains "Debian profile list omits workstation profiles" "workstation" "$CLI" profile list --platform debian
 expect_exact "Git module is standalone on macOS and Debian" 0 \
     $'id: vcs.git\nname: Git\nsummary: Git baseline for new repositories\nplatforms: macos,debian\ndepends: -\nconflicts: -\nexclusive group: -\ndocs: docs/modules/vcs/git.md' \

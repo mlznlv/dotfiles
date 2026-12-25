@@ -84,14 +84,14 @@ check_equal 'narrower Zsh preserves omitted files' "$(cksum "$home/.config/stars
 check_not_contains 'narrower Zsh output omits Starship target' 'chezmoi:target:.config/starship.toml'
 check_not_contains 'narrower Zsh output omits autosuggestions target' 'chezmoi:target:.config/zsh/autosuggestions.zsh'
 
-# Assertions for the macOS workstation profiles, standalone Git on both platforms, and the real Git include.
+# Assertions for the macOS workstation profiles, the remote profile, standalone Git on both platforms, and the real Git include.
 step_git=$'create vcs.git chezmoi:target:.config/git/dotfiles-baseline.inc\n   source: home/dot_config/git/dotfiles-baseline.inc\n   network: no; privilege: none'
 step_suggest=$'create shell.zsh.autosuggestions chezmoi:target:.config/zsh/autosuggestions.zsh\n   source: home/dot_config/zsh/autosuggestions.zsh\n   network: no; privilege: none'
 step_zsh=$'create shell.zsh chezmoi:target:.zshrc\n   source: home/dot_zshrc.tmpl\n   network: no; privilege: none'
 fragment_bytes=$'[init]\n    defaultBranch = main'
 
 # The case platform is explicit, and apply reads no terminal.
-for workstation_case in personal personal-git git git-debian; do
+for workstation_case in personal personal-git git git-debian remote; do
     render_additional=
     platform=macos
     case "$workstation_case" in
@@ -120,6 +120,15 @@ for workstation_case in personal personal-git git git-debian; do
             targets=$git_targets
             target_count=1
             expected=$(printf 'Prerequisites: satisfied\nPlan: 1 configuration change for %s\n\n1. %s' "$platform" "$step_git")
+            ;;
+        remote)
+            platform=debian
+            selection=(--profile development.remote)
+            render_profile=development.remote
+            render_modules=
+            targets=$git_targets
+            target_count=1
+            expected=$(printf 'Prerequisites: satisfied\nPlan: 1 configuration change for debian\n\n1. %s' "$step_git")
             ;;
     esac
 
@@ -186,12 +195,13 @@ ln -sf "$PROBE_BIN"/* "$nogit_bin/"
 rm -f "$nogit_bin/git"
 check_equal 'Git-free fixture PATH exposes no Git executable' "$(PATH=$nogit_bin; command -v git || printf none)" none
 saved_path=$PATH
-for missing_case in personal-git git git-debian; do
+for missing_case in personal-git git git-debian remote; do
     platform=macos
     case "$missing_case" in
         personal-git) selection=(--profile personal.workstation --add vcs.git); targets=$personal_git_targets ;;
         git) selection=(--modules vcs.git); targets=$git_targets ;;
         git-debian) selection=(--modules vcs.git); targets=$git_targets; platform=debian ;;
+        remote) selection=(--profile development.remote); targets=$git_targets; platform=debian ;;
     esac
     home=$(new_home "missing-git-${missing_case}")
     printf 'unselected Zsh sentinel\n' > "$home/.zshrc"
