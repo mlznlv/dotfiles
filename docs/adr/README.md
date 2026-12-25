@@ -30,7 +30,7 @@ supersedes an earlier one instead of rewriting history.
 | [0013](0013-define-saved-and-portable-profiles.md) | Accepted | Define saved and portable profiles |
 | [0014](0014-allow-standalone-optional-tool-modules.md) | Accepted | Allow standalone optional tool modules |
 | [0015](0015-define-macos-workstation-profiles.md) | Accepted | Define macOS workstation profiles |
-| [0016](0016-define-remote-development-host-contract.md) | Proposed | Define the remote development host contract |
+| [0016](0016-define-remote-development-host-contract.md) | Accepted | Define the remote development host contract |
 | [0017](0017-allow-one-user-owned-zsh-include.md) | Accepted | Allow one user-owned Zsh include |
 | [0018](0018-extend-the-zsh-activation-order.md) | Accepted | Extend the Zsh activation order |
 | [0019](0019-define-macos-application-presence.md) | Accepted | Define macOS application presence |
