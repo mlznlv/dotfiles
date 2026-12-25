@@ -35,6 +35,7 @@ Available modules for debian:
   prompt.starship
   shell.zsh
   shell.zsh.autosuggestions
+  vcs.git
 Base type (profile or modules):
 profile
 Profile ID:

@@ -162,19 +162,21 @@ modules: shell.zsh,shell.zsh.history,shell.zsh.completion,shell.zsh.aliases,shel
 docs: docs/profiles/development/workstation.md" "$CLI" profile show development.workstation
 expect_exact "personal workstation resolves on macOS" 0 "$expected_personal" "$CLI" resolve --profile personal.workstation --platform macos
 expect_exact "development workstation resolves on macOS" 0 "$expected_development" "$CLI" resolve --profile development.workstation --platform macos
-expect_exact "Git resolves independently" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform macos
+expect_exact "Git resolves independently on macOS" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform macos
+expect_exact "Git resolves independently on Debian" 0 "vcs.git" "$CLI" resolve --modules vcs.git --platform debian
 expect_exact "Git adds to the personal workstation" 0 "$expected_personal_git" "$CLI" resolve --profile personal.workstation --add vcs.git --platform macos
 expect_contains "personal workstation rejects Debian" 3 "profile personal.workstation does not support platform debian" "$CLI" resolve --profile personal.workstation --platform debian
 expect_contains "development workstation rejects Debian" 3 "profile development.workstation does not support platform debian" "$CLI" resolve --profile development.workstation --platform debian
-expect_contains "Git rejects Debian" 3 "module vcs.git does not support platform debian" "$CLI" resolve --modules vcs.git --platform debian
+expect_contains "Vim rejects Debian" 3 "module editor.vim does not support platform debian" "$CLI" resolve --modules editor.vim --platform debian
 expect_contains "macOS module list exposes Git" 0 "vcs.git" "$CLI" module list --platform macos
-expect_not_contains "Debian module list omits Git" "vcs.git" "$CLI" module list --platform debian
+expect_contains "Debian module list exposes Git" 0 "vcs.git" "$CLI" module list --platform debian
+expect_not_contains "Debian module list omits Vim" "editor.vim" "$CLI" module list --platform debian
 expect_contains "macOS profile list exposes personal workstation" 0 "personal.workstation" "$CLI" profile list --platform macos
 expect_contains "macOS profile list exposes development workstation" 0 "development.workstation" "$CLI" profile list --platform macos
 expect_contains "macOS profile list keeps minimal shell" 0 "shell.minimal" "$CLI" profile list --platform macos
 expect_not_contains "Debian profile list omits workstation profiles" "workstation" "$CLI" profile list --platform debian
-expect_exact "Git module is standalone and macOS only" 0 \
-    $'id: vcs.git\nname: Git\nsummary: Git baseline for new repositories\nplatforms: macos\ndepends: -\nconflicts: -\nexclusive group: -\ndocs: docs/modules/vcs/git.md' \
+expect_exact "Git module is standalone on macOS and Debian" 0 \
+    $'id: vcs.git\nname: Git\nsummary: Git baseline for new repositories\nplatforms: macos,debian\ndepends: -\nconflicts: -\nexclusive group: -\ndocs: docs/modules/vcs/git.md' \
     "$CLI" module show vcs.git
 if [ -f "${PROJECT_ROOT}/.chezmoidata/modules/shell/zsh/zsh.toml" ] && \
    [ -f "${PROJECT_ROOT}/.chezmoidata/modules/shell/zsh/autosuggestions.toml" ] && \

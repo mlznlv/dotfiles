@@ -103,7 +103,7 @@ The available pre-release modules are:
 - prompt.starship
 - runtime.mise, standalone and macOS-only
 - terminal.ghostty, standalone and macOS-only
-- vcs.git, standalone and macOS-only
+- vcs.git, standalone
 
 Their metadata and dependencies are available for discovery and resolution.
 Their selected sources are available to the internal isolated renderer and the

@@ -79,7 +79,8 @@ PROFILE_INVENTORY='Available profiles for debian:
 Available modules for debian:
   prompt.starship
   shell.zsh
-  shell.zsh.autosuggestions'
+  shell.zsh.autosuggestions
+  vcs.git'
 
 MACOS_INVENTORY='Available profiles for macos:
   development.workstation

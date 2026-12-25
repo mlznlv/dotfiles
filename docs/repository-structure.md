@@ -254,8 +254,9 @@ static file, such as `editor.vim` and `terminal.ghostty`.
 builds runs by hand below a private `XDG_CONFIG_HOME` and uses
 `tests/helpers/backup-rm-probe.sh` to fail or interrupt one removal.
 `tests/remote-host-contract.sh` is the self-contained suite for
-`scripts/check-remote-host-contract.sh`, which enforces
-[ADR 0016](adr/0016-define-remote-development-host-contract.md).
+[ADR 0016](adr/0016-define-remote-development-host-contract.md). It covers
+`scripts/check-remote-host-contract.sh`, which enforces the contract, and the
+platform detection in `lib/cli/common.sh`.
 
 - `config-state/` covers CLI persistence, state/path safety, writer drift, and
   concurrency, signals, and privacy.

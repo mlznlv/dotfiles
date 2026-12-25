@@ -182,7 +182,7 @@ configuration coupling, never a convenient software bundle.
 | `cli.fzf`, `cli.zoxide` | Let the managed `.zshrc` activate the tool after verifying it on macOS; explicitly depend on `shell.zsh` | Each other, tool installation, or tool data |
 | `editor.vim` | Manage one `.vimrc` after verifying Vim on macOS | A shell, a terminal, or any Vim plugin |
 | `runtime.mise` | Manage one mise settings file after verifying mise on macOS | Zsh, tool versions, the user's mise configuration, or any installation |
-| `vcs.git` | Manage one Git baseline fragment after verifying Git on macOS | Git installation, identity, signing, or any global Git file |
+| `vcs.git` | Manage one Git baseline fragment after verifying Git | Git installation, identity, signing, or any global Git file |
 | `terminal.ghostty` | Manage the Ghostty appearance after verifying Ghostty on macOS | Zsh, Starship, tmux, or VS Code |
 | `editor.vscode` (future) | Manage selected VS Code configuration after verifying VS Code | A terminal, shell, prompt, or extensions not explicitly modeled |
 | `multiplexer.tmux` (future) | Manage selected tmux configuration after verifying tmux | A terminal, shell, or remote-access client |

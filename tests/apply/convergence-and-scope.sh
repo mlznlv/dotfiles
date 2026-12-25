@@ -84,14 +84,16 @@ check_equal 'narrower Zsh preserves omitted files' "$(cksum "$home/.config/stars
 check_not_contains 'narrower Zsh output omits Starship target' 'chezmoi:target:.config/starship.toml'
 check_not_contains 'narrower Zsh output omits autosuggestions target' 'chezmoi:target:.config/zsh/autosuggestions.zsh'
 
-# Assertions for the macOS workstation profiles, standalone Git, and the real Git include.
+# Assertions for the macOS workstation profiles, standalone Git on both platforms, and the real Git include.
 step_git=$'create vcs.git chezmoi:target:.config/git/dotfiles-baseline.inc\n   source: home/dot_config/git/dotfiles-baseline.inc\n   network: no; privilege: none'
 step_suggest=$'create shell.zsh.autosuggestions chezmoi:target:.config/zsh/autosuggestions.zsh\n   source: home/dot_config/zsh/autosuggestions.zsh\n   network: no; privilege: none'
 step_zsh=$'create shell.zsh chezmoi:target:.zshrc\n   source: home/dot_zshrc.tmpl\n   network: no; privilege: none'
 fragment_bytes=$'[init]\n    defaultBranch = main'
 
-for workstation_case in personal personal-git git; do
+# The case platform is explicit, and apply reads no terminal.
+for workstation_case in personal personal-git git git-debian; do
     render_additional=
+    platform=macos
     case "$workstation_case" in
         personal)
             selection=(--profile personal.workstation)
@@ -110,13 +112,14 @@ for workstation_case in personal personal-git git; do
             target_count=3
             expected=$(printf 'Prerequisites: satisfied\nPlan: 3 configuration changes for macos\n\n1. %s\n\n2. %s\n\n3. %s' "$step_git" "$step_suggest" "$step_zsh")
             ;;
-        git)
+        git|git-debian)
+            [ "$workstation_case" = git ] || platform=debian
             selection=(--modules vcs.git)
             render_profile=
             render_modules=vcs.git
             targets=$git_targets
             target_count=1
-            expected=$(printf 'Prerequisites: satisfied\nPlan: 1 configuration change for macos\n\n1. %s' "$step_git")
+            expected=$(printf 'Prerequisites: satisfied\nPlan: 1 configuration change for %s\n\n1. %s' "$platform" "$step_git")
             ;;
     esac
 
@@ -124,12 +127,12 @@ for workstation_case in personal personal-git git; do
     home=$(new_home "workstation-${workstation_case}")
     export DOTFILES_EXPECTED_PLAN_TARGETS=$targets
     export DOTFILES_EXPECTED_APPLY_TARGETS=$targets
-    OUTPUT=$(HOME="$home" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform macos 2>&1)
+    OUTPUT=$(HOME="$home" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform "$platform" 2>&1)
     STATUS=$?
     check_equal "${workstation_case} plan status" "$STATUS" 0
     check_equal "${workstation_case} plan lists exactly the owned targets" "$OUTPUT" "$expected"
 
-    desired=$(render_desired "workstation-${workstation_case}" "$home" "$render_profile" "$render_modules" "$render_additional" macos)
+    desired=$(render_desired "workstation-${workstation_case}" "$home" "$render_profile" "$render_modules" "$render_additional" "$platform")
     expected_home="${TEST_ROOT}/homes/workstation-${workstation_case}-expected"
     cp -R "$home" "$expected_home"
     while IFS= read -r target; do
@@ -137,7 +140,7 @@ for workstation_case in personal personal-git git; do
     done <<< "$targets"
     expected_order=$(while IFS= read -r target; do printf 'apply\t%s\n' "$target"; done <<< "$targets")
 
-    run_apply "$home" "$targets" "${selection[@]}" --platform macos --yes
+    run_apply "$home" "$targets" "${selection[@]}" --platform "$platform" --yes < /dev/null
     check_equal "${workstation_case} apply status" "$STATUS" 0
     check_contains "${workstation_case} apply success count" "Apply complete: ${target_count} completed, 0 failed, 0 unattempted"
     check_equal "${workstation_case} apply invokes only owned targets in order" "$(tail -n "$target_count" "$APPLY_INVOCATION_LOG")" "$expected_order"
@@ -149,14 +152,16 @@ for workstation_case in personal personal-git git; do
         check_equal "${workstation_case} Git fragment holds only the baseline setting" "$(<"$home/.config/git/dotfiles-baseline.inc")" "$fragment_bytes"
     fi
 
-    OUTPUT=$(HOME="$home" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform macos 2>&1)
+    OUTPUT=$(HOME="$home" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform "$platform" 2>&1)
     STATUS=$?
     check_equal "${workstation_case} second plan is converged" "$OUTPUT" 'No changes.'
     before=$(line_count "$APPLY_INVOCATION_LOG")
-    run_apply "$home" "$targets" "${selection[@]}" --platform macos --yes
+    run_apply "$home" "$targets" "${selection[@]}" --platform "$platform" --yes < /dev/null
     check_equal "${workstation_case} second apply exact no-change" "$OUTPUT" 'No changes.'
     check_equal "${workstation_case} second apply invokes no apply" "$INVOCATIONS_AFTER" "$before"
 done
+check_same_bytes 'Git fragment is byte-identical on macOS and Debian' \
+    "${TEST_ROOT}/homes/workstation-git/${git_targets}" "${TEST_ROOT}/homes/workstation-git-debian/${git_targets}"
 
 # A workstation profile after shell.minimal keeps retained files and replaces only the Zsh target.
 reset_artifact
@@ -181,27 +186,29 @@ ln -sf "$PROBE_BIN"/* "$nogit_bin/"
 rm -f "$nogit_bin/git"
 check_equal 'Git-free fixture PATH exposes no Git executable' "$(PATH=$nogit_bin; command -v git || printf none)" none
 saved_path=$PATH
-for missing_case in personal-git git; do
+for missing_case in personal-git git git-debian; do
+    platform=macos
     case "$missing_case" in
         personal-git) selection=(--profile personal.workstation --add vcs.git); targets=$personal_git_targets ;;
         git) selection=(--modules vcs.git); targets=$git_targets ;;
+        git-debian) selection=(--modules vcs.git); targets=$git_targets; platform=debian ;;
     esac
     home=$(new_home "missing-git-${missing_case}")
     printf 'unselected Zsh sentinel\n' > "$home/.zshrc"
     probe_before=$(line_count "$PROBE_LOG")
     PATH=$nogit_bin
-    run_apply "$home" "$targets" "${selection[@]}" --platform macos --yes
+    run_apply "$home" "$targets" "${selection[@]}" --platform "$platform" --yes
     PATH=$saved_path
     check_equal "${missing_case} apply without Git status" "$STATUS" 5
-    check_contains "${missing_case} apply names the missing Git command" 'error: module vcs.git requires command git on macos'
+    check_contains "${missing_case} apply names the missing Git command" "error: module vcs.git requires command git on ${platform}"
     check_contains "${missing_case} apply asks for outside provisioning" 'Provide the missing prerequisites outside this project, then run dotfiles apply again.'
     check_zero_mutation "${missing_case} apply without Git changes nothing and invokes no apply"
     check_equal "${missing_case} apply without Git leaves .zshrc untouched" "$(<"$home/.zshrc")" 'unselected Zsh sentinel'
     check_equal "${missing_case} apply without Git runs no instrumented probe" "$(line_count "$PROBE_LOG")" "$probe_before"
-    OUTPUT=$(HOME="$home" PATH="$nogit_bin" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform macos 2>&1)
+    OUTPUT=$(HOME="$home" PATH="$nogit_bin" "${PROJECT_ROOT}/bin/dotfiles" plan "${selection[@]}" --platform "$platform" 2>&1)
     STATUS=$?
     check_equal "${missing_case} plan without Git status" "$STATUS" 5
-    check_contains "${missing_case} plan names the missing Git command" 'error: module vcs.git requires command git on macos'
+    check_contains "${missing_case} plan names the missing Git command" "error: module vcs.git requires command git on ${platform}"
 done
 export DOTFILES_EXPECTED_PLAN_TARGETS=$autosuggestions_targets
 home=$(new_home missing-git-personal)

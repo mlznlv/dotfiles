@@ -92,7 +92,7 @@ Inspect one released identifier with `show`:
 ~~~
 
 These identifiers are released and can be inspected directly. On macOS you can
-also inspect macOS-only modules such as `vcs.git`, and the profiles
+also inspect macOS-only modules such as `editor.vim`, and the profiles
 `personal.workstation` and `development.workstation`.
 
 ## Preview a composition
@@ -291,6 +291,7 @@ Available modules for debian:
   prompt.starship
   shell.zsh
   shell.zsh.autosuggestions
+  vcs.git
 Base type (profile or modules):
 profile
 Profile ID:
