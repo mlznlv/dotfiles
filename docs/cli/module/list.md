@@ -49,8 +49,8 @@ terminal.ghostty   Ghostty     Shared appearance for the Ghostty terminal
 vcs.git            Git         Git baseline for new repositories
 ~~~
 
-Modules that support only macOS, such as `shell.zsh.local` and `vcs.git`, do not
-appear with `--platform debian`.
+Modules that support only macOS, such as `shell.zsh.local` and `editor.vim`, do
+not appear with `--platform debian`.
 
 ## Exit codes
 

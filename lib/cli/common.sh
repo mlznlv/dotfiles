@@ -51,7 +51,10 @@ validate_platform() {
     esac
 }
 
+# Prints the platform family. The optional argument names the os-release file, so
+# that a test can supply a fixture. Commands never pass it.
 detect_platform() {
+    os_release=${1:-/etc/os-release}
     system_name=$(uname -s 2>/dev/null || true)
     case "$system_name" in
         Darwin)
@@ -59,9 +62,9 @@ detect_platform() {
             return 0
             ;;
         Linux)
-            if [ -r /etc/os-release ]; then
-                os_id=$(sed -n 's/^ID=//p' /etc/os-release | head -n 1 | tr -d '"')
-                os_like=$(sed -n 's/^ID_LIKE=//p' /etc/os-release | head -n 1 | tr -d '"')
+            if [ -r "$os_release" ]; then
+                os_id=$(sed -n 's/^ID=//p' "$os_release" | head -n 1 | tr -d '"')
+                os_like=$(sed -n 's/^ID_LIKE=//p' "$os_release" | head -n 1 | tr -d '"')
                 case " ${os_id} ${os_like} " in
                     *debian*|*ubuntu*|*kali*)
                         printf 'debian\n'

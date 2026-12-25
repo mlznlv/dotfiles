@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Regression suite for scripts/check-remote-host-contract.sh (ADR 0016).
+# Regression suite for the remote-host contract (ADR 0016). It covers
+# scripts/check-remote-host-contract.sh and detect_platform in lib/cli/common.sh.
 
 set -u
 
@@ -81,7 +82,9 @@ for source in home/dot_ssh/config home/private_dot_ssh/authorized_keys \
     home/dot_bashrc home/dot_zshenv home/dot_zlogout home/dot_k5login \
     home/dot_login home/dot_config/systemd/user/x.service \
     home/dot_config/environment.d/x.conf home/dot_local/share/systemd/user/x.service \
-    home/private_dot_gnupg/gpg.conf; do
+    home/private_dot_gnupg/gpg.conf home/dot_bash_profile home/dot_bash_login \
+    home/dot_bash_logout home/dot_zprofile home/dot_zlogin home/dot_cshrc \
+    home/dot_rhosts home/dot_shosts home/dot_pam_environment; do
     n=$((n + 1))
     new_root "bad-$n"
     module "bad-$n" '["debian"]' "[\"${source}\"]"
@@ -175,6 +178,47 @@ new_root env-lookup-host
 mkdir -p "${WORK}/env-lookup-host/home"
 printf '{{ env "HOST" }}\n' >"${WORK}/env-lookup-host/home/dot_x.tmpl"
 reject "template env lookup of HOST" 'reads a host name' run_guard env-lookup-host
+
+# Platform detection reads only the os-release data. Every source of a host name
+# is stubbed, and the kernel name is fixed so that the cases also run on macOS.
+detect_with() {
+    (
+        FAKE_HOST=$1
+        HOST=$1
+        HOSTNAME=$1
+        uname() { if [ "${1:-}" = -s ]; then printf 'Linux\n'; else printf '%s\n' "$FAKE_HOST"; fi; }
+        hostname() { printf '%s\n' "$FAKE_HOST"; }
+        # shellcheck source=../lib/cli/common.sh
+        source "${PROJECT_ROOT}/lib/cli/common.sh"
+        detect_platform "${WORK}/os-release/$2"
+    )
+}
+
+# expect_detection <status> <output> <host-name> <fixture>
+expect_detection() {
+    checks=$((checks + 1))
+    output=$(detect_with "$3" "$4" 2>&1)
+    status=$?
+    if [ "$status" -ne "$1" ] || [ "$output" != "$2" ]; then
+        failures=$((failures + 1))
+        printf 'not ok: %s os-release on host %s (status %s)\n%s\n' "$4" "$3" "$status" "$output" >&2
+    fi
+}
+
+mkdir "${WORK}/os-release"
+printf 'PRETTY_NAME="Debian GNU/Linux"\nID=debian\n' >"${WORK}/os-release/debian"
+printf 'PRETTY_NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\n' >"${WORK}/os-release/ubuntu"
+printf 'PRETTY_NAME="Kali GNU/Linux"\nID=kali\nID_LIKE=debian\n' >"${WORK}/os-release/kali"
+printf 'PRETTY_NAME="Fedora Linux"\nID=fedora\n' >"${WORK}/os-release/fedora"
+for name in fedora macos; do
+    for member in debian ubuntu kali; do
+        expect_detection 0 debian "$name" "$member"
+    done
+done
+for name in debian ubuntu kali; do
+    expect_detection 3 'error: unsupported operating system' "$name" fedora
+done
+expect_detection 3 'error: unsupported operating system' debian missing
 
 if [ "$failures" -ne 0 ]; then
     printf '%s of %s remote-host contract checks failed\n' "$failures" "$checks" >&2
