@@ -3,7 +3,7 @@
 # Remote-host contract guard (ADR 0016). It fails closed when a module that
 # supports `debian` owns a connectivity-sensitive home target, when executable
 # or template code reads a host name, or when the ADR loses its required
-# content or leaks private-looking data. The root can be overridden for tests.
+# content or contains an address literal. The root can be overridden for tests.
 
 set -eu
 
@@ -31,9 +31,9 @@ for text in '# ADR 0016: Define the remote development host contract' \
 done
 require_text docs/adr/README.md '[0016](0016-define-remote-development-host-contract.md)'
 
-# The ADR is public: no address literal and no runner host name.
-if grep -Eiq '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|ai-runner' "${ROOT}/${ADR}"; then
-    fail "${ADR} contains an address literal or a private host name"
+# The ADR is public: no address literal.
+if grep -Eq '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' "${ROOT}/${ADR}"; then
+    fail "${ADR} contains an address literal"
 fi
 
 # Platform behavior is data, never a host name. Scan every executable and

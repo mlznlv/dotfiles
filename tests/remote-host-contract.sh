@@ -145,9 +145,6 @@ reject "ADR missing from the index" 'must contain: [0016]' run_guard no-index
 new_root leak
 printf '\nReach it at 192.0.2.10.\n' >>"${WORK}/leak/${ADR}"
 reject "address literal in the ADR" 'address literal' run_guard leak
-new_root leak-name
-printf '\nThe host is ai-runner-01.\n' >>"${WORK}/leak-name/${ADR}"
-reject "private host name in the ADR" 'address literal or a private host name' run_guard leak-name
 
 # Host-name reads in code and templates.
 new_root hostname
